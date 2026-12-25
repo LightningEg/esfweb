@@ -6,6 +6,7 @@ import { TOOLS } from '../assets/js/weave.js';
 import { block, spells } from '../assets/js/letters.js';
 import { COLOURS, pair, swatches } from '../assets/js/colours.js';
 import { CRAFTS, FIRST, badge } from '../assets/js/crafts.js';
+import { privacy, terms, UPDATED } from './legal.mjs';
 const root = new URL('../', import.meta.url), SITE = 'https://egyptiansocialfabric.com/', ASK = 'https://discord.gg/fukkUs263W', NAMES = Object.values(CRAFTS).map((c) => c.name);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`), check = process.argv.includes('--check'), stale = [];
 const save = (path, body) => { const url = new URL(path, root), next = Buffer.from(body); if (existsSync(url) && readFileSync(url).equals(next)) return; if (check) return stale.push(path); mkdirSync(new URL('.', url), { recursive: true }); writeFileSync(url, next); console.log('wrote', path); };
@@ -86,6 +87,7 @@ ${body}
 <li><a href="mailto:feedback@egyptiansocialfabric.com" title="feedback@egyptiansocialfabric.com"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h20v14H11l-6 5v-5H2z"/><path d="M12 6v5M12 13v2" class="l"/></svg></i>Feedback</a></li>
 <li><a href="https://discord.gg/fukkUs263W"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></i>Discord</a></li>
 </ul></nav>
+<p class="fine"><a href="${up}privacy/">Privacy</a><a href="${up}terms/">Terms</a></p>
 </footer>
 ${script}</body>
 </html>
@@ -121,10 +123,19 @@ for (const p of people) {
 <div>${p.made.length ? `<h2>Signed by ${esc(p.name)}</h2><ul class="pieces">${p.made.map((m) => `<li><a href="${link('../../', m.url)}">${badge(key(m.craft))}<span><b>${esc(m.problem || m.what)}</b>${esc(m.what)}, in ${TOOLS[m.tool].name}</span></a></li>`).join('')}</ul>` : ''}<div class="acts" style="margin-top:26px"><a class="btn quiet" href="../">Meet the weavers</a></div></div></section>
 </main>` }));
 }
+for (const [slug, p] of Object.entries({ privacy, terms })) save(`${slug}/index.html`, page('../', { title: `${p.title}, Egyptian Social Fabric`, desc: p.desc, url: `${SITE}${slug}/`, image: SITE + 'assets/img/share.jpg', body: `<main class="legal">
+<header><h1>${p.title} <span lang="ar" dir="rtl">${p.arabic}</span></h1><p>Last updated <time datetime="${UPDATED}">${UPDATED}</time>. The short version:</p></header>
+<ul class="four">
+${p.short.map(([a, b, c]) => `<li><b>${a}</b> <b lang="ar" dir="rtl">${b}</b><p>${c}</p></li>`).join('\n')}
+</ul>
+<div class="sheet">
+${p.text.map(([h, all]) => `<section><h2>${h}</h2>${all.map((t) => `<p>${t}</p>`).join('')}</section>`).join('\n')}
+</div>
+</main>` }));
 save('me/index.html', page('../', { title: 'Your page, Egyptian Social Fabric', desc: 'Sign in, and keep your name and your colour.', url: SITE + 'me/', image: SITE + 'assets/img/share.jpg', robots: '\n<meta name="robots" content="noindex">', style: '\n<link rel="stylesheet" href="../assets/css/me.css">', script: '<script type="module" src="../assets/js/me.js"></script>\n', body: `<main class="you">
 <section class="first" id="first"><div class="names"><canvas aria-hidden="true"></canvas></div><div class="panel">
 <div class="state" id="soon" hidden><h1>Accounts open soon</h1><p>You’ll keep your name and your colour here. Until then, come and say hello.</p><div class="acts"><a class="btn" href="${ASK}">Talk to us on Discord</a><a class="btn quiet" href="../weavers/">See the weavers</a></div></div>
-<div class="state" id="out" hidden><h1>Take your seat.</h1><p>New here or coming back, you start the same way. We keep your email, your name and your colour, and nothing about you is public.</p><div class="acts wide"><button type="button" class="btn" data-provider="google">Continue with Google</button><button type="button" class="btn quiet" data-provider="github">Continue with GitHub</button></div></div>
+<div class="state" id="out" hidden><h1>Take your seat.</h1><p>New here or coming back, you start the same way. Nothing about you is public.</p><div class="acts wide"><button type="button" class="btn" data-provider="google">Continue with Google</button><button type="button" class="btn quiet" data-provider="github">Continue with GitHub</button></div><p class="agree">By continuing, you agree to the <a href="../terms/">terms</a> and the <a href="../privacy/">privacy notice</a>.</p></div>
 <div class="state" id="in" hidden><h1 class="unseen">Your page</h1><p class="role" id="role"></p><p id="public"></p>
 <button type="button" class="switch weaver" id="listed" role="switch" aria-checked="false"><span><b>Show me on the site</b>Anyone can see your name, work and links.</span><i></i></button>
 <form id="mine"><label>Name<input name="name" minlength="2" maxlength="40" autocomplete="name" required></label>

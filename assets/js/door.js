@@ -30,6 +30,7 @@ function build() {
 <h2 id="dh" tabindex="-1"></h2><p class="new">New here or coming back, you start the same way. Nothing about you is public.</p>
 <div class="ways new"><button type="button" class="btn" data-provider="google">Continue with Google</button><button type="button" class="btn quiet" data-provider="github">Continue with GitHub</button></div>
 <div class="ways mine"><a class="btn" href="${new URL('../../me/', import.meta.url).href}">Your page</a><button type="button" class="btn quiet" id="bye">Sign out</button></div>
+<p class="agree new">By continuing, you agree to the <a href="${new URL('../../terms/', import.meta.url).href}">terms</a> and the <a href="${new URL('../../privacy/', import.meta.url).href}">privacy notice</a>.</p>
 <p class="msg" role="status" hidden></p></div>`;
   marks(door); document.body.append(door); const msg = door.querySelector('.msg'), say = (t) => { msg.textContent = t; msg.hidden = !t; };
   const press = (b, fn) => b.addEventListener('click', async () => { say(''); b.disabled = true; try { await fn(); } catch (e) { console.warn(e); say('That didn’t work. Check your connection and try again.'); } finally { b.disabled = false; } });
