@@ -5,6 +5,8 @@ export const RED = '#B8331F', BLUE = '#14307F', TEAL = '#1C9C93', GOLD = '#F3B43
 const { PI, sin, cos, min, max, ceil } = Math, TAU = PI * 2;
 export const clamp = (v, a = 0, b = 1) => min(b, max(a, v)), lerp = (a, b, k) => a + (b - a) * k;
 export const io = (k) => (k < 0.5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2), out = (k) => 1 - (1 - k) ** 3, back = (k) => 1 + 2.4 * (k - 1) ** 3 + 1.4 * (k - 1) ** 2;
+// Starts and stops without a jolt.
+export const ease = (x) => { x = clamp(x); return x * x * x * (x * (x * 6 - 15) + 10); };
 // How far through a..b we are.
 export const span = (k, a, b) => clamp((k - a) / (b - a));
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -84,6 +86,7 @@ export function cloth(c, x, y, w, h, cell, q, colours, { to = null, z = 0, from 
 export function rows(n, k, W, r, each) { for (let i = 0; i < n; i++) { const p = clamp(k * n - i); if (p <= 0) return; const far = lerp(-r, W + r, p); each(i, p, i % 2 ? W - far : far); } }
 export const swept = (c, i, x, y, h, W, r) => { c.beginPath(); if (i % 2) { c.rect(x, y, W - x + r, h); } else c.rect(-r, y, x + r, h); c.moveTo(x + r, y + h / 2); c.arc(x, y + h / 2, h / 2, 0, TAU); };
 
-// A 2D canvas kept at the size it is shown, sharp but never heavier than it needs to be.
-export function sheet(canvas) { const c = canvas.getContext('2d', { alpha: true }); let W = 0, H = 0, d = 1; return { c, size() { const w = canvas.clientWidth, h = canvas.clientHeight, n = min(2, devicePixelRatio || 1); if (w !== W || h !== H || n !== d) { W = w; H = h; d = n; canvas.width = Math.round(w * n); canvas.height = Math.round(h * n); } c.setTransform(d, 0, 0, d, 0, 0); return [W, H]; } }; }
-export const type = () => Promise.race([Promise.all([document.fonts.load('40px Marcellus'), document.fonts.load('600 40px "Reem Kufi"', 'بتحلّها'), document.fonts.load('500 16px Alexandria'), document.fonts.load('600 16px Alexandria')]), new Promise((r) => setTimeout(r, 2000))]);
+// A 2D canvas kept at the size it is shown, sharp but never heavier than it needs to be. A phone that can't keep up gets fewer dots.
+export const fine = { most: 2 };
+export function sheet(canvas) { const c = canvas.getContext('2d', { alpha: true }); let W = 0, H = 0, d = 1; return { c, size() { const w = canvas.clientWidth, h = canvas.clientHeight, n = min(fine.most, devicePixelRatio || 1); if (w !== W || h !== H || n !== d) { W = w; H = h; d = n; canvas.width = Math.round(w * n); canvas.height = Math.round(h * n); } c.setTransform(d, 0, 0, d, 0, 0); return [W, H]; } }; }
+export const type = (...more) => Promise.race([Promise.all([...more.map((f) => document.fonts.load(f)), document.fonts.load('40px Marcellus'), document.fonts.load('600 40px "Reem Kufi"', 'بتحلّها'), document.fonts.load('500 16px Alexandria'), document.fonts.load('600 16px Alexandria')]), new Promise((r) => setTimeout(r, 2000))]);
