@@ -11,13 +11,13 @@ const len2=(x,y)=>Math.sqrt(x*x+y*y),len3=(x,y,z)=>Math.sqrt(x*x+y*y+z*z); // Ma
 const ss=x=>{x=cl(x);return x*x*x*(x*(x*6-15)+10)}; // starts and lands without a jerk; everything that travels uses it
 const ar=document.documentElement.dir==='rtl';const L=w=>ar?W2[w]??w:w;
 /* words the script writes itself, in Arabic; the pages' own words are in align/ and align/ar/ */
-const W2={Health:'الصحة',Ambition:'الطموح',Curiosity:'الفضول','My body and mind come first':'جسمي وعقلي الأول','I go after what matters':'بروح ورا المهم','I keep learning':'دايمًا بتعلم',
+const W2={Health:'الصحة',Ambition:'الطموح',Curiosity:'الفضول','I will be unbreakable':'مفيش حاجة هتكسرني','I will conquer the impossible':'هقهر المستحيل','I will always be learning':'هفضل أتعلم طول عمري',
 Stress:'الضغط',Energy:'الطاقة',Discipline:'الالتزام',Focus:'التركيز',Growth:'التطور',Learning:'التعلم',Meditate:'تأمّل',Exercise:'تمرين',Read:'قراءة','After you wake up':'بعد ما تصحى','you already do this':'بتعملها أصلًا',min:'دقيقة','45 minutes, one start':'45 دقيقة، وبداية واحدة','weighs ':'وزنه ',
 'Play the story':'شغّل القصة',Pause:'وقّف','The question':'السؤال',Tenets:'المبادئ',Vitals:'المؤشرات',Habits:'العادات','Habit stack':'سلسلة العادات',Affirmations:'التوكيدات',Ratings:'التقييم','Weighted average':'المتوسط المرجّح',Aligned:'النهاية'};
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 
 /* ---- the example ---- */
-const TENETS=[['Health','My body and mind come first'],['Ambition','I go after what matters'],['Curiosity','I keep learning']];
+const TENETS=[['Health','I will be unbreakable'],['Ambition','I will conquer the impossible'],['Curiosity','I will always be learning']];
 const VITALS=[['Stress',[0]],['Energy',[0,1]],['Discipline',[1]],['Focus',[1]],['Growth',[1,2]],['Learning',[2]]];
 const HABITS=[['Meditate',10,[0],[0]],['Exercise',20,[0,1],[1]],['Read',15,[0,1,2],[0,3,5]]]; // name, minutes, colours, vitals fed
 const rating=[3,4,4,3,5,4];

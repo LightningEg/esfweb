@@ -6,6 +6,7 @@
 - The page scrolls like any other page. Nothing snaps, and nothing waits for an exact position.
 - The library works like one: search for a problem, open an answer, see who solved it and go straight to the code file.
 - Align is a drawing in light. Exercise is a heartbeat that closes into a heart. Study is a tangle that clears into an eye, then a mountain with the sun over it. Reading is a book whose pages fly off as birds. All three lace into you.
+- What you stand for is said as a claim: "I will conquer the impossible." It is the same on the homepage and in Align's story, in English and Arabic.
 - Lightning is a month of money, where each band leaves on its day and the green one is yours. Its demo page uses the same picture.
 - Align's story, the demo and the people's pages share the same black, tiles and two fonts.
 - The wall is now carved stone, dark where nobody has solved anything yet, with a lamp passing over it. Each person has one block, lit in the colour they pick out of twelve. It replaces the coloured tiles and the "Your name" placeholder.

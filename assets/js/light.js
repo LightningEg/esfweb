@@ -47,7 +47,7 @@ export const FORMS = {
     [0.6, { A: { p: FLAT, on: 1, dye: HOT }, B: off(HUSH), C: off(HUSH) }],
     [1.3, (k) => ({ A: { p: beat(k * 1.25), on: 1, dye: HOT }, B: off(HUSH), C: off(HUSH) })]],
     live: (t) => ({ A: { p: beat((t * 0.95) % 1.25, true), on: 1, dye: HOT } }) },
-  Health: { say: 'I protect my body and mind.', stay: 4.2, steps: [
+  Health: { say: 'I will be unbreakable.', stay: 4.2, steps: [
     [0.75, { A: { p: ARCH, on: 1, dye: ROSE }, B: off(HUSH), C: off(HUSH) }],
     [0.65, { A: { p: HEART, on: 1, dye: ROSE }, B: off(HUSH), C: off(HUSH) }]],
     live: (t) => { const c = t % 1.15, b = exp(-(((c - 0.14) / 0.08) ** 2)) + 0.6 * exp(-(((c - 0.4) / 0.09) ** 2)); return { A: { p: put(HEART, 0, 0, 1 + 0.1 * b), on: 1 + 0.28 * b, dye: ROSE } }; } },
@@ -56,7 +56,7 @@ export const FORMS = {
     [0.95, { A: { p: EYE, on: 1, dye: ICE }, B: { p: ring(0, -0.02, 0.4), on: 0.55, dye: SUN }, C: off(HUSH) }],
     [0.45, { A: { p: EYE, on: 1, dye: ICE }, B: { p: ring(0, -0.02, 0.2), on: 1.15, dye: SUN }, C: off(HUSH) }]],
     live: (t) => { const look = 0.26 * (ease(clamp((t - 0.35) / 0.3)) - 2 * ease(clamp((t - 0.95) / 0.35)) + ease(clamp((t - 1.6) / 0.3))); return { B: { p: ring(look, -0.02, 0.2), on: 1.15, dye: SUN } }; } },
-  Ambition: { say: 'I go after what matters.', stay: 4.4, steps: [
+  Ambition: { say: 'I will conquer the impossible.', stay: 4.4, steps: [
     [0.95, { A: { p: PEAK, on: 1, dye: DUSK }, B: { p: ring(0.02, 0.12, 0.2), on: 0.75, dye: SUN }, C: off(HUSH) }],
     [0.95, { A: { p: PEAK, on: 1, dye: DUSK }, B: { p: ring(0.02, -0.84, 0.17), on: 1.2, dye: SUN }, C: off(HUSH) }]],
     live: (t) => ({ B: { p: ring(0.02, -0.84, 0.17 + 0.018 * sin(t * 2.6)), on: 1.2 + 0.12 * sin(t * 2.6), dye: SUN } }) },
@@ -64,11 +64,11 @@ export const FORMS = {
     [0.85, { A: { p: SHUT, on: 1, dye: PAPER }, B: { p: even([[-0.3, -0.62], [-0.3, 0.62]], NB), on: 0.8, dye: SUN }, C: off(even([[-0.3, -0.62], [-0.3, 0.62]], NB)) }],
     [0.95, { A: { p: BOOK, on: 1, dye: PAPER }, B: { p: SPINE, on: 0.9, dye: SUN }, C: { p: page(0), on: 0.4, dye: SUN } }]],
     live: (t) => { const k = clamp((t % 1.5) / 1.15); return { C: { p: page(ease(k) * PI), on: 0.4 + 0.5 * sin(k * PI), dye: SUN } }; } },
-  Curiosity: { say: 'I never stop asking.', stay: 4.6, steps: [
+  Curiosity: { say: 'I will always be learning.', stay: 4.6, steps: [
     [0.55, { A: { p: put(BOOK, 0, -0.12, 0.92), on: 1, dye: WING }, B: { p: SPINE, on: 0.4, dye: SUN }, C: { p: page(PI / 2), on: 1, dye: SUN } }],
     [1.0, { A: { p: put(BIRD, 0, -0.2, 0.96), on: 1, dye: WING }, B: { p: put(CHICK, -0.6, 0.52, 0.38), on: 0.85, dye: WING }, C: { p: put(CHICK, 0.58, 0.4, 0.46), on: 0.95, dye: SUN } }]],
     live: (t) => ({ A: { p: put(flap(BIRD, t * 4.2, 0.3), 0, -0.2 + 0.05 * sin(t * 4.2 + 1), 0.96), on: 1, dye: WING }, B: { p: put(flap(CHICK, t * 6.4, 0.4), -0.6 + 0.03 * t, 0.52 - 0.05 * t, 0.38), on: 0.85, dye: WING }, C: { p: put(flap(CHICK, t * 5.6, 0.4), 0.58 - 0.02 * t, 0.4 - 0.04 * t, 0.46), on: 0.95, dye: SUN } }) },
-  You: { say: 'Everything you do, in one piece.', stay: 6.8, steps: [
+  You: { say: 'I will be who I said I’d be.', stay: 6.8, steps: [
     [0.9, { A: { p: put(BIRD, 0, -0.58, 0.44), on: 1, dye: ROSE }, B: { p: put(CHICK, -0.52, 0.34, 0.42, -TAU / 3), on: 1, dye: WING }, C: { p: put(CHICK, 0.52, 0.34, 0.42, TAU / 3), on: 1, dye: ICE } }],
     [1.7, (k) => { const e = ease(k), turn = (1 - e) * -2.2; return { A: { p: put(LOOPS[0], 0, 0, 0.5 + 0.5 * e, turn), on: 1, dye: ROSE }, B: { p: put(LOOPS[1], 0, 0, 0.5 + 0.5 * e, turn), on: 1, dye: WING }, C: { p: put(LOOPS[2], 0, 0, 0.5 + 0.5 * e, turn), on: 1, dye: ICE } }; }]],
     live: (t) => { const b = 1 + 0.03 * sin(t * 1.7); return Object.fromEntries([ROSE, WING, ICE].map((dye, i) => ['ABC'[i], { p: put(LOOPS[i], 0, 0, b, 0.09 * sin(t * 0.7)), on: 1 + 0.12 * sin(t * 1.7), dye }])); } }
