@@ -26,8 +26,9 @@ function spell(type, w, h, most, start) {
   for (let g = 2.4; ; g += 0.2) { const got = []; let row = 0; for (let y = g / 2; y < h; y += g * 0.866, row++) for (let x = row % 2 ? g : g / 2; x < w; x += g) if (px[(floor(y) * c.width + floor(x)) * 4 + 3] > 120) got.push([x, y]); if (got.length <= most) return { got, r: g * 0.57 }; }
 }
 
-export function poster(calm) {
-  const wide = innerWidth >= 900, N = wide ? 3400 : 2100, F = () => new Float32Array(N), ax = F(), ay = F(), ar = F(), bx = F(), by = F(), br = F(), zx = F(), zy = F(), wait = F(), turn = F(), far = F(), u = F(), ac = new Array(N).fill(DUST), bc = new Array(N).fill(DUST), order = Array.from({ length: N }, (_, i) => i);
+// In a card the dots play once: the excuse is read, breaks, and lands as the line. Opened, they go on, and "See how" works.
+export function poster(calm, { full = false } = {}) {
+  const wide = full && innerWidth >= 900, N = wide ? 3400 : 2100, F = () => new Float32Array(N), ax = F(), ay = F(), ar = F(), bx = F(), by = F(), br = F(), zx = F(), zy = F(), wait = F(), turn = F(), far = F(), u = F(), ac = new Array(N).fill(DUST), bc = new Array(N).fill(DUST), order = Array.from({ length: N }, (_, i) => i);
   for (let i = N - 1; i > 0; i--) { const j = floor(rnd() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; } for (let i = 0; i < N; i++) { turn[i] = rnd() * TAU; far[i] = rnd(); u[i] = rnd(); }
   const maker = carve(wide ? 0.0265 : 0.034); let person = null; const poke = { x: -999, y: -999, on: 0 };
   let part = '', n = 0, t = 0, room = null, was = CREAM, ground = CREAM, told = () => {}, clock = 0, discs = [], solid = [];
@@ -67,18 +68,21 @@ export function poster(calm) {
     if (room) { lay(); for (let i = 0; i < N; i++) wait[i] = part === 'blur' ? 0 : part === 'how' ? (1 - ay[i] / room.h) * 0.35 + u[i] * 0.15 : (part === 'yes' ? abs(ax[i] / room.w - 0.5) * 0.35 : ax[i] / room.w * 0.45) + u[i] * 0.22; if (part === 'blur') for (let i = 0; i < N; i++) { ax[i] = bx[i]; ay[i] = by[i]; ar[i] = br[i]; } }
     told(part, L);
   }
+  // Waiting for its turn: the excuse is already said, and has a moment left to be read.
+  const lay0 = () => { t = NEXT.no[0] - 1.5; clock = 1; bc.fill(DUST); ac.fill(DUST); wait.fill(0); if (room) { lay(); for (let i = 0; i < N; i++) { ax[i] = bx[i]; ay[i] = by[i]; ar[i] = br[i]; } } told(part, LINES[n]); };
   const grow = () => { const r = maker.next(); if (r.done) { person = r.value; for (let i = person.length - 1; i > 0; i--) { const j = floor(rnd() * (i + 1)); [person[i], person[j]] = [person[j], person[i]]; } } };
   return {
     lines: LINES, tell: (fn) => { told = fn; }, get part() { return part; },
     // Words on this ground are dark.
     get dark() { const g = t > 0.45 || calm ? ground : was; return g === CREAM || g === GOLD; }, get ground() { return ground; },
+    get done() { return !full && part === 'yes' && t > 2.4; }, rest() { n = 0; was = ground = CREAM; if (calm) return this.jump('yes', 0, 99); part = 'no'; lay0(); },
     warm() { if (!person) grow(); }, // carve a little of the person at a time, so nothing stutters
     size(r) { if (room && r.w === room.w && r.h === room.h) return; room = { w: r.w, h: r.h }; if (part) { lay(); for (let i = 0; i < N; i++) { ax[i] = bx[i]; ay[i] = by[i]; } } },
     begin() { n = 0; ground = CREAM; start(calm ? 'yes' : 'blur'); },
     how() { start(part === 'how' ? 'who' : part === 'who' ? (calm ? 'no' : 'no') : 'how'); if (calm && part === 'no') start('yes'); },
     jump(p, line = 0, at = 4) { n = line; if (p === 'who') while (!person) grow(); start(p); start(p); n = line; t = at; clock = 1; },
     poke(x, y, on) { poke.x = x; poke.y = y; poke.want = on; },
-    move(dt) { t += dt; clock += dt; poke.on += ((poke.want ? 1 : 0) - poke.on) * (1 - Math.exp(-dt * 9)); if (!calm && part && t > NEXT[part][0]) start(NEXT[part][1]); },
+    move(dt) { t += dt; clock += dt; poke.on += ((poke.want ? 1 : 0) - poke.on) * (1 - Math.exp(-dt * 9)); if (!calm && part && t > NEXT[part][0] && (full || part !== 'yes')) start(NEXT[part][1]); },
     draw(c, W, H, R, k = 1, back = true) {
       this.size(R); if (!part) this.begin(); const far_ = sqrt(max(R.x + R.w / 2, W - R.x - R.w / 2) ** 2 + max(R.y + R.h / 2, H - R.y - R.h / 2) ** 2) + 12, q = calm ? 1 : ss(span(t, 0.12, 0.95));
       if (back) { c.fillStyle = was; c.fillRect(0, 0, W, H); } if (q > 0 && (back || ground !== CREAM)) { if (q >= 1 && k >= 1) { c.fillStyle = ground; c.fillRect(0, 0, W, H); } else { c.beginPath(); c.arc(R.x + R.w / 2, R.y + R.h / 2, far_ * q * k, 0, TAU); c.fillStyle = ground; c.fill(); if (was !== ground) { c.lineWidth = 7; c.strokeStyle = INK; c.stroke(); } } }

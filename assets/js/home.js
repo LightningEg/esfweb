@@ -1,58 +1,52 @@
-// The homepage: five scenes painted on one wall. Scrolling picks the scene, and the wall paints the way there by itself, so nobody is ever left halfway.
+// The homepage: four scenes painted on one wall, with the tools as cards on the third. Scrolling picks the scene, and the wall paints the way there by itself, so nobody is ever left halfway.
 import { wall } from './wall.js';
 import { sheet, type, clamp } from './paint.js';
-import { poster } from './poster.js';
+import { deck, opened } from './deck.js';
 import { TRY, fold } from './people.js';
 import { COLOURS, swatches } from './colours.js';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, REPO = 'LightningEg/esfweb', root = document.documentElement, scenes = $$('.scene');
 
 /* ---------- where we are ---------- */
-const canvas = $('#wall'), paper = sheet(canvas), glow = poster(calm), me = { name: 'Your name', colour: 'faience', open: 1, long: 0, lift: null };
-const s = { t: [0, 0, 0, 0, 0], beat: 0, bt: 0, glow, me, rooms: [] };
-let pos = 0, aim = 0, beatAim = 0, dirty = true, last = 0, held = false;
-const TAKES = [2.5, 1.6, 1.5, 1.8], BEAT = 1.35, HOLD = [5.4, 4.2];
+const canvas = $('#wall'), paper = sheet(canvas), me = { name: 'Your name', colour: 'faience', open: 1, long: 0, lift: null };
+const s = { t: [0, 0, 0, 0], me, rooms: [] };
+let pos = 0, aim = 0, dirty = true, last = 0, held = false;
+const TAKES = [2.5, 1.7, 1.8], TOOLS = 2, SEAT = 3, table = deck($('#deck'), $('#dots'), calm);
 const fits = () => innerHeight >= 520 && 'popover' in root;
 // Each scene leaves a room empty for its picture. Measure it once, and again when the page changes size.
-function measure() { root.classList.toggle('staged', fits()); s.rooms = scenes.map((e) => { const r = $('.room', e); return r ? { x: r.offsetLeft, y: r.offsetTop, w: r.offsetWidth, h: r.offsetHeight } : null; }); const l = $('#l'); s.logo = { x: l.offsetLeft, y: l.offsetTop, h: 34 }; dirty = true; }
+function measure() { root.classList.toggle('staged', fits()); s.rooms = scenes.map((e) => { const r = $('.room', e); return r ? { x: r.offsetLeft, y: r.offsetTop, w: r.offsetWidth, h: r.offsetHeight } : null; }); table.measure(); dirty = true; }
 const where = () => { const y = scrollY + innerHeight * 0.5; let i = 0; scenes.forEach((e, j) => { if (e.offsetTop <= y) i = j; }); return i; };
 function tell() {
-  const on = Math.abs(pos - aim) < 0.24 ? aim : -1; scenes.forEach((e, i) => e.classList.toggle('on', i === on)); const near = Math.round(pos), beat = Math.round(s.beat), here = pos > 2.12 && pos < 3.3, ink = here && glow.dark; document.body.classList.toggle('ink', ink); document.body.classList.toggle('pale', here && !ink);
-  $('meta[name=theme-color]').content = here ? glow.ground : near === 2 ? ['#0A2442', '#FBF0DA', '#0A2442'][beat] : '#B8331F'; document.body.classList.toggle('gold', near === 2 && !here && beat === 1);
+  const on = Math.abs(pos - aim) < 0.24 ? aim : -1; scenes.forEach((e, i) => e.classList.toggle('on', i === on)); const here = pos > 1.6 && pos < 2.3; document.body.classList.toggle('ink', here); $('meta[name=theme-color]').content = here ? '#1C9C93' : '#B8331F';
 }
 function step(dt) {
   aim = where(); const at = pos;
-  if (pos !== aim) { if (calm) pos = aim; else { const i = Math.min(3, Math.floor(aim > pos ? pos : pos - 1e-6)), far = Math.abs(aim - pos), v = dt / TAKES[i] * (far > 1.2 ? 2.8 : 1); pos = aim > pos ? Math.min(aim, pos + v) : Math.max(aim, pos - v * 1.3); if (Math.floor(at + 1e-6) !== Math.floor(pos + 1e-6) && far > 1) pos = aim > at ? Math.floor(pos) + 1e-5 : pos; } dirty = true; }
-  const still = pos === aim; if (still && !Number.isInteger(at)) { if (aim === 4) s.t[4] = 0; if (aim === 3 && !begun) { begun = 1; glow.begin(); } }
-  if (still) { s.t[aim] += calm ? 99 : dt; }
-  if (still && aim === 2) {
-    if (s.beat !== beatAim) { const v = dt / BEAT; s.beat = calm ? beatAim : beatAim > s.beat ? Math.min(beatAim, s.beat + v) : Math.max(beatAim, s.beat - v * 1.4); s.bt = 0; dirty = true; mark(); }
-    else { s.bt += calm ? 99 : dt; if (!calm && auto && beatAim < 2 && s.bt > HOLD[beatAim]) go(beatAim + 1); dirty ||= s.bt < 6; }
-  }
-  if (still && (aim === 0 || aim === 3 || aim === 4)) dirty = true;
-  if (still && aim === 3) glow.move(dt); else if (begun && Math.abs(pos - 3) >= 1) begun = 0; if (pos < 2.5) glow.warm();
+  if (pos !== aim) { if (calm) pos = aim; else { const i = Math.min(2, Math.floor(aim > pos ? pos : pos - 1e-6)), far = Math.abs(aim - pos), v = dt / TAKES[i] * (far > 1.2 ? 2.8 : 1); pos = aim > pos ? Math.min(aim, pos + v) : Math.max(aim, pos - v * 1.3); if (Math.floor(at + 1e-6) !== Math.floor(pos + 1e-6) && far > 1) pos = aim > at ? Math.floor(pos) + 1e-5 : pos; } dirty = true; }
+  const still = pos === aim; if (still && !Number.isInteger(at) && aim === SEAT) s.t[SEAT] = 0;
+  if (still) { s.t[aim] += calm ? 99 : dt; if (aim === 0 || aim === SEAT) dirty = true; }
   // A name being typed stretches the ring, and a new colour closes the wings and opens them again.
-  if (aim === 4) { const h = clamp(s.rooms[4].h * 0.24, 46, 120), want = (Math.max(5, me.name.length) * 0.44 + 1.5) * h; me.long = me.long && !calm ? me.long + (want - me.long) * (1 - Math.exp(-dt * 9)) : want; if (dye < 1) { const was = dye; dye = calm ? 1 : Math.min(1, dye + dt / 1.1); if (was < 0.42 && dye >= 0.42) me.colour = colour; me.open = 1 - Math.sin(Math.PI * Math.min(1, dye / 0.84)) ** 0.8 * (dye < 0.84 ? 1 : 0); if (dye >= 1) { me.colour = colour; me.open = 1; } } }
+  if (aim === SEAT) { const h = clamp(s.rooms[SEAT].h * 0.24, 46, 120), want = (Math.max(5, me.name.length) * 0.44 + 1.5) * h; me.long = me.long && !calm ? me.long + (want - me.long) * (1 - Math.exp(-dt * 9)) : want; if (dye < 1) { const was = dye; dye = calm ? 1 : Math.min(1, dye + dt / 1.1); if (was < 0.42 && dye >= 0.42) me.colour = colour; me.open = 1 - Math.sin(Math.PI * Math.min(1, dye / 0.84)) ** 0.8 * (dye < 0.84 ? 1 : 0); if (dye >= 1) { me.colour = colour; me.open = 1; } } }
 }
 function paint() { const [W, H] = paper.size(); picture.draw(W, H, pos, s); dirty = false; }
 const picture = wall(paper.c); picture.text($$('.four li').map((li) => [...$$('b', li).map((b) => b.textContent), $('p', li).textContent]));
-function frame(now) { requestAnimationFrame(frame); if (held || document.hidden || !root.classList.contains('staged')) { last = 0; return; } const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016; last = now; step(dt); tell(); if (dirty) paint(); }
+const covered = () => !!document.querySelector(':popover-open');
+function frame(now) {
+  requestAnimationFrame(frame); if (held || document.hidden) { last = 0; return; } const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016; last = now; if (covered()) return;
+  if (!root.classList.contains('staged')) { const b = scenes[TOOLS].getBoundingClientRect(); table.frame(dt, b.top < innerHeight * 0.6 && b.bottom > innerHeight * 0.4); return; }
+  step(dt); tell(); if (dirty) paint(); table.frame(dt, pos === aim && aim === TOOLS && s.t[TOOLS] > 0.7);
+}
 
-/* ---------- Lightning's three steps ---------- */
-let auto = !calm; const beats = $$('#beats li'), steps = $$('#steps button');
-const mark = () => { const n = Math.round(s.beat); beats.forEach((e, i) => e.classList.toggle('now', i === n && Math.abs(s.beat - n) < 0.3)); steps.forEach((b, i) => { b.setAttribute('aria-pressed', String(i === beatAim)); }); };
-const go = (n) => { beatAim = n; mark(); };
-steps.forEach((b, i) => b.addEventListener('click', () => { auto = false; if (i === beatAim) { s.bt = 0; if (i) s.beat = i - 0.999; } go(i); if (i === 0) auto = true; })); mark();
-
-/* ---------- Align: an excuse becomes the line you wrote, and one tap shows what feeds it ---------- */
-let begun = 0; const claim = $('#word'), why = $('#why'), tap = $('#tap');
-glow.tell((part, line) => {
-  $('#align').style.setProperty('--g', glow.ground); if (part === 'yes') claim.textContent = line.yes.join(' ');
-  why.textContent = part === 'how' ? line.why : part === 'who' ? 'Same dots. Now they line up.' : ''; why.classList.toggle('v', part === 'how' || part === 'who'); tap.textContent = part === 'how' ? 'Then what?' : part === 'who' ? 'Another one' : 'See how'; dirty = true;
+/* ---------- a tool, opened ---------- */
+// Lightning: three steps that go by themselves until someone picks one.
+opened($('#open-lightning'), calm, (show, box) => {
+  const beats = $$('.beats li', box), steps = $$('.steps button', box); steps.forEach((b, i) => b.addEventListener('click', () => show.go(i)));
+  show.tell((aim, beat) => { const n = Math.round(beat); beats.forEach((e, i) => e.classList.toggle('now', i === n && Math.abs(beat - n) < 0.3)); steps.forEach((b, i) => b.setAttribute('aria-pressed', String(i === aim))); });
 });
-tap.addEventListener('click', () => { if (glow.part) glow.how(); });
-// The dots move out of the way of a finger or a mouse.
-addEventListener('pointermove', (e) => { const r = s.rooms[3]; if (r && aim === 3) glow.poke(e.clientX - r.x, e.clientY - r.y, true); }, { passive: true }); for (const n of ['pointerup', 'pointercancel', 'pointerleave', 'blur']) addEventListener(n, () => glow.poke(-999, -999, false));
+// Align: an excuse becomes the line you wrote, and one tap shows what feeds it.
+opened($('#open-align'), calm, (show, box) => {
+  const claim = $('.ask', box), why = $('.word', box), tap = $('#tap'); tap.addEventListener('click', () => show.how());
+  show.tell((part, line) => { if (part === 'yes') claim.textContent = line.yes.join(' '); why.textContent = part === 'how' ? line.why : part === 'who' ? 'Same dots. Now they line up.' : ''; why.classList.toggle('v', part === 'how' || part === 'who'); tap.textContent = part === 'how' ? 'Then what?' : part === 'who' ? 'Another one' : 'See how'; });
+});
 
 /* ---------- try your name on ---------- */
 const input = $('#me'), who = TRY.get(); let colour = COLOURS[who.colour] ? who.colour : 'faience', dye = 1; me.colour = colour; if (who.name) { input.value = who.name; me.name = who.name; }
@@ -82,12 +76,15 @@ $('#f').addEventListener('submit', (e) => {
   $('#gh').href = `https://github.com/${REPO}/issues/new?template=problem.yml&title=${encodeURIComponent(text)}`; $('#send').hidden = false; q.value = ''; find(); to(add(text, el('b', { textContent: 'Yours. Who’s got this one?' })));
 });
 openProblems().then((items) => items.forEach((i) => add(i.text, el('a', { textContent: 'Take this one', href: i.url }))));
-const hash = () => { if (location.hash === '#library' && library.showPopover && !library.matches(':popover-open')) library.showPopover(); }; addEventListener('hashchange', hash);
+const hash = () => {
+  if (location.hash === '#library' && library.showPopover && !library.matches(':popover-open')) library.showPopover();
+  const i = table.cards.findIndex((k) => '#' + k.box.id === location.hash); if (i >= 0) { scrollTo({ top: scenes[TOOLS].offsetTop, behavior: 'instant' }); table.to(i); }
+}; addEventListener('hashchange', hash);
 
 /* ---------- begin ---------- */
 measure(); await type(); measure(); hash(); pos = aim = where(); addEventListener('resize', measure); const sized = new ResizeObserver(measure); $$('.room').forEach((r) => sized.observe(r));
 // Someone moving through with the keyboard is taken to the scene they reach.
 scenes.forEach((e, i) => e.addEventListener('focusin', (ev) => { if (i !== aim && root.classList.contains('staged') && ev.target.matches(':focus-visible')) scrollTo({ top: e.offsetTop, behavior: calm ? 'auto' : 'smooth' }); }));
-// For tests and share pictures: hold any moment still. window.esf.at(1.4), or at(2, { beat: 0.5, bt: 2 }).
-window.esf = { at(p, o = {}) { held = true; pos = aim = p; Object.assign(s, o); beatAim = Math.round(s.beat); if (o.align) glow.jump(...o.align); mark(); tell(); if (!Number.isInteger(p)) scenes.forEach((e) => e.classList.remove('on')); paint(); } };
+// For tests and share pictures: hold any moment still. window.esf.at(1.4), and esf.table.cards[0].show.jump(1).
+window.esf = { table, at(p, o = {}) { held = true; pos = aim = p; Object.assign(s, o); tell(); if (!Number.isInteger(p)) scenes.forEach((e) => e.classList.remove('on')); paint(); } };
 requestAnimationFrame(frame);

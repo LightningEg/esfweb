@@ -2,7 +2,9 @@
 
 ## 2026-12-25
 - The site is painted now, in flat colour with ink lines. It replaces the black cloth, the tiles and the drawings in light on every page except Align's story.
-- The homepage is five screens. Scroll, and each picture turns into the next: the scarab opens a feather at a time, its sun rolls across to paint the promises, Lightning's two leaves close into its logo, Align's paper unrolls, and the cloth closes over to leave a place for your name.
+- The homepage is four screens. Scroll, and each picture turns into the next: the scarab opens a feather at a time, its sun rolls across to paint the promises, then rolls out a table for the tools, and the cloth closes over to leave a place for your name.
+- The tools are cards on one table, under "What we've made so far". Each plays its own scene inside its frame, then opens to the whole screen. Swipe through them on a phone.
+- The last card is the next puzzle: a scarab in pieces, with one still missing.
 - Four promises replace three: Effective, Efficient, Localized and Accessible, all on one screen, in English and Arabic.
 - Lightning tells a quick story in one place: a bank message logs itself, lands in the month's spending, and opens to your investments by risk. Step through it with three buttons.
 - Align shows what it does with one swarm of dots. An excuse breaks apart and lands as the line you wrote, like "I will conquer the impossible." Tap "See how" and the dots pour from the habit into what you stand for, then line up into a person.
@@ -10,7 +12,7 @@
 - Try your own name on a painted scarab, in your colour, in English or Arabic. Weavers' pages and the pictures they share use the same scarab.
 - Find a weaver by name, or ask the way you'd say it: "who designed Align", "Lightning code", "مين كتب العربي". The answer says what each person did. "Open to work" is gone.
 - The library and "How a tool gets made" open as cards from any screen.
-- The homepage, Lightning's demo and the weavers' pages end with a way to reach us: hello@egyptiansocialfabric.com, feedback@egyptiansocialfabric.com for anything to fix, and Discord. Questions about joining go to weavers@egyptiansocialfabric.com.
+- Every page ends with a short row of icons: Lightning, Align, email, feedback and Discord. Email goes to hello@egyptiansocialfabric.com and feedback to feedback@egyptiansocialfabric.com. Questions about joining go to weavers@egyptiansocialfabric.com.
 - Accounts have their own database, separate from Lightning's, still switched off. Anyone can join as a member, only the owner makes a weaver, and a weaver chooses whether to be listed. The kinds of work come from a list the owner can change. It replaces asking for a place.
 - The site now speaks to young builders, and a weaver's LinkedIn shows next to everything they solved.
 - Every page is now one black cloth of small tiles. Anything not solved yet is plain black, and a tile turns to colour when someone solves something. It replaces the carved stone, the sand and the scenes that turned into each other.
