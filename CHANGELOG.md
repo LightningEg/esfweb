@@ -2,12 +2,12 @@
 
 ## 2026-12-25
 - The site is painted now, in flat colour with ink lines. It replaces the black cloth, the tiles and the drawings in light on every page except Align's story.
-- The homepage is four screens. Scroll, and each picture turns into the next: the scarab opens a feather at a time, its sun rolls across to paint the promises, then rolls out a table for the tools, and the cloth closes over to leave a place for your name.
-- The tools are cards on one table, under "What we've made so far". Each plays its own scene inside its frame, then opens to the whole screen. Swipe through them on a phone.
-- The last card is the next puzzle: a scarab in pieces, with one still missing.
+- The homepage is four screens that scroll like any other page. As you go, the scarab folds its wings and its sun rolls down the page: it paints the four promises, there and back, and comes to rest on the scarab that waits for your name. Strips of cloth weave themselves between the screens.
+- The tools are cards on one table, under "What we've made so far". Each one plays round and round by itself, then opens to the whole screen. Swipe through them on a phone.
+- The last card is the next puzzle: a scarab in pieces, with one still missing and a light running round the gap.
 - Four promises replace three: Effective, Efficient, Localized and Accessible, all on one screen, in English and Arabic.
-- Lightning tells a quick story in one place: a bank message logs itself, lands in the month's spending, and opens to your investments by risk. Step through it with three buttons.
-- Align shows what it does with one swarm of dots. An excuse breaks apart and lands as the line you wrote, like "I will conquer the impossible." Tap "See how" and the dots pour from the habit into what you stand for, then line up into a person.
+- Lightning tells a quick story with one line of light: it is the bank's message, then your month's spending, then your investments by risk. Step through it with three buttons.
+- Align shows what it does with one ribbon of light. It sits in a knot while the excuse is said, crosses the words and turns them into the line you wrote, then draws what the line means: a diamond, a summit, someone with an open book.
 - Lightning's screens carry its own logo and its own colours.
 - Try your own name on a painted scarab, in your colour, in English or Arabic. Weavers' pages and the pictures they share use the same scarab.
 - Find a weaver by name, or ask the way you'd say it: "who designed Align", "Lightning code", "مين كتب العربي". The answer says what each person did. "Open to work" is gone.

@@ -21,13 +21,13 @@ Then open http://localhost:8000. Opening the files directly will not work, becau
 | `supabase/migrations/` | The rules for accounts: who can see, change and approve what |
 | `assets/css/painted.css` | The look: flat colour, ink lines, and how the scenes stack |
 | `assets/js/paint.js` | The paint box: the colours, the scarab with its feathers, the sun, the name ring, Lightning's mark and the cloth |
-| `assets/js/wall.js` | The four scenes, and how each one turns into the next |
-| `assets/js/home.js` | Picks the scene from the scroll, wires up the opened tools, and the library's search |
-| `assets/js/deck.js` | The tools' cards: whose turn it is to play, the slider, and a card opening to the whole screen. A new tool is a card in `index.html` and a scene in `SHOWS` here |
+| `assets/js/wall.js` | What is painted inside the scenes: the first scarab, the woven hems, and a person's own scarab |
+| `assets/js/home.js` | Works out every picture from how far the page has scrolled, rolls the sun, wires up the opened tools, and the library's search |
+| `assets/js/deck.js` | The tools' cards: each one in view plays round and round, the slider, and a card opening to the whole screen. A new tool is a card in `index.html` and a scene in `SHOWS` here |
 | `assets/js/ledger.js` | Lightning's scene: the message, the month, the investments by risk |
 | `assets/js/puzzle.js` | The "Next puzzle" card. It stays last |
-| `assets/js/poster.js` | Align's scene: each excuse, the line it becomes, and the habit behind it, all from one swarm of dots |
-| `assets/js/bust.js` | The person the dots line up into, the same one as in Align's story |
+| `assets/js/affirm.js` | Align's scene: an excuse, the line you wrote, and a picture of what it means |
+| `assets/js/ribbon.js` | The light in the cards: shapes laid end to end on one line, and the light that travels along it |
 | `assets/js/emblem.js` | The emblem's shapes, one by one |
 | `assets/js/portrait.js` | One person's scarab on the weavers', person and account pages |
 | `assets/js/stage.js` | Runs a drawing only while it can be seen |
@@ -94,9 +94,10 @@ To test the rules, on an empty local Postgres: `psql -v ON_ERROR_STOP=1 -f supab
 
 ## Rules
 
-- Everything is painted: flat colour with an ink line, like a tomb wall. No 3D, no gradients, no glow.
+- Everything is painted: flat colour with an ink line, like a tomb wall. No 3D and no gradients. Light belongs inside the tools' cards, on a dark ground, and nowhere else.
 - One screen, one thought, one ground colour. Anything that can be one screen or one card is.
-- Shapes turn into the next scene, then hold still to be read. Nothing pulses. Scrolling picks the scene and the wall paints the way there by itself, so nobody is left halfway.
+- Scrolling is the browser's own: nothing is pinned, snapped or slowed. Pictures follow the page a short way and are finished by the time their scene fills the screen. Nothing pulses.
+- A card's light is one line that travels from shape to shape. It never breaks, fades out or jumps, it holds still long enough to read, and its last shape leads into its first. Cards rest when they are out of sight.
 - The homepage never shows a person's name in the opening. Names belong to the weavers' pages, and to whoever is trying theirs on.
 - Say the group as it is today: a table being set, with seats open. Don't write as if it were full.
 - The four promises are Effective, Efficient, Localized and Accessible. Each line under them must be true of the tool it names. Don't lead with "free".

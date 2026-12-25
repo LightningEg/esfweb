@@ -13,15 +13,16 @@
 <link rel="preload" href="assets/fonts/alexandria-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/painted.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Egyptian Social Fabric","alternateName":"النسيج الاجتماعي المصري","url":"https://egyptiansocialfabric.com/","logo":"https://egyptiansocialfabric.com/assets/img/favicon-512.png"}</script>
-<noscript><style>.need{display:none!important}.tool{min-height:220px!important}</style></noscript>
+<noscript><style>.need,.scene .room{display:none!important}.scene .in,.tool{min-height:0!important}</style></noscript>
 </head>
 <body class="home">
 <a class="skip" href="#tools">Skip to the tools</a>
-<canvas id="wall" aria-hidden="true"></canvas>
 <header class="bar"><a href="#top"><img src="assets/img/esf-lockup-compact-white.svg" alt="Egyptian Social Fabric" width="249" height="26"></a><nav aria-label="Main"><button type="button" popovertarget="library">Library</button><a href="weavers/">Weavers</a></nav></header>
 
 <main>
-<section class="scene" id="top"><div class="in">
+<!-- The sun that rolls down the page: from the first scarab, across the promises, to yours. -->
+<canvas id="sun" class="need" aria-hidden="true"></canvas>
+<section class="scene" id="top"><canvas class="need" aria-hidden="true"></canvas><div class="in">
 <div class="room"></div>
 <div class="say"><h1>Solve it once, <br>for everyone.</h1>
 <p>We’re setting a small table for young builders in Egypt, and the seats are open.</p>
@@ -36,29 +37,30 @@
 <li><b>Localized</b> <b lang="ar" dir="rtl">معمولة لينا</b><p>Gam’eya, zakat and gold, in Egyptian Arabic.</p></li>
 <li><b>Accessible</b> <b lang="ar" dir="rtl">في إيد الكل</b><p>Lightning starts without an account.</p></li>
 </ul>
+<canvas class="hem need" aria-hidden="true"></canvas>
 </div></section>
 
 <section class="scene" id="tools" aria-labelledby="w"><div class="in">
 <h2 id="w">What we’ve made so far</h2>
 <!-- One card for each tool. To add one, copy a card, give it a scene in assets/js/deck.js, and keep "Next puzzle" last. -->
 <ul class="deck" id="deck">
-<li class="tool pale" id="lightning" data-show="lightning"><canvas class="need" aria-hidden="true"></canvas>
-<h3 class="logo" data-name="Lightning"><img src="assets/img/lightning-lockup-white.svg" alt="Lightning" width="565" height="140"><img src="assets/img/lightning-lockup-flat.svg" alt="" width="565" height="140" class="day"></h3>
+<li class="tool" id="lightning" data-show="lightning"><canvas class="need" aria-hidden="true"></canvas>
+<h3 class="logo" data-name="Lightning"><img src="assets/img/lightning-lockup-white.svg" alt="Lightning" width="565" height="140"></h3>
 <p>Your money, tracked from your bank’s texts.</p><div class="room"></div>
 <button type="button" class="btn" popovertarget="open-lightning">Open Lightning</button></li>
 <li class="tool" id="align" data-show="align"><canvas class="need" aria-hidden="true"></canvas>
 <h3 class="logo" data-name="Align"><img src="assets/img/align-logo.svg" alt="" width="30" height="30">Align</h3>
 <p>Your habits, tied to who you want to be.</p><div class="room"></div>
 <button type="button" class="btn" popovertarget="open-align">Open Align</button></li>
-<li class="tool pale next" id="next" data-show="puzzle"><canvas class="need" aria-hidden="true"></canvas>
+<li class="tool next" id="next" data-show="puzzle"><canvas class="need" aria-hidden="true"></canvas>
 <h3 data-name="Next puzzle">Next puzzle</h3>
 <p>One piece is missing. Bring the problem, or help us build it.</p><div class="room"></div>
 <button type="button" class="btn" popovertarget="how">I’ve got a piece</button></li>
 </ul>
 <div class="dots need" id="dots" role="group" aria-label="Go to a card" hidden></div>
-</div></section>
+</div><canvas class="hem need" aria-hidden="true"></canvas></section>
 
-<section class="scene" id="join" aria-labelledby="j"><div class="in">
+<section class="scene" id="join" aria-labelledby="j"><canvas class="need" aria-hidden="true"></canvas><div class="in">
 <div class="room"></div>
 <div class="say"><h2 id="j">Your name goes here.</h2>
 <p>Finish one thing people can use, and it’s signed in your name and your colour.</p>
@@ -68,18 +70,17 @@
 </main>
 
 <!-- The tools, opened to the whole screen -->
-<div class="open pale" id="open-lightning" data-show="lightning" popover role="dialog" aria-label="Lightning"><canvas class="need" aria-hidden="true"></canvas><button type="button" class="shut" popovertarget="open-lightning" popovertargetaction="hide" aria-label="Close"></button>
-<div class="in"><div class="say"><h2 class="logo"><img src="assets/img/lightning-lockup-white.svg" alt="Lightning" width="565" height="140"><img src="assets/img/lightning-lockup-flat.svg" alt="" width="565" height="140" class="day"></h2>
+<div class="open" id="open-lightning" data-show="lightning" popover role="dialog" aria-label="Lightning"><canvas class="need" aria-hidden="true"></canvas><button type="button" class="shut" popovertarget="open-lightning" popovertargetaction="hide" aria-label="Close"></button>
+<div class="in"><div class="say"><h2 class="logo"><img src="assets/img/lightning-lockup-white.svg" alt="Lightning" width="565" height="140"></h2>
 <ol class="beats"><li>Your bank texts. Lightning logs it.</li><li>You see where it all goes.</li><li>And your investments, by risk.</li></ol></div>
 <div class="room"></div>
 <div class="do"><div class="steps need" role="group" aria-label="Lightning, step by step"><button type="button">Log</button><button type="button">Analyse</button><button type="button">Invest</button></div>
 <div class="acts"><a class="btn" href="lightning/">Try it</a><button type="button" class="btn quiet" popovertarget="library">What it answers</button></div></div></div></div>
 
 <div class="open" id="open-align" data-show="align" popover role="dialog" aria-label="Align"><canvas class="need" aria-hidden="true"></canvas><button type="button" class="shut" popovertarget="open-align" popovertargetaction="hide" aria-label="Close"></button>
-<div class="in"><div class="say"><h2 class="logo"><img src="assets/img/align-logo.svg" alt="" width="34" height="34">Align</h2><p class="lead">Have the answer before the excuse.</p><p class="ask" role="status">I will be unbreakable.</p></div>
+<div class="in"><div class="say"><h2 class="logo"><img src="assets/img/align-logo.svg" alt="" width="34" height="34">Align</h2><p class="lead">Have the answer before the excuse.</p><p class="ask">I will be unbreakable.</p></div>
 <div class="room"></div>
-<div class="do"><p class="word" role="status"></p>
-<div class="acts"><button type="button" class="btn need" id="tap">See how</button><a class="btn quiet" href="align/">Watch the whole story</a></div></div></div></div>
+<div class="do"><div class="acts"><a class="btn" href="align/">See how</a><button type="button" class="btn quiet need" id="tap">Another one</button></div></div></div></div>
 
 <div class="card" id="how" popover role="dialog" aria-labelledby="hh"><button type="button" class="shut" popovertarget="how" popovertargetaction="hide" aria-label="Close"></button>
 <h2 id="hh">How a tool gets made</h2>
