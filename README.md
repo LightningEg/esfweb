@@ -40,6 +40,7 @@ Then open http://localhost:8000. Opening the files directly will not work, becau
 | `assets/js/stage.js` | Runs a drawing only while it can be seen |
 | `assets/js/letters.js` | Builds a name out of tiles, for a shared picture that has not been painted yet |
 | `assets/js/colours.js` | The twelve colours a person can pick for their scarab |
+| `assets/js/loom.js`, `assets/img/weave.svg`, `assets/img/shuttle.svg` | The band of cloth that is woven where a new part begins |
 | `assets/js/crafts.js` | The nine kinds of work people pick from, with the other words that find them |
 | `tools/weavers.mjs` | Writes the homepage's answers and the people's pages, then runs `tools/search.mjs` |
 | `tools/search.mjs` | Writes the sitemap from the pages that exist, and checks each page has what search engines and shared links need |
@@ -109,7 +110,7 @@ To test the rules, on an empty local Postgres: `psql -v ON_ERROR_STOP=1 -f supab
 ## Rules
 
 - Everything is painted: flat colour with an ink line, like a tomb wall. No 3D and no gradients. The tools are the exception: a tool's card and its opened view keep that tool's own look (its colours, type, drawings and logo), and never borrow another tool's.
-- The page is one cloth: flat bands of colour that touch, edge to edge. Nothing decorative goes between two bands, and only the sun crosses them. The one time it stops is over the tools, where it opens its wings on the line between red and teal.
+- The page is one cloth: flat bands of colour that touch, edge to edge. Only the sun crosses them. Over the tools it stops and opens its wings on the line between red and teal. Where another new part begins, a shuttle weaves a band of cloth (`.loom`, `assets/js/loom.js`), in cream and red only. Use it only there, never inside a part.
 - One screen, one thought, one ground colour. Anything that can be one screen or one card is.
 - Scrolling is the browser's own: nothing is pinned, snapped or slowed. Pictures follow the page a short way and are finished by the time their scene fills the screen. Nothing pulses.
 - Pictures of Lightning's screens come from its current version, with its sample person's money. Retake them when the app's look changes.

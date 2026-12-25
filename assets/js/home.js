@@ -5,6 +5,7 @@ import { sheet, fine, sun, type, clamp, lerp, span } from './paint.js';
 import { deck, opened } from './deck.js';
 import { TRY } from './people.js';
 import { COLOURS, swatches } from './colours.js';
+import { looms } from './loom.js';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, REPO = 'LightningEg/esfweb', root = document.documentElement;
 
@@ -32,8 +33,9 @@ const n3 = (v) => Math.round(v * 1000) / 1000;
 // The sun leaves the first scarab, lays the four promises down there and back, and comes in again at the end to sit on yours.
 let swept = [];
 function roll() {
+  // The colour's round front goes off the page with the sun, so a finished band is already square and nothing snaps.
   const { a, z, g, r, F, W, start, full, done, J, H } = G; let x = -r * 3, y = 0, q = r, spin = 0; F.forEach((f, i) => {
-    const p = calm ? 1 : span(s, start[i], start[i + 1] ?? full), left = i % 2 === 0, far = lerp(-f.h / 2, W + f.h / 2, p), key = p >= 1 ? '' : p <= 0 ? 'inset(0 100% 0 0)' : left ? `inset(0 ${max(0, W - far - f.h / 2)}px 0 0 round 0 ${f.h}px ${f.h}px 0)` : `inset(0 0 0 ${max(0, W - far - f.h / 2)}px round ${f.h}px 0 0 ${f.h}px)`;
+    const p = calm ? 1 : span(s, start[i], start[i + 1] ?? full), left = i % 2 === 0, far = lerp(-f.h / 2, W + f.h / 2, p), key = p >= 1 ? '' : p <= 0 ? 'inset(0 100% 0 0)' : left ? `inset(0 ${W - far - f.h / 2}px 0 0 round 0 ${f.h}px ${f.h}px 0)` : `inset(0 0 0 ${W - far - f.h / 2}px round ${f.h}px 0 0 ${f.h}px)`;
     if (swept[i] !== key) { swept[i] = key; rows[i].style.clipPath = key; } if (p > 0 && p < 1) { x = left ? far : W - far; y = f.y + f.h / 2; spin = (left ? far : -far) / r; }
   });
   if (s <= start[0]) { const k = soft(s / max(1, start[0])); x = lerp(a.x, -F[0].h / 2, k); y = lerp(a.y + (1 - rise(t)) * H * 0.7, F[0].y + F[0].h / 2, k * k); q = lerp(a.r, r, k); spin = (x - a.x) / r - (1 - rise(t)) * 3; }
@@ -100,7 +102,7 @@ const hash = () => {
 }; addEventListener('hashchange', hash);
 
 /* ---------- begin ---------- */
-measure(); await type('560 40px Handjet', '600 16px Manrope', '700 16px Manrope', '700 20px Bricolage', '800 20px Bricolage'); measure(); hash(); s = scrollY; table.warm(); const sized = new ResizeObserver(measure); sized.observe($('main')); $$('.room').forEach((r) => sized.observe(r));
+looms(); measure(); await type('560 40px Handjet', '600 16px Manrope', '700 16px Manrope', '700 20px Bricolage', '800 20px Bricolage'); measure(); hash(); s = scrollY; table.warm(); const sized = new ResizeObserver(measure); sized.observe($('main')); $$('.room').forEach((r) => sized.observe(r));
 // The cards are dealt once, when they come into view.
 const hand = $('#deck'); if (!calm && hand.getBoundingClientRect().top > innerHeight * 0.8) { hand.classList.add('wait'); new IntersectionObserver((e, o) => { if (e.some((v) => v.isIntersecting)) { hand.classList.add('dealt'); hand.classList.remove('wait'); o.disconnect(); setTimeout(() => hand.classList.remove('dealt'), 1100); } }, { threshold: 0.2 }).observe(hand); }
 if (calm) ball.hidden = true;

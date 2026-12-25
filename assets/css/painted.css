@@ -23,7 +23,7 @@ input{width:100%;height:50px;border:0;border-radius:0;padding:0 14px;background:
 @media(max-width:400px){.bar img{height:17px}.bar nav{gap:16px}}@media(max-width:350px){.bar{gap:8px}.bar img{height:14.5px}.bar nav{gap:12px;font-size:14.5px}}
 /* The account, in the bar: a person with a plus, or only the person once you're signed in. */
 .unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.bar nav{align-items:center}.bar .enter{position:relative;display:grid;place-items:center;width:40px;height:40px;padding:0;background:var(--t);color:var(--red);transition:background .35s,color .35s}.enter::after{content:'';position:absolute;inset:-4px}.known .bar .enter{background:var(--mt,var(--cream));color:var(--mg,var(--red))}.enter svg{width:26px;height:26px;fill:currentColor}.enter .new{fill:none;stroke:currentColor;stroke-width:2.6}.ink .bar .enter{background:var(--ink);color:var(--cream)}.enter .mine,.btn .mine,.known .new{display:none}.known :is(.enter,.btn) .mine{display:inline}.have{font-size:16px}.have a{font-weight:600}
-@media(max-width:400px){.bar:has(.enter){gap:8px}.bar:has(.enter) nav{gap:12px}.bar:has(.enter) a:first-child img{height:16px}.bar .enter{width:38px}}@media(max-width:385px){.bar:has(.enter) a:first-child img{width:30px;height:26px;object-fit:cover;object-position:left}.bar:has(.enter) nav{gap:16px}}
+@media(max-width:440px){.bar:has(.enter){gap:8px}.bar:has(.enter) nav{gap:12px}.bar:has(.enter) a:first-child img{height:16px}.bar .enter{width:38px}}@media(max-width:385px){.bar:has(.enter) a:first-child img{width:30px;height:26px;object-fit:cover;object-position:left}.bar:has(.enter) nav{gap:16px}}
 
 /* The four scenes. An ordinary page: each one is as tall as the screen, and its picture is painted inside it, so it moves with the scroll. */
 .bar{position:sticky;top:0;z-index:3;transition:background .35s,color .35s}.ink .bar{background:var(--teal);color:var(--ink)}.ink .bar img{filter:invert(1) sepia(.4) brightness(.35)}
@@ -43,10 +43,10 @@ h1{font:400 clamp(43px,6.2vw,104px)/1.02 var(--cut);letter-spacing:-.01em}.scene
 
 .open .beats{display:grid}.open .beats li{grid-area:1/1;opacity:0;translate:0 26px;transition:opacity .2s,translate .3s}.open .beats .now{opacity:1;translate:0 0;transition:opacity .45s .12s,translate .7s .12s cubic-bezier(.16,1,.3,1)}
 .open .ask{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:899px){#top .say{text-align:center}#top .acts{justify-content:center}#top .say p{margin-inline:auto}.open .do .btn{flex:1 0 auto;padding:0 10px}}
+@media(max-width:899px){#top .say{text-align:center}#top .say p{margin-inline:auto;text-wrap:balance}.open .do .btn{flex:1 0 auto;padding:0 10px}}
 @media(max-width:899px) and (max-height:720px){h1{font-size:40px}.beats li,.ask{font-size:31px}.scene h2{font-size:33px}.scene .in{gap:10px;padding-bottom:14px}.open .do{gap:9px}.say p{margin-top:8px}.say .acts{margin-top:13px}.try{margin-top:10px;gap:6px}.swatches button{height:40px}.btn{min-height:46px}}
 @media(max-width:899px) and (max-height:600px){#join .btn,#top .btn{padding:0 12px;font-size:15px}.beats li,.ask{font-size:28px}.say p:not(.ask){font-size:15.5px}}
-@media(min-width:900px),(min-width:600px) and (max-height:519px){:is(#top,#join) .in{display:grid;grid-template-columns:1fr 1.12fr;align-items:center;gap:5vw;padding-block:14px 40px}:is(#top,#join) .room{order:2;height:100%}#top .say{text-align:start}#top .acts{justify-content:start}#top .say p{margin-inline:0}}
+@media(min-width:900px),(min-width:600px) and (max-height:519px){:is(#top,#join) .in{display:grid;grid-template-columns:1fr 1.12fr;align-items:center;gap:5vw;padding-block:14px 40px}:is(#top,#join) .room{order:2;height:100%}#top .say{text-align:start}#top .say p{margin-inline:0}}
 @media(min-width:900px){.say p:not(.ask){font-size:19px}#promises h2{font-size:clamp(44px,4.4vw,70px);padding-block:20px 24px}.four li{grid-template-columns:32% 1fr auto;align-items:center;column-gap:0;padding-inline:max(48px,4vw)}.four b{font-size:clamp(40px,5vw,76px)}.four p{grid-area:1/2;font-size:clamp(17px,1.48vw,24px)}.four [lang=ar]{grid-area:1/3}#promises h2{padding-inline:max(48px,4vw)}.say .acts{margin-top:26px}.try{margin-top:24px}}
 
 @media(max-width:380px),(max-height:519px){.firms span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.bits button{font-size:12px;padding:0}#open-next .btn{padding:0 8px;font-size:15px}}@media(max-height:600px){#open-next .say p:not(.lead){display:none}}
@@ -58,7 +58,7 @@ h1{font:400 clamp(43px,6.2vw,104px)/1.02 var(--cut);letter-spacing:-.01em}.scene
 .dots{display:flex;justify-content:center}.dots button{width:44px;height:36px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}.dots button::before{content:"";width:12px;height:12px;border:3px solid var(--ink);transition:width .3s,background .3s}.dots [aria-current]::before{width:30px;background:var(--ink)}
 #tools .in{gap:12px;padding-block:var(--gate) 34px}#tools h2{font-size:clamp(26px,8.1vw,74px)}.deck{flex:1}
 /* On a phone a card is a card, not a column: its height follows its width, and its picture fills it. */
-@media(max-width:599px){#tools .in{min-height:0}.deck{flex:none;grid-auto-columns:calc(100% - 26px)}.tool{min-height:440px;aspect-ratio:1/1.5}}
+@media(max-width:599px){#tools .in{min-height:0}.deck{flex:none;grid-auto-columns:calc(100% - 26px)}.tool{min-height:440px;aspect-ratio:1/1.5}.tool .room{min-height:180px}}
 /* Cards flying in would drag the snapping along with them, so it waits until they have landed. */
 .wait,.dealt{scroll-snap-type:none}.wait .tool{opacity:0;translate:50vw 0;rotate:7deg}.dealt .tool{transition:opacity .15s,translate .75s cubic-bezier(.16,1,.3,1),rotate .75s cubic-bezier(.16,1,.3,1)}.dealt .tool:nth-child(2){transition-delay:.1s}.dealt .tool:nth-child(n+3){transition-delay:.2s}
 @media(min-width:900px){.deck{grid-auto-columns:calc((100% - 2*28px)/3);gap:28px;padding-block:6px 14px}.tool{padding:24px 24px 22px}.tool p{font-size:17.5px}#tools{--gate:236px}#tools .in{padding-block:var(--gate) 40px;gap:22px}#tools h2 span{display:inline-block;margin-left:1em}#tools h2{font-size:clamp(34px,4vw,66px)}@media(hover:hover){.tool:hover{box-shadow:11px 11px 0 var(--ink)}}}
@@ -126,3 +126,22 @@ body:has(.lit){background:#0A2442}body:has(.lit) .bar{background:#0A2442}.lit{--
 .legal>header{padding:26px var(--gut) 24px;background:var(--red)}.legal h1{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 24px}.legal h1{font-size:clamp(34px,10.4vw,96px)}.legal h1 span{font-weight:600}.legal>header p{margin-top:8px}
 .legal .sheet section{max-width:44em}.legal .sheet section+section{margin-top:34px}.legal .sheet h2{font-size:clamp(27px,2.4vw,36px);line-height:1.15}.legal .sheet p{margin-top:10px;font-weight:400;text-wrap:pretty}.legal .sheet a{font-weight:600;text-underline-offset:4px}
 @media(min-width:900px){.legal .four li{min-height:110px}.legal .sheet section{display:grid;grid-template-columns:17em 1fr;column-gap:4vw;max-width:none}.legal .sheet h2{grid-row:1/20}.legal .sheet p{grid-column:2;max-width:42em}.legal .sheet p:nth-of-type(1){margin-top:4px}}
+
+/* The button on each card belongs to its tool. Lightning: a leaf holding its mark. Align: one light, which fills the button. Next puzzle: a piece that slides in. */
+@property --lit{syntax:"<length>";inherits:false;initial-value:7px}
+.tool .btn{min-height:50px;transition:background .2s,color .25s,--lit .45s cubic-bezier(.3,0,.2,1),translate .3s cubic-bezier(.16,1,.3,1)}.tool .btn::before{content:"";flex:none;transition:translate .3s cubic-bezier(.16,1,.3,1)}
+#lightning .btn{gap:14px;padding:0 24px 0 4px;border-radius:25px 7px;border-color:var(--t);font-size:17px}#lightning .btn::before{width:40px;height:38px;border-radius:20px 4px;background:#fff url(../img/lightning-mark.svg) center/auto 27px no-repeat}
+#align .btn{--lit:7px;gap:0;padding:0 22px 0 46px;border-color:var(--t);background:radial-gradient(circle at 24px 50%,var(--t) var(--lit),transparent calc(var(--lit) + .8px)),radial-gradient(circle at 24px 50%,#f2e9d859 0 13px,transparent 14px) var(--g);color:var(--t);font:600 27px/1 Handjet,Alexandria,monospace;letter-spacing:.01em}#align .btn::before{content:none}#align .btn:active{--lit:240px;color:var(--g)}
+#next .btn{padding:0 25px 0 35px;border:0;background:radial-gradient(circle at 5px 50%,var(--g) 0 11px,var(--t) 11.6px);color:var(--g)}#next .btn::before{order:2;width:24px;height:24px;border-radius:50%;background:var(--t);margin:0 -44px 0 20px}
+.tool .btn:active{translate:3px 0}@media(hover:hover){#lightning:hover .btn::before{translate:3px 0}#align:hover .btn{--lit:240px;color:var(--g)}#next:hover .btn{translate:6px 0}}
+
+/* The loom: a band of cloth where something new begins, cream on red. The whole cloth is there from the start (::before), under the threads still waiting for it.
+   <i> carries those threads and the shuttle. It is the only thing that crosses, so the cloth can never run ahead of the shuttle. */
+.loom{--h:50px;--w:76px;position:relative;height:calc(var(--h) + 24px);background:var(--red);overflow:clip}.loom.back{scale:-1 1}
+.loom::before{content:"";position:absolute;inset:12px 0;background:url(../img/weave.svg) center/auto 100% repeat-x}
+.loom i{position:absolute;inset:0;visibility:hidden}.loom i::before,.loom i::after{content:"";position:absolute}
+.loom i::before{inset:12px 0 12px calc(var(--w)*-.78);background:repeating-linear-gradient(var(--cream) 0 1px,transparent 0 30%) 0 5%/100% 100% var(--red)}
+.loom i::after{left:calc(var(--w)*-1);top:50%;width:var(--w);aspect-ratio:84/32;margin-top:calc(var(--w)*-.19);background:url(../img/shuttle.svg) 0/100%}
+.bare i{visibility:visible}.weave i{animation:cross 1.9s cubic-bezier(.4,.1,.4,1) both}.weave i::after{animation:over .21s ease-in-out 9 alternate}
+@keyframes cross{from{translate:0;visibility:visible}to{translate:calc(100% + var(--w));visibility:visible}}@keyframes over{from{translate:0 -9px}to{translate:0 9px}}
+@media(min-width:900px){.loom{--h:70px;--w:106px}}
