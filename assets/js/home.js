@@ -27,6 +27,42 @@ function drawBand(c, shift) {
   for (let k = -1; k < n; k++) for (let j = 1; j < 23; j++) { const q = k + off, i = ((q + 10) % 20 + 20) % 20 - 10; if (j === 1 || j === 22 ? q % 2 === 0 : motif(i, j - 12)) x.fillRect(k * g - sub, j * g, g - 0.8, g - 0.8); }
 }
 
+/* ---------- the pillars: three real Egyptian orders, stitched ---------- */
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const stitch = (x, g, i, j, light) => { if (light < (BAYER[(j & 3) * 4 + (i & 3)] + 0.5) / 16) x.fillRect(i * g, j * g, g - 0.6, g - 0.6); };
+const round = (q) => clamp(Math.cos(Math.asin(clamp(q, -1, 1)) + 0.55) * 1.05); // light from the left
+// Each order gives, for a height v in the capital (0 top, 1 neck), its half width and its carving.
+const ORDERS = {
+  papyrus: { half: (v) => 0.385 + 0.112 * Math.pow(1 - v, 2.6), carve: (a, v) => { const r = Math.abs(((a * 5.2) % 1 + 1) % 1 - 0.5) * 2; return r < 0.16 ? 0 : (v > 0.45 && r < 1.7 * (v - 0.42) ? 0.45 : 1); } },
+  lotus: { half: (v) => 0.30 + 0.155 * Math.sin(Math.PI * clamp(0.2 + v * 0.72)), carve: (a, v) => { const r = Math.abs(((a * 3.4 + 0.5) % 1 + 1) % 1 - 0.5) * 2; return r < 0.14 ? 0 : v > 0.5 && r < (v - 0.5) * 1.5 ? 0.35 : 1; } },
+  palm: { half: (v) => 0.36 + 0.125 * Math.pow(1 - v, 1.5), top: (q) => 0.13 * Math.pow(Math.abs(((q * 4.5 + 0.5) % 1 + 1) % 1 - 0.5) * 2, 2), carve: (a, v) => { const f = ((a * 3 + 0.5) % 1 + 1) % 1 - 0.5; return Math.abs(f) < 0.05 || Math.abs(Math.abs(f) - 0.5) < 0.05 ? 0 : ((v * 15 - Math.abs(f) * 7) % 1 + 1) % 1 < 0.3 ? 0.15 : 1; } }
+};
+function drawPillar(c, order, k) {
+  const { x, w, h } = fit(c), g = w / Math.round(w / (w > 420 ? 4.4 : 3.6)), W = Math.round(w / g), H = Math.ceil(h / g), O = ORDERS[order], ab = Math.round(H * 0.035), cap = ab + Math.round(Math.min(W * 0.62, H * 0.3)), neck = cap + 15, base = H - 12; x.fillStyle = INK;
+  for (let j = Math.floor(H * (1 - k)); j < H; j++) for (let i = 0; i < W; i++) {
+    const q = (i + 0.5) / W - 0.5; let half, light = 1;
+    if (j < ab) { half = 0.3; if (Math.abs(q) > half) continue; light = j === 0 || j === ab - 1 || Math.abs(q) > half - 0.012 ? 0 : 0.82 - (q + half) * 0.5; }
+    else if (j < cap) { const v = (j - ab) / (cap - ab); if (O.top && v < O.top(q)) continue; half = O.half(v); const r = q / half; if (Math.abs(r) > 1) continue; const a = Math.asin(r) / Math.PI * 2; light = Math.abs(q) > half - 1.2 / W || (O.top ? v < O.top(q) + 0.025 : v < 0.02) ? 0 : round(r) * O.carve(a, v) + 0.12 * O.carve(a, v); }
+    else if (j < neck) { half = 0.375; const r = q / half; if (Math.abs(r) > 1) continue; light = (j - cap) % 3 === 0 || Math.abs(q) > half - 1.2 / W ? 0 : round(r) + 0.15; }
+    else if (j < base) { const v = (j - neck) / (base - neck); half = 0.372 + 0.022 * Math.sin(Math.PI * clamp(v * 1.05)) + 0.012 * v; const r = q / half; if (Math.abs(r) > 1) continue; const a = Math.asin(r) / Math.PI * 2, f = ((a * 4 + 0.5) % 1 + 1) % 1 * 2 - 1; light = Math.abs(f) > 0.93 || Math.abs(q) > half - 1.2 / W ? 0 : round(r) * (0.55 + 0.45 * Math.sqrt(1 - f * f)) + 0.16;
+      if (v > 0.84) { const s = (v - 0.84) / 0.16; if (Math.abs(f) < s * 0.9 && Math.abs(f) > s * 0.9 - 0.2) light = 0; } }
+    else { half = 0.47; const r = q / half; if (Math.abs(r) > 1) continue; light = j === base || Math.abs(q) > half - 1.2 / W ? 0 : round(r) + 0.05; }
+    stitch(x, g, i, j, light);
+  }
+}
+// The lintel: a cavetto cornice of upright leaves, a rolled torus, and the sun carried on wings.
+function drawBeam(c, k) {
+  const { x, w, h } = fit(c), g = h / 32, W = Math.ceil(w / g), H = 32, mid = W / 2, shown = W / 2 * k; if (!k) return; x.fillStyle = INK;
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const d = i + 0.5 - mid; if (Math.abs(d) > shown) continue; const inset = j < 3 ? 0 : j < 14 ? Math.round(Math.sqrt((j - 3) / 11) * 5) : 5; if (i < inset || i >= W - inset) continue;
+    let light = 1; const wing = Math.abs(d), sun = Math.hypot(d, j - 23.5);
+    if (j < 3) light = 0; else if (j < 14) light = Math.floor((i + 400) / 3) % 2 ? 0.95 - (j - 3) * 0.03 : (j < 5 ? 0.9 : 0.12); else if (j < 18) light = (i + j) % 6 < 3 ? 0 : 0.8;
+    else { light = j === 18 || j === H - 1 ? 0 : 0.96; if (sun < 5.6) light = 0; else if (sun < 6.8) light = 1; else if (wing < 46 && j > 19 + wing * 0.03 && j < 28.5 - wing * 0.17) light = Math.floor(wing - (j - 19) * 0.5) % 4 === 0 || j < 20.4 + wing * 0.03 || Math.abs(j - 23) < 0.6 ? 1 : 0; }
+    stitch(x, g, i, j, light);
+  }
+}
+const temple = $('#temple'), beam = $('.beam'), pillars = $$('.pillar canvas'); let raised = 0, builtAt = -1;
+
 /* ---------- cartridge labels ---------- */
 const art = {
   // One income leaving as five.
@@ -103,11 +139,17 @@ function frame(now) {
     if (busy && last) { const dt = now - last; frames++; slow = mix(slow, Math.min(dt, 100), 0.06); if (frames > 45 && slow > 26 && cloth.quality > 0.7) { cloth.quality = Math.max(0.7, cloth.quality * 0.78); frames = 0; slow = 16; } }
   }
   const b = band.getBoundingClientRect(); if (b.top < vh && b.bottom > 0) { const sh = still ? 0 : (vh - b.top) / 14; if (bandAt !== sh) { bandAt = sh; drawBand(band, sh); } }
+  const te = temple.getBoundingClientRect();
+  if (te.top < vh * 0.82 && te.bottom > 0) {
+    if (!raised) raised = now; const el = still ? 9 : (now - raised) / 1000, key = Math.min(el, 3.4) + ':' + vw;
+    if (key !== builtAt) { builtAt = key; pillars.forEach((c, i) => drawPillar(c, c.dataset.order, ease(clamp((el - i * 0.35) / 1.5)))); drawBeam(beam, ease(clamp((el - 2) / 1.2))); }
+    pillars.forEach((c, i) => c.parentNode.classList.toggle('up', el > 1 + i * 0.35)); if (el < 3.4) busy = true;
+  }
   for (const l of labels) if (l.on) { l.fn(l.c, still ? 1.2 : time, l.st); busy = true; }
   last = now; raf = busy && !still ? requestAnimationFrame(frame) : 0;
 }
 function kick() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
-addEventListener('scroll', kick, { passive: true }); addEventListener('resize', () => { bandAt = null; lit = -2; kick(); }); calm.addEventListener('change', kick);
+addEventListener('scroll', kick, { passive: true }); addEventListener('resize', () => { bandAt = null; lit = -2; builtAt = -1; kick(); }); calm.addEventListener('change', kick);
 addEventListener('pointermove', (e) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = e.pointerType === 'touch' ? 0 : 1; }, { passive: true });
 document.addEventListener('pointerleave', () => { ptr.on = 0; });
 addEventListener('pointerdown', (e) => { if (cloth && !calm.matches && !e.target.closest('a,button')) cloth.ripple(e.clientX, e.clientY, (performance.now() - t0) / 1000, 0.75); }, { passive: true });
@@ -116,5 +158,5 @@ const atlas = new Image(); atlas.src = new URL('../img/weave.png', import.meta.u
 atlas.decode().then(() => { cloth = new Cloth(canvas, atlas); document.documentElement.classList.add('woven'); t0 = performance.now(); setStep(0); kick(); })
   .catch((e) => { console.warn('The cloth could not be drawn, showing the still page.', e); document.documentElement.classList.remove('js'); });
 canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); cloth = null; document.documentElement.classList.remove('js', 'woven'); });
-drawCard(card, -1); drawBand(band, 0); kick();
+drawCard(card, -1); drawBand(band, 0); pillars.forEach((c) => drawPillar(c, c.dataset.order, calm.matches ? 1 : 0)); drawBeam(beam, calm.matches ? 1 : 0); kick();
 if (document.fonts) document.fonts.ready.then(kick);
