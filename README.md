@@ -23,7 +23,7 @@ Then open http://localhost:8000. Opening the files directly will not work, becau
 | `assets/js/letters.js` | Builds a name out of tiles, carves the unexplored stone, and cuts the wall into blocks |
 | `assets/js/colours.js` | The twelve colours a person can pick for their block |
 | `assets/js/crafts.js` | The six kinds of work, with their badges |
-| `assets/js/threads.js` | Align's threads, from habits through the day to values |
+| `assets/js/sand.js` | Align's drum: the habits, what each one feeds, and the pattern its sand settles into |
 | `assets/js/me.js` | The account page |
 | `tools/weavers.mjs` | Writes the people's pages, the pictures they share and the sitemap |
 | `CNAME` | The domain for GitHub Pages |
