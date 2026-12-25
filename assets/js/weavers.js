@@ -2,6 +2,8 @@
 import { portrait, calm } from './portrait.js';
 import { fold } from './people.js';
 import { CRAFTS, FIRST } from './crafts.js';
+import { live } from './live.js';
+import { pair } from './colours.js';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], input = $('#me'), found = $('#found'), more = $('#more');
 const el = (name, props) => Object.assign(document.createElement(name), props); let people = [], craft = '', order = [], scarab = null, on = null;
 const count = (n) => (n === 1 ? 'One person' : n + ' people'), seat = () => el('a', { className: 'btn', textContent: 'Take a seat', href: $('.join .btn').href });
@@ -42,8 +44,15 @@ function look() {
 input.addEventListener('input', () => { craft = ''; look(); });
 more.addEventListener('click', () => { const open = more.getAttribute('aria-expanded') !== 'true'; more.setAttribute('aria-expanded', String(open)); more.textContent = open ? 'Fewer' : 'More'; $$('[data-craft]').forEach((b, i) => { b.hidden = !open && i >= FIRST && b.dataset.craft !== craft; }); });
 $$('[data-craft]').forEach((b) => b.addEventListener('click', () => { craft = craft === b.dataset.craft ? '' : b.dataset.craft; const { tool } = read(input.value); input.value = tool ? TOOLS[tool] : ''; look(); }));
+// Someone listed from their own account. They have no page of their own yet, so what they wrote is here.
+function join(p) {
+  const li = el('li', { className: 'who' }), did = p.made.length, says = [p.background, p.words].filter(Boolean).map((t) => el('p', { textContent: t, dir: 'auto' })), to = p.linkedin ? ['LinkedIn', p.linkedin] : p.github ? ['GitHub', 'https://github.com/' + p.github] : null, does = el('ul', { className: 'does' }), words = el('div');
+  li.dataset.slug = p.slug; li.style.setProperty('--p', pair(p.colour).ground); li.style.setProperty('--q', pair(p.colour).thread); does.append(...p.crafts.map((c) => el('li', { textContent: c }))); words.append(el('h3', { textContent: p.name, dir: 'auto' }), does, ...says);
+  words.style.textAlign = 'left'; li.append(words, el('p', { className: 'for', textContent: did ? `${did} ${did === 1 ? 'piece' : 'pieces'}, in ${both([...new Set(p.made.map((m) => TOOLS[m.tool]))])}` : '', hidden: !did })); if (to) li.append(el('a', { className: 'btn', textContent: to[0], href: to[1] })); $('#list').append(li);
+}
 try {
   people = (await (await fetch(new URL('../../data/weavers.json', import.meta.url))).json()).sort((a, b) => b.made.length - a.made.length);
-  const first = people[0]; scarab = await portrait({ item: first, colour: first.colour, tap: () => { if (on && on.slug) location.href = on.slug + '/'; } });
+  const first = people[0]; scarab = await portrait({ item: first, colour: first.colour, tap: () => { if (on && on.slug && on.page !== false) location.href = on.slug + '/'; } });
   on = first; if (input.value) look(); else show(null);
+  const joined = await live(people); if (joined.length) { joined.forEach(join); people.push(...joined); if (input.value || craft) look(); else show(null); }
 } catch (e) { console.warn('The scarab could not be drawn.', e); document.body.classList.add('still-page'); }

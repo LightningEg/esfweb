@@ -29,12 +29,13 @@ Then open http://localhost:8000. Opening the files directly will not work, becau
 | `assets/js/affirm.js` | Align's scene, in Align's own light: an excuse in sparks, the beam they become, and the line you wrote |
 | `assets/js/ribbon.js` | The light round the gap in the next puzzle |
 | `assets/js/emblem.js` | The emblem's shapes, one by one |
+| `assets/js/me.js`, `assets/css/me.css` | The account page, with the owner's list of people |
+| `assets/js/live.js` | Brings weavers who listed themselves onto the weavers' page |
 | `assets/js/portrait.js` | One person's scarab on the weavers', person and account pages |
 | `assets/js/stage.js` | Runs a drawing only while it can be seen |
 | `assets/js/letters.js` | Builds a name out of tiles, for a shared picture that has not been painted yet |
 | `assets/js/colours.js` | The twelve colours a person can pick for their scarab |
 | `assets/js/crafts.js` | The nine kinds of work people pick from, with the other words that find them |
-| `assets/js/me.js` | The account page |
 | `tools/weavers.mjs` | Writes the homepage's answers, the people's pages and the sitemap |
 | `tools/pictures.cjs` | Paints each person's scarab for sharing, and `assets/img/share.jpg`. Needs Playwright |
 | `CNAME` | The domain for GitHub Pages |
@@ -66,23 +67,20 @@ Nobody reads or writes a table directly. The site calls these with `sb.rpc(name,
 | `me` | Signed in | Your own account. The first call makes you a member. `owner` says whether to show the owner's page |
 | `categories` | Everyone | The categories people pick from, in order. Use them for the filter too |
 | `save_profile` | Signed in | `p_name`, `p_colour`, `p_crafts` (up to three from `categories`); for weavers also `p_background`, `p_words`, `p_linkedin`, `p_github`, `p_listed`. Anything left out stays as it is |
-| `leave` | Signed in | Deletes your account. Not applied yet, see below |
+| `leave` | Signed in | Deletes your account |
 | `people` | Owner | The newest 50 people, or those matching `p_search`, with their email |
 | `set_role` | Owner | `p_user`, `p_role`: `member` or `weaver` |
 | `set_categories` | Owner | `p_names`: the whole list, in order |
 | `add_piece`, `remove_piece` | Owner | What a weaver solved |
 
-Read `weavers` from the browser. Don't write its answer into this repository: Git keeps old copies, so someone who opts out would still be in the history. For the same reason `.github/workflows/wall.yml` stays off.
-
-`assets/js/me.js` was written for the earlier rules, where people asked for a block and the owner opened it. It has to be changed to these functions before accounts open.
+Read `weavers` from the browser. Don't write its answer into this repository: Git keeps old copies, so someone who opts out would still be in the history. `assets/js/live.js` does this for the weavers' page.
 
 Before accounts open:
 
-1. Run `supabase/migrations/20261225170000_leave.sql` in the project's SQL editor, so people can delete their account. It also removes the unused "open to work" column.
-2. Under Authentication, set the site URL to `https://egyptiansocialfabric.com` and allow `https://egyptiansocialfabric.com/me/` as a redirect URL.
-3. Set up the sign-in methods, and turn off the ones the site doesn't offer. Email needs its own mail sender; Supabase's only writes to the project's team.
-4. The owner signs in once, then is added to `private.owners` in SQL.
-5. Set `open` to `true` in `data/accounts.json`, run `node tools/weavers.mjs`, and commit.
+1. Under Authentication, set the site URL to `https://egyptiansocialfabric.com` and allow `https://egyptiansocialfabric.com/me/` as a redirect URL.
+2. Set up Google and GitHub sign-in, and turn Email off: the site doesn't offer it.
+3. Set `open` to `true` in `data/accounts.json`, run `node tools/weavers.mjs`, and commit.
+4. The owner signs in once at `/me/` and is added to `private.owners` in SQL. The page then sets up their authenticator.
 
 The free plan pauses a project after about a week with almost no visits. Restore it from the Supabase dashboard. Never put a secret or service key in this repository; the key in `data/accounts.json` is the public one.
 

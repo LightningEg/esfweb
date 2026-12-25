@@ -1,4 +1,4 @@
--- Lets people delete their own account, and removes the unused "open to work" column and the old save_me. Not applied yet: the owner runs this once in the SQL editor of ESF's project, before sign-up opens.
+-- Lets people delete their own account, and removes the unused "open to work" column and the old save_me.
 begin;
 -- Delete your account and everything in it.
 create or replace function public.leave() returns void

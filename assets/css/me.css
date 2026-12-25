@@ -1,0 +1,18 @@
+/* The account page: signing in, your own details, and the owner's list of people. The rest of the look is in painted.css. */
+.you .panel{align-content:start;gap:10px}.you .state{gap:10px}.you form{margin-top:6px}.you [hidden]{display:none!important}
+.unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.wide{display:grid!important}.ends{justify-content:space-between;margin-top:4px!important}.hint{font-size:15px;font-weight:500}.msg{font-weight:600}
+.role{justify-self:start;padding:5px 12px;background:var(--gold);color:var(--ink);font-weight:600;font-size:15px}
+.you .swatches,.you .crafts{margin-top:8px}.you:not(.weaves) .weaver{display:none}
+.switch,.fold summary{display:grid;gap:14px;align-items:center;width:100%;padding:14px 16px;text-align:start;font-size:15px;line-height:1.4;cursor:pointer}
+.switch{grid-template-columns:1fr 64px;border:3px solid var(--t);background:none}.switch b,.fold summary b{display:block;font-size:17px}
+.switch i{height:34px;border:3px solid var(--t);position:relative}.switch i::after{content:"";position:absolute;inset:3px 33px 3px 3px;background:var(--t);transition:inset .25s}
+.switch[aria-checked=true] i{background:var(--gold)}.switch[aria-checked=true] i::after{inset:3px 3px 3px 33px;background:var(--ink)}
+.fold{border:3px solid var(--t)}.fold summary{grid-template-columns:1fr auto;list-style:none}.fold summary::-webkit-details-marker{display:none}.fold i{width:22px;height:22px;background:linear-gradient(var(--t),var(--t)) center/100% 3px no-repeat,linear-gradient(var(--t),var(--t)) center/3px 100% no-repeat}.fold[open] i{background-size:100% 3px,0 0}.fold>div{display:grid;gap:14px;padding:4px 16px 16px}
+#sure{display:grid;gap:4px;padding:14px 16px;border:3px solid var(--t)}#sure .acts{margin-top:8px}
+
+/* The owner's list, on cream so it never looks like a public page */
+body.own{--g:var(--cream);--t:var(--ink);background:var(--cream);color:var(--ink)}.own .bar{background:none}.own .bar img{filter:invert(1) sepia(.3)}.own #owner{min-height:calc(100svh - 56px);max-width:960px;margin:auto}.own h1{font-size:40px}
+.own #owner input{background:none;border:3px solid var(--ink);color:var(--ink)}#first-time{display:grid;gap:12px;justify-items:start}#qr{background:#fff;padding:8px;width:200px;height:200px}#secret{overflow-wrap:anywhere;user-select:all}
+.ppl{display:grid;gap:8px;margin-top:14px}.ppl li{display:grid;gap:10px;padding:13px 14px;background:var(--p);color:var(--q);--t:var(--q);--g:var(--p)}.ppl b{display:block;text-align:left;font:400 25px/1.2 var(--cut);overflow-wrap:anywhere}.ppl span{font-size:14.5px;overflow-wrap:anywhere}.undo p{font-size:15.5px;line-height:1.45}.you .undo .acts{margin-top:10px}.undo .btn{min-height:44px;padding:8px 16px}#few{margin-top:12px}
+@media(min-width:900px){.ppl li{grid-template-columns:1fr 280px;align-items:center;padding:16px 20px}.undo{grid-column:1/-1}.you .wide{max-width:460px}}

@@ -11,12 +11,6 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 const save = (path, body) => { const url = new URL(path, root), next = Buffer.from(body); if (existsSync(url) && readFileSync(url).equals(next)) return; if (check) return stale.push(path); mkdirSync(new URL('.', url), { recursive: true }); writeFileSync(url, next); console.log('wrote', path); };
 
 const accounts = JSON.parse(readFileSync(new URL('data/accounts.json', root), 'utf8')), people = JSON.parse(readFileSync(new URL('data/weavers.json', root), 'utf8')), slugs = new Set();
-// With --pull, bring in everyone the owner has opened. People added by hand stay as they are; anyone who left or was closed goes.
-if (process.argv.includes('--pull')) {
-  if (!accounts.open) { console.log('Accounts are not open yet (data/accounts.json).'); process.exit(0); }
-  const r = await fetch(accounts.url + '/rest/v1/rpc/esf_wall', { method: 'POST', headers: { apikey: accounts.key, 'content-type': 'application/json' }, body: '{}' }); if (!r.ok) throw new Error('The accounts did not answer: ' + r.status); const got = await r.json(), hand = people.filter((p) => !p.account), own = new Set(hand.map((p) => p.slug)), next = [...hand, ...got.filter((p) => !own.has(p.slug)).map((p) => ({ ...p, account: true }))];
-  if (JSON.stringify(next) !== JSON.stringify(people)) { for (const p of people) if (!next.some((n) => n.slug === p.slug)) rmSync(new URL(`weavers/${p.slug}/`, root), { recursive: true, force: true }); people.splice(0, people.length, ...next); writeFileSync(new URL('data/weavers.json', root), JSON.stringify(people, null, 2) + '\n'); }
-}
 for (const p of people) {
   const bad = (why) => { throw new Error(`${p.slug || p.name}: ${why}`); };
   if (!/^[a-z0-9-]{2,40}$/.test(p.slug) || slugs.has(p.slug)) bad('the slug must be unique, in small letters, digits and hyphens'); slugs.add(p.slug);
@@ -50,7 +44,7 @@ save('index.html', home);
 
 /* ---------- pages ---------- */
 const tools = (p) => [...new Set(p.made.map((m) => m.tool))], link = (up, u) => (/^https:/.test(u) ? esc(u) : up + u), does = (p) => `<ul class="does">${p.crafts.map((c) => `<li>${badge(key(c))}${c}</li>`).join('')}</ul>`;
-const page = (up, { title, desc, url, image, robots = '', body, script = '' }) => `<!doctype html>
+const page = (up, { title, desc, url, image, robots = '', style = '', body, script = '' }) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -61,7 +55,7 @@ const page = (up, { title, desc, url, image, robots = '', body, script = '' }) =
 <meta property="og:type" content="website"><meta property="og:site_name" content="Egyptian Social Fabric"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${image}"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#B8331F">
 <link rel="icon" href="${up}assets/img/favicon-512.png">
-<link rel="stylesheet" href="${up}assets/css/painted.css">
+<link rel="stylesheet" href="${up}assets/css/painted.css">${style}
 <noscript><style>.one h1{position:static!important;width:auto!important;height:auto!important;clip-path:none!important}.first .still{display:block!important;width:200px;height:auto;margin:20px}.first{min-height:0!important}.names,.find,.crafts,.you .state{display:none!important}</style></noscript>
 </head>
 <body>
@@ -111,23 +105,29 @@ for (const p of people) {
 <div>${p.made.length ? `<h2>Signed by ${esc(p.name)}</h2><ul class="pieces">${p.made.map((m) => `<li><a href="${link('../../', m.url)}">${badge(key(m.craft))}<span><b>${esc(m.problem || m.what)}</b>${esc(m.what)}, in ${TOOLS[m.tool].name}</span></a></li>`).join('')}</ul>` : ''}<div class="acts" style="margin-top:26px"><a class="btn quiet" href="../">Meet the weavers</a></div></div></section>
 </main>` }));
 }
-save('me/index.html', page('../', { title: 'Your page, Egyptian Social Fabric', desc: 'Sign in, and fill in your own place on the cloth.', url: SITE + 'me/', image: SITE + 'assets/img/share.jpg', robots: '\n<meta name="robots" content="noindex">', script: '<script type="module" src="../assets/js/me.js"></script>\n', body: `<main class="you">
+save('me/index.html', page('../', { title: 'Your page, Egyptian Social Fabric', desc: 'Sign in, and keep your name and your colour.', url: SITE + 'me/', image: SITE + 'assets/img/share.jpg', robots: '\n<meta name="robots" content="noindex">', style: '\n<link rel="stylesheet" href="../assets/css/me.css">', script: '<script type="module" src="../assets/js/me.js"></script>\n', body: `<main class="you">
 <section class="first" id="first"><div class="names"><canvas aria-hidden="true"></canvas></div><div class="panel">
-<div class="state" id="soon" hidden><h1>Accounts open soon</h1><p>You’ll sign in here and fill in your own place. Until then, tell us what you made and we’ll put your name up.</p><div class="acts"><a class="btn" href="https://discord.gg/fukkUs263W">Tell us on Discord</a><a class="btn quiet" href="../weavers/">See the weavers</a></div></div>
-<div class="state" id="out" hidden><h1>Your place on the cloth</h1><p>Sign in with your Lightning account, or make one.</p><div class="acts"><button type="button" class="btn" data-provider="google">Continue with Google</button><button type="button" class="btn quiet" data-provider="github">Continue with GitHub</button></div>
-<form id="email"><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Password<input name="password" type="password" autocomplete="current-password" minlength="8" required></label><div class="acts"><button class="btn quiet" id="go">Sign in</button><button type="button" class="link" id="swap">I need an account</button></div></form></div>
-<div class="state" id="new" hidden><h1>Build with us</h1><form id="ask"><label>The name you want on the cloth<input name="name" minlength="2" maxlength="40" autocomplete="name" required></label><label>What have you built? A link helps.<textarea name="note" rows="3" maxlength="400"></textarea></label><button class="btn">Send it</button></form><button type="button" class="link leave">Sign out</button></div>
-<div class="state" id="wait" hidden><h1></h1><p></p><div class="acts"><a class="btn" href="https://discord.gg/fukkUs263W">Say hello on Discord</a><button type="button" class="link leave">Sign out</button></div></div>
-<div class="state" id="boss" hidden><h1>Everyone’s waiting on you</h1><p>Open people below. Your own place is in data/weavers.json.</p><button type="button" class="link leave">Sign out</button></div>
-<div class="state" id="edit" hidden><h1>This part is yours</h1><p id="pieces"></p><form id="mine"><label>Display name<input name="name" minlength="2" maxlength="40" required></label>
+<div class="state" id="soon" hidden><h1>Accounts open soon</h1><p>You’ll keep your name and your colour here. Until then, come and say hello.</p><div class="acts"><a class="btn" href="${ASK}">Talk to us on Discord</a><a class="btn quiet" href="../weavers/">See the weavers</a></div></div>
+<div class="state" id="out" hidden><h1>Take your seat.</h1><p>Make an account to keep your name and your colour. Nothing about you is public.</p><div class="acts wide"><button type="button" class="btn" data-provider="google">Continue with Google</button><button type="button" class="btn quiet" data-provider="github">Continue with GitHub</button></div></div>
+<div class="state" id="in" hidden><h1 class="unseen">Your page</h1><p class="role" id="role"></p><p id="public"></p>
+<button type="button" class="switch weaver" id="listed" role="switch" aria-checked="false"><span><b>Show me on the site</b>Anyone can see your name, work and links.</span><i></i></button>
+<form id="mine"><label>Name<input name="name" minlength="2" maxlength="40" autocomplete="name" required></label>
 <div><p><b>Your colour</b></p>${swatches('Your colour', 'gold')}</div>
-<div><p><b>What you do</b>, up to three.</p><div class="crafts" role="group" aria-label="What you do">${NAMES.map((c) => `<button type="button" data-craft="${c}" aria-pressed="false">${badge(key(c))}${c}</button>`).join('')}</div></div>
-<label>Your LinkedIn, shown next to everything you solve<input name="linkedin" type="url" maxlength="200" placeholder="https://www.linkedin.com/in/your-name"></label><label>Your background, in one line<input name="background" maxlength="160" placeholder="Accountant for eight years, now learning Python"></label><label>Your GitHub user name<input name="github" maxlength="39" autocapitalize="off"></label><label>Your words about what you made<textarea name="words" rows="3" maxlength="400"></textarea></label>
-<label class="check"><input type="checkbox" name="shown">Show me on the cloth, where anyone can see it</label><button class="btn">Save</button></form><button type="button" class="link leave">Sign out</button></div>
-<p class="by">Questions about joining? <a href="mailto:weavers@egyptiansocialfabric.com">weavers@egyptiansocialfabric.com</a></p>
-<p class="msg" id="msg" role="status" hidden></p><noscript><h1>Your place on the cloth</h1><p>This page needs JavaScript to sign you in.</p></noscript>
+<div><p><b>What you do</b>, up to three</p><p class="hint weaver">People search by these.</p><div class="crafts" id="crafts" role="group" aria-label="What you do, up to three"></div></div>
+<label class="weaver">LinkedIn<input name="linkedin" maxlength="300" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Paste your profile link"></label>
+<details class="fold weaver"><summary><span><b>More about you</b>Your background, your words and GitHub</span><i aria-hidden="true"></i></summary><div><label>Your background, in one line<input name="background" maxlength="160" placeholder="Accountant, now learning Python"></label><label>Your words about what you made<textarea name="words" rows="3" maxlength="400"></textarea></label><label>Your GitHub user name<input name="github" maxlength="80" autocapitalize="off" autocomplete="off" spellcheck="false"></label></div></details>
+<button class="btn">Save</button></form>
+<p class="msg" id="said" role="status" hidden></p>
+<p class="by">Questions? <a href="mailto:weavers@egyptiansocialfabric.com">weavers@egyptiansocialfabric.com</a></p>
+<div class="acts ends"><button type="button" class="link leave">Sign out</button><button type="button" class="link" id="gone">Delete my account</button><button type="button" class="link" id="people" hidden>Who’s a weaver?</button></div>
+<div id="sure" hidden><p>Delete your account? Your name, colour and links go for good.</p><div class="acts"><button type="button" class="btn" id="yes">Delete it</button><button type="button" class="btn quiet" id="no">Keep it</button></div></div></div>
+<p class="msg" id="msg" role="status" hidden></p><noscript><h1>Take your seat.</h1><p>This page needs JavaScript to sign you in.</p></noscript>
 </div></section>
-<section class="all" id="owner" hidden><h2>People asking to join</h2><form id="code"><label>Your authenticator code<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" required></label><button class="btn">Unlock</button></form><ul class="asks" id="asks"></ul></section>
+<section class="panel" id="owner" hidden><h1>Who’s a weaver?</h1>
+<form class="code" id="code" hidden><div id="first-time" hidden><p>Set this up once. Scan it with an authenticator app, or open it in the one on this phone.</p><img id="qr" alt="A code to scan with your authenticator app" width="200" height="200"><a class="btn quiet" id="app">Open my authenticator</a><p class="hint">Or type this key into it: <b id="secret"></b></p></div><label>Your authenticator code<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="6 digits" required></label><button class="btn">Unlock</button></form>
+<div id="list" hidden><input id="search" type="search" aria-label="Search a name or an email" placeholder="Search a name or an email" autocomplete="off" autocapitalize="off" spellcheck="false"><ul class="ppl" id="ppl"></ul><p id="few" role="status"></p></div>
+<p class="msg" id="told" role="status" hidden></p>
+<div class="acts ends"><button type="button" class="link leave">Sign out</button><button type="button" class="link" id="self">My own page</button></div></section>
 </main>` }));
 const today = /<lastmod>(.*?)</.exec(readFileSync(new URL('sitemap.xml', root), 'utf8'))[1], pages = ['', 'lightning/', 'align/', 'align/ar/', 'weavers/', ...people.map((p) => `weavers/${p.slug}/`)];
 save('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.map((p) => `<url><loc>${SITE}${p}</loc><lastmod>${today}</lastmod></url>`).join('')}</urlset>\n`);

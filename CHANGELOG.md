@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-25
+- The account page is built and still switched off: sign in with Google or GitHub, keep your name and colour, and for weavers a switch to be shown. The owner makes weavers from a phone, after an authenticator code. Weavers who list themselves appear on the weavers' page.
 - The site is painted now, in flat colour with ink lines. It replaces the black cloth, the tiles and the drawings in light on every page except Align's story.
 - The homepage is four screens that scroll like any other page. As you go, the scarab folds its wings and its sun rolls down the page: it paints the four promises, there and back, and comes to rest on the scarab that waits for your name. Strips of cloth weave themselves between the screens.
 - The tools are cards on one table, under "What we've made so far". Each one plays round and round by itself, then opens to the whole screen. Swipe through them on a phone.
