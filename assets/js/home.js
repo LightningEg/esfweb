@@ -1,4 +1,5 @@
 import { startWall, LANES } from './wall.js';
+import { TONES } from './sand.js';
 import { ME, blocksOf, labeller } from './people.js';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, REPO = 'LightningEg/esfweb';
@@ -16,10 +17,12 @@ async function openProblems() {
 }
 let wall = null;
 async function begin() {
-  const people = await (await fetch(new URL('../../data/weavers.json', import.meta.url))).json(), [emblem] = await Promise.all([picture('../img/esf-emblem-white.svg'), Promise.race([document.fonts.load('700 60px Handjet'), new Promise((r) => setTimeout(r, 1500))])]), scenes = $$('.scene'), lanes = $('.lanes'), web = $('.web');
+  const people = await (await fetch(new URL('../../data/weavers.json', import.meta.url))).json(), [emblem] = await Promise.all([picture('../img/esf-emblem-white.svg'), Promise.race([document.fonts.load('700 60px Handjet'), new Promise((r) => setTimeout(r, 1500))])]), scenes = $$('.scene'), lanes = $('.lanes'), drum = $('.drum'), keys = $$('.habits button');
   wall = await startWall({ canvas: $('#wall'), host: $('.hero'), emblem, say, stops: scenes, pieces: blocksOf(people), calm, me: ME.get(), onSay: label, onHush: () => tag.classList.remove('v'), onScene: (n) => scenes.forEach((s, i) => s.classList.toggle('on', i === n - 1)),
     onLanes: (xs, y) => { lanes.replaceChildren(...LANES.map(([n], i) => Object.assign(document.createElement('span'), { textContent: n, style: `left:${xs[i].toFixed(1)}px;top:${y.toFixed(1)}px` }))); },
-    onWeb: (names) => web.replaceChildren(...names.map((n) => Object.assign(document.createElement('span'), { textContent: n.text, className: n.kind, style: `left:${n.x.toFixed(1)}px;top:${n.y.toFixed(1)}px` }))) });
+    onDrum: (x, y, r) => { drum.style.cssText = `--x:${x.toFixed(1)}px;--y:${y.toFixed(1)}px;--r:${r.toFixed(1)}px`; },
+    onTone: (i) => { const o = TONES[i]; drum.style.setProperty('--hue', o.hue); drum.classList.remove('v'); void drum.offsetWidth; $('.value', drum).textContent = o.value; $('.vital', drum).textContent = o.vital; drum.classList.add('v'); keys.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i))); } });
+  keys.forEach((b, i) => b.addEventListener('click', () => wall.strike(i)));
   window.esf = wall; openProblems().then((items) => items.length && wall.open(items));
 }
 const plain = (e) => { console.warn('The wall could not be drawn, showing the still page.', e); root.classList.remove('js'); document.body.classList.add('still-page'); $('#wall').hidden = true; };

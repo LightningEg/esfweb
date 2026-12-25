@@ -1,8 +1,8 @@
 // The wall: carved stone nobody has explored yet, and the names of the people who solved something, lit in the colour they picked.
-// On the homepage the same tiles are the scarab, then Lightning's money, then the dust around Align's threads, then the wall again. Raw WebGL2.
+// On the homepage the same tiles are the scarab, then Lightning's money, then sand that falls into line for Align, then the wall again. Raw WebGL2.
 import { block, carving, layout, spells } from './letters.js';
 import { pair } from './colours.js';
-import { plan, threads } from './threads.js';
+import { TONES, figure, skin } from './sand.js';
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), rnd = (i) => { const v = Math.sin(i * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v); };
 const rgb = (h) => [1, 3, 5].map((i) => Math.pow(parseInt(h.slice(i, i + 2), 16) / 255, 2.2)), blend = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), BONE = rgb('#F2E9D8');
 // What comes in, and where it goes. The last stream is what is really yours.
@@ -13,18 +13,23 @@ const VERT = `#version 300 es
 precision highp float;precision highp int;
 layout(location=0) in vec3 home;layout(location=1) in vec4 own;layout(location=2) in vec3 s1;layout(location=3) in vec3 s2;layout(location=4) in vec3 s3;layout(location=5) in vec4 flow;layout(location=6) in vec4 man;
 layout(location=7) in vec3 c0;layout(location=8) in vec3 c1;layout(location=9) in vec4 when;layout(location=10) in vec4 web;
-uniform float t,P,amp,beat,beatT,D,C;uniform vec2 view,mid;uniform vec3 mouse,rings[4],fall;
+uniform float t,P,amp,beat,beatT,D,C;uniform vec2 view,mid;uniform vec3 mouse,rings[4],fall,drum,hueA,hueB,fig;
 out vec3 vC,vN,vP;flat out vec3 vX,vY;flat out int vM;out vec2 uv;out float vG,vR,vF;
 float push(vec2 p,out float g){float h=0.;g=0.;for(int i=0;i<4;i++){float a=t-rings[i].z;if(a>0.&&a<2.6){float d=distance(p,rings[i].xy)-a*430.;if(abs(d)<150.){float w=exp(-d*d/2600.-a*1.5);h+=w*30.;g+=w;}}}return h;}
 float height(vec2 p){float g,a=t-beatT,b=0.;if(a>0.&&a<3.){float d=distance(p,mid)-a*380.;b=exp(-d*d/5200.-a*1.7)*16.;}
 return amp*(sin(p.x*.0062+t*.5+p.y*.004)*13.+sin(p.y*.0085-t*.42+p.x*.003)*10.)+push(p,g)+b-18.*mouse.z*exp(-dot(p-mouse.xy,p-mouse.xy)/14000.);}
+vec2 rest(int i){return i==0?man.xy:i==1?man.zw:web.xy;}
 struct S{vec3 p;float s;vec3 c;float r,w;};
 S scene(int n,vec3 live,bool act,bool fine){S o;o.p=vec3(home.xy,fine?2.5:0.);o.s=home.z;o.r=0.;o.w=1.;
 if(n==0){o.c=live;if(act)o.s=0.;return o;}if(fine){o.c=c1;o.s=0.;o.w=.7;return o;}
 if(n==3){o.c=act?s2:s3;if(act)o.s=0.;o.w=.9;}
 else if(n==1){o.c=s1;o.w=.7;if(act){float u=fract(flow.z+t*.05),e=smoothstep(.16+.05*flow.w,.68+.05*flow.w,u);o.p=vec3(mix(flow.x,flow.y,e)+sin(u*9.+flow.w*1.7+t*.7)*C*1.4*e,mix(fall.x,fall.y,u),26.+10.*sin(u*12.-t*2.+flow.w));o.s=flow.y>9e3?0.:C*1.0*smoothstep(0.,.05,u)*(1.-smoothstep(.86,1.,u));}else o.p.z=-24.;}
 else{o.c=s2;o.w=.3;o.r=1.;if(!act){o.p.z=-50.;o.s=home.z*.22;}
-else{float u=fract(web.x+t*web.w),e=u*u*(3.-2.*u),b=sin(u*3.14159);o.p=vec3(mix(man.x,man.z,e)+web.y*(.2+.8*b)+sin(u*7.+t*.9+web.x*40.)*6.*b,mix(man.y,man.w,u),8.);o.s=web.z*smoothstep(0.,.1,u)*(1.-smoothstep(.85,1.,u))*(.6+.4*sin(t*3.+web.x*90.));}}
+else{float age=t-fig.z,rr=drum.z*sqrt(own.z),th=own.y*6.28318;vec2 loose=vec2(cos(th),sin(th))*rr,A=fig.x<-.5?loose:rest(int(fig.x+.5))*drum.z,B=fig.y<-.5?loose:rest(int(fig.y+.5))*drum.z;
+float k=clamp((age-.1-own.y*.45-.35*length(B)/drum.z)/1.15,0.,1.),e=k*k*(3.-2.*k),hop=age>0.?exp(-age*2.1)*min(1.,age*14.):0.;vec2 q=mix(A,B,e),side=vec2(-(B-A).y,(B-A).x);
+q+=side*sin(k*3.14159)*.22*(own.z-.5)+vec2(sin(t*43.+own.z*91.),cos(t*39.+own.y*77.))*hop*drum.z*(.03+.07*own.y);
+float r=length(q)/drum.z,wave=exp(-pow((r-fract(t*.17)*1.7+.15)/.075,2.)),hit=exp(-pow((r-age*1.15)/.11,2.))*step(0.,age);q*=1.+.012*sin(t*1.7-r*5.)+.018*wave;
+o.p=vec3(drum.xy+q,8.+hop*70.*own.z);o.s=web.z*(1.+.45*wave+.9*hit);vec3 hue=mix(hueA,hueB,smoothstep(0.,.5,k));o.c=mix(hue,vec3(1.,.97,.92),clamp(.12+.4*wave+.75*hit+(1.-r)*.22,0.,1.))*(fig.y<-.5?.45:mix(.72,1.,own.z))*(1.-.18*r*r);}}
 return o;}
 void main(){
 bool act=own.w>.75,fine=own.w>.25&&!act;uv=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;float seed=own.z,k=clamp((t-when.x)/.55,0.,1.);k=k*k*(3.-2.*k);
@@ -52,12 +57,12 @@ if(kind==0){vec3 light=vec3(.17,.17,.19)*ao+vec3(.60,.63,.72)*d*d+vec3(1.,.74,.4
 else{vec3 h=normalize(L+v);float s=pow(max(dot(b,h),0.),30.),sweep=exp(-pow((fract(t*.055)*2.6-.8-(vP.x+vP.y*.55)*.00085)/.07,2.));c=vC*((kind==2?.5:.66)*ao+.5*d+reach*.25*tl)+vC*(vG*.55+sweep*(kind==1?.32:.12))+vec3(1.,.96,.9)*s*(kind==2?.02:.07);}}
 c*=mix(1.,dim.y,(1.-vF)*(1.-smoothstep(dim.x-34.,dim.x+26.,vP.y)))*mix(1.,.2,(1.-vF)*smoothstep(dim.z-20.,dim.z+8.,vP.y));o=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),e);}`;
 
-export async function startWall({ canvas, host, emblem, say, stops = [], pieces, all = false, solo = false, floor = 150, aside = 0, calm, me = '', onSay = () => {}, onHush = () => {}, onScene = () => {}, onLanes = () => {}, onWeb = () => {} }) {
+export async function startWall({ canvas, host, emblem, say, stops = [], pieces, all = false, solo = false, floor = 150, aside = 0, calm, me = '', onSay = () => {}, onHush = () => {}, onScene = () => {}, onLanes = () => {}, onDrum = () => {}, onTone = () => {} }) {
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' }); if (!gl) throw new Error('WebGL2 is not available');
   const make = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
   const link = (vs, fs) => { const p = gl.createProgram(); gl.attachShader(p, make(gl.VERTEX_SHADER, vs)); gl.attachShader(p, make(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; };
-  const prog = link(VERT, FRAG), silk = stops.length ? threads(gl, link) : null, vao = gl.createVertexArray(); gl.useProgram(prog); gl.enable(gl.DEPTH_TEST); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.bindVertexArray(vao);
-  const U = {}; for (const k of ['t', 'P', 'amp', 'beat', 'beatT', 'D', 'C', 'view', 'mid', 'mouse', 'rings', 'fall', 'dim', 'lamp', 'spot', 'spotC']) U[k] = gl.getUniformLocation(prog, k);
+  const prog = link(VERT, FRAG), vao = gl.createVertexArray(); gl.useProgram(prog); gl.enable(gl.DEPTH_TEST); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.bindVertexArray(vao);
+  const U = {}; for (const k of ['t', 'P', 'amp', 'beat', 'beatT', 'D', 'C', 'view', 'mid', 'mouse', 'rings', 'fall', 'dim', 'lamp', 'spot', 'spotC', 'drum', 'hueA', 'hueB', 'fig']) U[k] = gl.getUniformLocation(prog, k);
   const still = gl.createBuffer(), live = gl.createBuffer(), FS = 28, LS = 10, wire = (buf, stride, list) => { gl.bindBuffer(gl.ARRAY_BUFFER, buf); for (const [i, n, o] of list) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, stride * 4, o * 4); gl.vertexAttribDivisor(i, 1); } };
   wire(still, FS, [[0, 3, 0], [1, 4, 3], [2, 3, 7], [3, 3, 10], [4, 3, 13], [5, 4, 16], [6, 4, 20], [10, 4, 24]]); wire(live, LS, [[7, 3, 0], [8, 3, 3], [9, 4, 6]]); gl.bindVertexArray(null);
   const paper = document.createElement('canvas'), pen = paper.getContext('2d', { willReadFrequently: true }), read = (w, h, draw) => { paper.width = w; paper.height = h; draw(pen, w, h); return pen.getImageData(0, 0, w, h).data; };
@@ -65,7 +70,7 @@ export async function startWall({ canvas, host, emblem, say, stops = [], pieces,
   const raster = (name, w, h) => { const k = 4, d = read(w * k, h * k, (g) => { g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.font = '700 100px Handjet, Alexandria, sans-serif'; const m = g.measureText(name), tall = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, z = Math.min(w * k / m.width, h * k / tall) * 0.98; g.font = `700 ${100 * z}px Handjet, Alexandria, sans-serif`; g.fillText(name, w * k / 2, h * k / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2 * z); }); return (x, y) => { let a = 0; for (let v = 0; v < k; v++) for (let u = 0; u < k; u++) a += d[((y * k + v) * w * k + x * k + u) * 4 + 3]; return a > 255 * k * k * 0.42; }; };
   const letters = (item, w, h) => block({ name: item.name || item.by, cut: item.cut, crafts: item.crafts || [] }, w, h, spells(item.name || item.by) ? null : raster);
 
-  const rings = new Float32Array(12).fill(-9), mid = [0, 0], mouse = [9e3, 9e3, 0], lamp = [0, 0, 0], dim = [-9e3, 0.4, 9e3], fall = [0, 0, 0], home = stops.length > 0; let W = 0, H = 0, D = 1, C = 9, nx = 0, ny = 0, cells = [], blocks = [], where = null, spots = [], shine = [], A = null, count = 0, tops = [], clock = 0, P = 0, ringN = 0, quality = Math.min(devicePixelRatio || 1, 2), scene = -1, filter = null, guest = null;
+  const rings = new Float32Array(12).fill(-9), mid = [0, 0], mouse = [9e3, 9e3, 0], lamp = [0, 0, 0], dim = [-9e3, 0.4, 9e3], fall = [0, 0, 0], drum = [0, 0, 1], tone = { from: -1, to: -1, at: -9, next: Infinity }, home = stops.length > 0; let W = 0, H = 0, D = 1, C = 9, nx = 0, ny = 0, cells = [], blocks = [], where = null, spots = [], shine = [], figures = null, glow = null, A = null, count = 0, tops = [], clock = 0, P = 0, ringN = 0, quality = Math.min(devicePixelRatio || 1, 2), scene = -1, filter = null, guest = null;
   // How high each kind of tile stands. Stone: seam, ground, pattern. Name: seam, ground, its own weave, letter, badge, the badge's drawing.
   const STONE = [-1, 0, 1, 1, 1, 0], NAME = [-1, 0, 0, 1, 1, 0], relief = (d, w, h, x, y, up, kind) => { const at = (i, j) => (i < 0 || j < 0 || i >= w || j >= h ? -1 : up[d[j * w + i]]), v = at(x, y), step = (o) => (o < v ? 1 : o > v ? 2 : 0); return kind * 256 + step(at(x + 1, y)) + step(at(x - 1, y)) * 4 + step(at(x, y - 1)) * 16 + step(at(x, y + 1)) * 64; };
   const rock = (code, n, k = 1) => { const v = [0.012, 0.05, 0.085, 0.13, 0.13, 0.05][code] * (0.88 + rnd(n) * 0.24) * k; return [v * 1.08, v, v * 0.9]; };
@@ -96,7 +101,7 @@ export async function startWall({ canvas, host, emblem, say, stops = [], pieces,
     where = new Int16Array(area).fill(-1); blocks.forEach((b, k) => { for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) where[(b.y + y) * cols + b.x + x] = k; });
     let names = null; shine = [];
     if (home) { const end = fill(Math.max(some, list.length + 5), null, list, { top: 0, low: phone ? stops[2].querySelector('.panel').getBoundingClientRect().top - stops[2].getBoundingClientRect().top : H, stop: phone }); names = new Array(area); shine = end.filter((b) => b.item); for (const b of end) for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) { const i = y * b.w + x, v = b.code[i], on = !!b.item; names[(b.y + y) * cols + b.x + x] = [dress(b, v, i, on ? 1 : 0), relief(b.code, b.w, b.h, x, y, on ? NAME : STONE, on ? (v === 3 || v === 4 ? 1 : 2) : 0)]; } }
-    cells = []; const green = rgb('#0C6038'), night = rgb('#3A3268'), actors = home ? 5400 : 0; count = area + inlay.length + actors; const F = new Float32Array(count * FS); A = new Float32Array(count * LS);
+    cells = []; const green = rgb('#0C6038'), night = rgb('#3A3268'), actors = home ? (phone ? 9000 : 14000) : 0; count = area + inlay.length + actors; const F = new Float32Array(count * FS); A = new Float32Array(count * LS);
     for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) {
       const n = r * cols + q, b = where[n] < 0 ? null : blocks[where[n]], i = b ? (r - b.y) * b.w + q - b.x : 0, v = b ? b.stone[i] : 0, dark = b ? dress(b, v, i, 0) : [0.012, 0.0112, 0.0102], rel = b ? relief(b.stone, b.w, b.h, q - b.x, r - b.y, STONE, 0) : 0, end = (names && names[n]) || [[0.012, 0.0112, 0.0102], 0]; const c = { n, i, x: (q - nx) * C, y: (ny - r) * C, now: dark }; cells.push(c); if (b) b.cells.push(c);
       F.set([c.x, c.y, C, 0, end[1], rnd(n + 77), 0, ...green.map((g) => g * (v === 2 ? 0.62 : v === 0 ? 0.3 : 0.46)), ...night, ...end[0]], n * FS); A.set([...dark, ...dark, -9, 0, rel, rel], n * LS);
@@ -105,10 +110,10 @@ export async function startWall({ canvas, host, emblem, say, stops = [], pieces,
     if (home) {
       const T = phone ? 40 : 52, d = phone ? C * 1.14 : C * 1.06, spread = phone ? W * 0.9 : Math.min(W * 0.52, 900), cx = phone ? 0 : W * 0.2, gap = (spread - T * d) / 4, textTop = (e) => { const s = e && e.querySelector('.words'); return s ? s.getBoundingClientRect().top - e.getBoundingClientRect().top : H * 0.6; }; fall[0] = H / 2 + 40; fall[1] = phone ? H / 2 - textTop(stops[0]) + 26 : -H / 2 + 60; const rowsN = Math.floor((fall[0] - fall[1]) / d);
       const lanes = []; let x = cx - spread / 2; const at = []; LANES.forEach(([, share, col], l) => { const n = l === 4 ? T - lanes.length : Math.round(share * T); at.push(x + (n - 1) * d / 2); for (let i = 0; i < n; i++) lanes.push({ l, x1: x + i * d, col: rgb(col) }); x += n * d + gap; }); onLanes(at.map((v) => v + W / 2), H / 2 - fall[1]);
-      const web = plan(phone ? { x: 0, w: W * 0.8, top: H / 2 - 84, low: H / 2 - textTop(stops[1]) + 46, r: Math.min(40, W * 0.105), gap: 24, strands: 14, phone } : { x: W * 0.2, w: Math.min(W * 0.46, 780), top: H / 2 - 136, low: -H / 2 + 88, r: Math.min(78, H * 0.095), gap: 38, strands: 22, phone }); silk.set(web.strands); onWeb(web.names.map((n) => ({ ...n, x: n.x + W / 2, y: H / 2 - n.y })));
+      const foot = textTop(stops[1]), side = phone && W > H * 1.25, R = Math.max(60, side ? Math.min((H - 116) / 2, W * 0.22) : phone ? Math.min((foot - 122) / 2, W * 0.42) : Math.min((H - 196) / 2, W * 0.21)); drum[0] = side ? W * 0.24 : cx; drum[1] = H / 2 - (phone ? 48 + R : 84 + R); drum[2] = R; onDrum(drum[0] + W / 2, H / 2 - drum[1], R); if (!figures || figures[0].length < actors * 2) figures = TONES.map((o) => figure(actors, o)); if (!glow) glow = skin(gl, link);
       for (let i = 0; i < actors; i++) {
-        const th = lanes[i % T], row = Math.floor(i / T), n = area + inlay.length + i, c = cells[Math.floor(rnd(i + 900) * cells.length)], road = web.roads[(i * 7919) % web.roads.length], loose = (rnd(i + 5) + rnd(i + 6) + rnd(i + 7) - 1.5) * (phone ? 26 : 58);
-        F.set([c.x, c.y, C, 0, rnd(i + 31), rnd(i + 57), 1, ...th.col, ...blend(road[4].map((v) => v ** 2.2), [1, 1, 1], 0.25).map((v) => v * Math.min(1, road[5])), 0, 0, 0, cx + (i % T - (T - 1) / 2) * d, row < rowsN ? th.x1 : 1e4, (row + (i % 2) * 0.5) / rowsN, th.l, ...road.slice(0, 4), rnd(i + 11), loose, i % (phone ? 5 : 3) ? 0 : (phone ? 1.6 : 2.2) * (0.5 + rnd(i + 3)), 0.03 + rnd(i + 8) * 0.05], n * FS);
+        const th = lanes[i % T], row = Math.floor(i / T), n = area + inlay.length + i, c = cells[Math.floor(rnd(i + 900) * cells.length)], [f0, f1, f2] = figures, j = i * 2;
+        F.set([c.x, c.y, C, 0, rnd(i + 31), rnd(i + 57), 1, ...th.col, 0, 0, 0, 0, 0, 0, cx + (i % T - (T - 1) / 2) * d, row < rowsN ? th.x1 : 1e4, (row + (i % 2) * 0.5) / rowsN, th.l, f0[j], f0[j + 1], f1[j], f1[j + 1], f2[j], f2[j + 1], (phone ? 1.6 : 2.3) * (0.65 + rnd(i + 3) * 0.7), 0], n * FS);
       }
     }
     gl.bindBuffer(gl.ARRAY_BUFFER, still); gl.bufferData(gl.ARRAY_BUFFER, F, gl.STATIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, live); gl.bufferData(gl.ARRAY_BUFFER, A, gl.DYNAMIC_DRAW);
@@ -131,16 +136,20 @@ export async function startWall({ canvas, host, emblem, say, stops = [], pieces,
     const back = [[0.02, 0.02, 0.02], [0.012, 0.07, 0.042], [0.05, 0.036, 0.115], [0.02, 0.02, 0.02]], n = Math.min(2, Math.floor(P)), g = blend(back[n], back[n + 1], clamp((P - n) * 1.6 - 0.3)); gl.clearColor(...g, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.useProgram(prog); gl.bindVertexArray(vao);
     const m = Math.floor((clock - 1.6) / 3.2), u = clock - 1.6 - m * 3.2, on = !calm && emblem && clock > 1.6, spot = new Float32Array(16), hue = new Float32Array(16), near = P > 2 ? shine : blocks.filter((b) => b.state === 1), k0 = P > 2 ? clamp((P - 2.5) * 2) : 1 - clamp(P * 2.5);
     near.slice(0, 4).forEach((b, i) => { const c = rgb(pair(b.item.colour).thread), warm = P > 2 ? 1 : clamp((clock - (b.since || 0) - 0.3) / 1.6); spot.set([b.cx - C / 2, b.cy + C / 2, b.w * C / 2, b.h * C / 2], i * 4); hue.set([...c, warm * k0 * (b.item.slug === me && me ? 1.7 : 1)], i * 4); });
-    gl.uniform1f(U.t, clock); gl.uniform1f(U.P, P); gl.uniform1f(U.amp, calm ? 0.35 : 1); gl.uniform1f(U.beat, on ? Math.exp(-(((u - 0.12) / 0.09) ** 2)) + 0.55 * Math.exp(-(((u - 0.42) / 0.11) ** 2)) : 0); gl.uniform1f(U.beatT, on ? 1.7 + m * 3.2 : -9); gl.uniform1f(U.D, D); gl.uniform1f(U.C, C); gl.uniform2f(U.view, W, H); gl.uniform2fv(U.mid, mid); gl.uniform3fv(U.mouse, mouse); gl.uniform3fv(U.rings, rings); gl.uniform3fv(U.fall, fall); gl.uniform3fv(U.dim, dim); gl.uniform3fv(U.lamp, lamp); gl.uniform4fv(U.spot, spot); gl.uniform4fv(U.spotC, hue);
-    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count); gl.bindVertexArray(null); if (silk) silk.draw(clock, P, W, H, W < 800 ? 1.05 : 1.35);
+    gl.uniform1f(U.t, clock); gl.uniform1f(U.P, P); gl.uniform1f(U.amp, calm ? 0.35 : 1); gl.uniform1f(U.beat, on ? Math.exp(-(((u - 0.12) / 0.09) ** 2)) + 0.55 * Math.exp(-(((u - 0.42) / 0.11) ** 2)) : 0); gl.uniform1f(U.beatT, on ? 1.7 + m * 3.2 : -9); gl.uniform1f(U.D, D); gl.uniform1f(U.C, C); gl.uniform2f(U.view, W, H); gl.uniform2fv(U.mid, mid); gl.uniform3fv(U.mouse, mouse); gl.uniform3fv(U.rings, rings); gl.uniform3fv(U.fall, fall); gl.uniform3fv(U.dim, dim); gl.uniform3fv(U.lamp, lamp); gl.uniform3fv(U.drum, drum); gl.uniform3f(U.fig, tone.from, tone.to, tone.at); gl.uniform3fv(U.hueA, rgb(tone.from < 0 ? '#8F86C9' : TONES[tone.from].hue)); gl.uniform3fv(U.hueB, rgb(tone.to < 0 ? '#8F86C9' : TONES[tone.to].hue)); gl.uniform4fv(U.spot, spot); gl.uniform4fv(U.spotC, hue);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count); gl.bindVertexArray(null);
+    if (glow) glow(clock, clamp((P - 1.7) * 4) * clamp((2.45 - P) * 3), W, H, drum, tone, ...[tone.from, tone.to].map((i) => rgb(i < 0 ? '#8F86C9' : TONES[i].hue)));
   }
   // A lamp wanders over the unexplored stone, and follows your hand when there is one.
   function light(dt, t) {
     const free = t > aim.until && !mouse[2], roomy = say ? 0.3 : 0.36, x = free ? Math.sin(t * 0.21 + 2.4) * W * 0.44 : mouse[2] ? mouse[0] : aim.x, y = free ? (say ? mid[1] : H * 0.08) + Math.sin(t * 0.33 + 0.6) * H * roomy : mouse[2] ? mouse[1] : aim.y, k = calm || !lamp[2] ? 1 : 1 - Math.exp(-dt * (free ? 1.4 : 7)); lamp[0] += (x - lamp[0]) * k; lamp[1] += (y - lamp[1]) * k; lamp[2] = calm ? 0.9 : clamp((t - 0.2) * 0.8, 0.001);
   }
+  // Strike the drum with a habit. Left alone, it goes on to the next one.
+  const strike = (i, hold = 6.5) => { tone.from = tone.to; tone.to = i; tone.at = calm ? clock - 9 : clock; tone.next = clock + hold; onTone(i); };
   function step(dt, t) {
     clock = t; const top = scrollY; tops = stops.map((e) => e.offsetTop); const end = home ? tops.at(-1) : canvas.dataset.fixed ? Infinity : 0; if (top > end + H) return; let s = 0; if (home) { const at = [0, ...tops]; let i = 0; while (i < tops.length - 1 && top >= at[i + 1]) i++; s = clamp(i + (top - at[i]) / (at[i + 1] - at[i]), 0, tops.length); }
     if (calm) s = Math.round(s); P += (s - P) * (calm ? 1 : 1 - Math.exp(-dt * 8)); if (Math.abs(s - P) < 0.001) P = s; canvas.style.transform = top > end ? `translateY(${end - top}px)` : ''; if (say) say.style.opacity = calm ? '' : clamp(1.15 - P * 3.2); const now = Math.round(P); if (now !== scene) onScene(scene = now); light(dt, t); let busy = false;
+    if (home) { if (P > 1.62 && P < 2.5) { if (tone.to < 0) strike(0); else if (t > tone.next && !calm) strike((tone.to + 1) % TONES.length); } else if (P < 1.1 && tone.to >= 0) { tone.from = tone.to = -1; tone.next = Infinity; } }
     if (P < 0.04) {
       if (!all && seeded < spots.length && t > 1.9 + seeded * 0.7) { const b = spots[seeded++]; if (!b.state) { solve(b, t, true); busy = true; } }
       if (!all && t > next && seeded >= spots.length) { next = t + 6; const on = opened ? [...spots, opened] : spots; if (on.length) { const q = on[Math.floor(t / 6) % on.length]; ring(q.cx, q.cy, t); tell(q, 4.2, q === opened ? turn() : null); } }
@@ -159,6 +168,7 @@ export async function startWall({ canvas, host, emblem, say, stops = [], pieces,
   let size = [innerWidth, innerHeight], wait = 0; addEventListener('resize', () => { if (innerWidth === size[0] && Math.abs(innerHeight - size[1]) < 130) return; clearTimeout(wait); wait = setTimeout(() => { size = [innerWidth, innerHeight]; rebuild(); }, 180); });
 
   const api = {
+    strike(i) { strike(i, 14); if (calm) step(1, clock + 2); },
     // The visitor's problem: a place in the stone, waiting.
     add(item) { const b = ask(item); if (!b) return; send(); ring(b.cx, b.cy, clock); look(b.cx, b.cy, 8); tell(b, 8, b.ask); if (!calm) next = clock + 8.6; else step(1, clock + 2); },
     // Problems other people sent in, once approved.
