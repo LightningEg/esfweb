@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 import { TOOLS } from '../assets/js/weave.js';
-import { block, carving, spells } from '../assets/js/letters.js';
+import { block, spells } from '../assets/js/letters.js';
 import { COLOURS, pair, swatches } from '../assets/js/colours.js';
 import { CRAFTS, badge } from '../assets/js/crafts.js';
 const root = new URL('../', import.meta.url), SITE = 'https://egyptiansocialfabric.com/', GEEKS = 'https://lightningeg.com/forgeeks', NAMES = Object.values(CRAFTS).map((c) => c.name);
@@ -22,7 +22,7 @@ for (const p of people) {
   if (!/^[a-z0-9-]{2,40}$/.test(p.slug) || slugs.has(p.slug)) bad('the slug must be unique, in small letters, digits and hyphens'); slugs.add(p.slug);
   if (!p.name) bad('needs a name'); if (!COLOURS[p.colour]) bad('colour must be one of ' + Object.keys(COLOURS).join(', ')); if (!p.crafts.length || p.crafts.some((c) => !NAMES.includes(c))) bad('crafts must come from ' + NAMES.join(', '));
   if (p.linkedin && !/^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/in\/[^/\s?#]+\/?$/.test(p.linkedin)) bad('linkedin must be a https://www.linkedin.com/in/ address'); if (p.post && !/^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/\S+$/.test(p.post)) bad('post must be on linkedin.com');
-  if (p.github && !/^[A-Za-z0-9-]+$/.test(p.github)) bad('github is the user name only'); for (const m of p.made) if (!TOOLS[m.tool] || !NAMES.includes(m.craft) || !/^(https:\/\/|lightning\/$|align\/$)/.test(m.url)) bad('every piece needs a known tool, a craft and a link');
+  if (p.github && !/^[A-Za-z0-9-]+$/.test(p.github)) bad('github is the user name only'); for (const m of p.made) if (!TOOLS[m.tool] || !NAMES.includes(m.craft) || !/^(https:\/\/|lightning\/$|align\/$)/.test(m.url)) bad('every piece needs a known tool, a craft and a link'); for (const m of p.made) if (m.code && !/^[\w.-]+(\/[\w.-]+)*$/.test(m.code)) bad('code is a path inside the repository');
 }
 
 /* ---------- pictures ---------- */
@@ -33,21 +33,26 @@ const INK = '#0A0A0A', mix = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(
 const key = (c) => c.toLowerCase(), dyes = (p) => { const c = pair(p.colour); return [INK, c.ground, mix(c.ground, c.thread, 0.17), c.thread, c.thread, c.ground]; }, named = (p) => ({ name: p.name, cut: p.cut, crafts: p.crafts.map(key) });
 // The name as a small picture, one pixel for each tile.
 const mini = (p, w, h) => { if (!spells(p.name)) return ''; const d = block(named(p), w, h); return `<img src="data:image/png;base64,${png(w - 1, h - 1, dyes(p), (x, y) => d[y * w + x]).toString('base64')}" width="${w - 1}" height="${h - 1}" alt="">`; };
-// The picture LinkedIn shows, and the one to save: the name lit in its colour, in stone still to be explored.
+// The picture LinkedIn shows, and the one to save: the name lit in its colour, in cloth that is still black.
 const picture = (p, W, H, cell) => {
-  const cols = Math.ceil(W / cell), rows = Math.ceil(H / cell), rim = Math.round(rows * 0.16), code = new Uint8Array(cols * rows), LEVEL = [-1, 0, 1, 1, 1, 0, 0, 0], put = (d, x0, y0, w, h, map) => { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (x0 + x < cols && y0 + y < rows) code[(y0 + y) * cols + x0 + x] = map(d[y * w + x]); };
-  // 0 seam, 1 stone, 2 raised stone, 3 letter, 5 badge drawing, 6 lit ground, 7 its weave
-  const strip = (y0, h, seeds) => { let x = 0; seeds.forEach((s, i) => { const w = i === seeds.length - 1 ? cols - x + 1 : Math.round(cols / seeds.length * (i % 2 ? 0.8 : 1.2)); put(carving(w, h, s), x, y0, w, h, (v) => v); x += w; }); };
-  strip(0, rim, [3, 11, 6]); const tall = rows - rim * 2, name = block({ name: spells(p.name) ? p.name : 'Weaver', cut: p.cut, crafts: p.crafts.map(key) }, cols + 1, tall); put(name, 0, rim, cols + 1, tall, (v) => [0, 6, 7, 3, 3, 5][v]);
-  const lw = Math.min(cols - 8, 150), foot = block({ name: 'EgyptianSocialFabric', cut: 'Egyptian|Social|Fabric', crafts: [] }, lw, 14); strip(rows - rim, rim + 1, [8, 5]); const fy = rows - Math.floor(rim / 2) - 8, fx = Math.floor((cols - lw) / 2); for (let y = -1; y < 15; y++) for (let x = -2; x < lw + 1; x++) if (fy + y < rows) code[(fy + y) * cols + fx + x] = y >= 0 && y < 14 && x >= 0 && x < lw && foot[y * lw + x] === 3 ? 4 : 1;
-  const c = pair(p.colour), base = ['#060606', '#1B1917', '#2B2825', c.thread, '#F2E9D8', c.ground, c.ground, mix(c.ground, c.thread, 0.1)], up = (h) => mix(h, '#FFFFFF', 0.2), down = (h) => mix(h, '#000000', 0.42), all = base.flatMap((h) => [h, up(h), down(h)]);
-  const at = (x, y) => (x < 0 || y < 0 || x >= cols || y >= rows ? -1 : LEVEL[code[y * cols + x]]), edge = Math.max(1, Math.round(cell / 5));
-  return png(W, H, all, (px, py) => { const x = Math.floor(px / cell), y = Math.floor(py / cell), u = px % cell, v = py % cell, k = code[y * cols + x], l = LEVEL[k]; let s = 0; if ((v < edge && at(x, y - 1) < l) || (u < edge && at(x - 1, y) < l)) s = 1; if ((v >= cell - edge && at(x, y + 1) < l) || (u >= cell - edge && at(x + 1, y) < l)) s = 2; if ((v < edge && at(x, y - 1) > l) || (u < edge && at(x - 1, y) > l)) s = 2; return k * 3 + s; });
+  const cols = Math.ceil(W / cell), rows = Math.ceil(H / cell), rim = Math.round(rows * 0.15), code = new Uint8Array(cols * rows), put = (d, x0, y0, w, h, map) => { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (x0 + x >= 0 && x0 + x < cols && y0 + y < rows) { const v = map(d[y * w + x]); if (v) code[(y0 + y) * cols + x0 + x] = v; } };
+  const tall = rows - rim * 2, name = block({ name: spells(p.name) ? p.name : 'Weaver', cut: p.cut, crafts: p.crafts.map(key) }, cols - 3, tall); put(name, 2, rim, cols - 3, tall, (v) => [4, 4, 5, 6, 6, 7][v]);
+  const lw = Math.min(cols - 8, 150), foot = block({ name: 'EgyptianSocialFabric', cut: 'Egyptian|Social|Fabric', crafts: [] }, lw, 14); put(foot, Math.floor((cols - lw) / 2), rows - Math.floor(rim / 2) - 8, lw, 14, (v) => (v === 3 ? 8 : 0));
+  const c = pair(p.colour), base = ['#1A1918', '#1D1C1B', '#201F1D', '#2A2826', c.ground, mix(c.ground, c.thread, 0.16), c.thread, mix(c.ground, INK, 0.45), '#F2E9D8'], all = ['#060606', ...base.flatMap((h) => [h, mix(h, '#FFFFFF', 0.12), mix(h, '#000000', 0.18)])], edge = Math.max(1, Math.round(cell / 9)), dim = Math.sin;
+  return png(W, H, all, (px, py) => { const x = Math.floor(px / cell), y = Math.floor(py / cell), u = px % cell, v = py % cell; if (u >= cell - edge || v >= cell - edge) return 0; const k = code[y * cols + x] || Math.floor((((dim(x * 12.9898 + y * 78.233) * 43758.5453) % 1) + 1) % 1 * 3.05), across = (x + y) % 2 ? u : v, m = (cell - edge) / 2; return 1 + k * 3 + (Math.abs(across + 0.5 - m) < m * 0.45 ? 1 : Math.abs(across + 0.5 - m) > m * 0.8 ? 2 : 0); });
 };
+
+/* ---------- the library on the homepage ---------- */
+const REPOS = { lightning: 'Lightning', align: 'align' }; let home = readFileSync(new URL('index.html', root), 'utf8');
+for (const tool of Object.keys(REPOS)) {
+  const rows = people.flatMap((p) => p.made.filter((m) => m.tool === tool && m.problem).map((m) => ({ ...m, p }))), list = `<ul class="solved">\n${rows.map((m) => `<li><details><summary>${esc(m.problem)}</summary><p>${esc(m.how || m.what)}</p><p class="by">Solved by <a href="weavers/${m.p.slug}/">${esc(m.p.name)}</a>${m.code ? `<a class="file" href="https://github.com/LightningEg/${REPOS[tool]}/blob/main/${esc(m.code)}">${esc(m.code.split('/').pop())}</a>` : ''}</p></details></li>`).join('\n')}\n</ul>`;
+  home = home.replace(new RegExp(`(<!-- ${tool} -->)[^]*?(<!-- /${tool} -->)`), (_, x, y) => x + '\n' + list + '\n' + y);
+}
+save('index.html', home);
 
 /* ---------- pages ---------- */
 const tools = (p) => [...new Set(p.made.map((m) => m.tool))], link = (up, u) => (/^https:/.test(u) ? esc(u) : up + u), does = (p) => `<ul class="does">${p.crafts.map((c) => `<li>${badge(key(c))}${c}</li>`).join('')}${p.openToWork ? '<li class="work">Open to work</li>' : ''}</ul>`;
-const page = (up, { title, desc, url, image, robots = '', body, script = '', fixed = false }) => `<!doctype html>
+const page = (up, { title, desc, url, image, robots = '', body, script = '' }) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -59,11 +64,11 @@ const page = (up, { title, desc, url, image, robots = '', body, script = '', fix
 <meta name="theme-color" content="#0A0A0A">
 <link rel="icon" href="${up}assets/img/favicon-512.png">
 <link rel="stylesheet" href="${up}assets/css/home.css">
-<noscript><style>.people .first{min-height:0!important;padding-top:72px!important}#wall,.find,.crafts,.you .state{display:none!important}</style></noscript>
+<noscript><style>.people .first{min-height:0!important;padding-top:72px!important}.names,.find,.crafts,.you .state{display:none!important}</style></noscript>
 </head>
 <body>
 <header class="bar"><a href="${up}"><img src="${up}assets/img/esf-lockup-compact-white.svg" alt="Egyptian Social Fabric" width="249" height="26"></a><nav aria-label="Main"><a href="${up}#library">Library</a><a href="${up}weavers/">Weavers</a>${accounts.open ? `<a href="${up}me/">You</a>` : ''}</nav></header>
-<canvas id="wall" aria-hidden="true"${fixed ? ' data-fixed="1"' : ''}></canvas>
+<div class="cloth" aria-hidden="true"><canvas id="cloth"></canvas></div>
 ${body}
 <footer><img src="${up}assets/img/esf-lockup-horizontal-white.svg" alt="Egyptian Social Fabric, النسيج الاجتماعي المصري" width="291" height="84"><nav aria-label="Footer"><a href="${up}lightning/">Lightning</a><a href="${up}align/">Align</a><a href="${up}weavers/">Weavers</a><a href="https://discord.gg/fukkUs263W">Discord</a></nav></footer>
 ${script}</body>
@@ -75,46 +80,45 @@ const row = (p) => `<li class="who" data-slug="${p.slug}" data-crafts="${p.craft
 <p class="for">${p.made.length} ${p.made.length === 1 ? 'piece' : 'pieces'}, in ${tools(p).map((t) => TOOLS[t].name).join(' and ')}</p>
 ${p.linkedin ? `<a class="btn" href="${esc(p.linkedin)}">LinkedIn</a>` : `<a class="btn quiet" href="${p.slug}/">See the work</a>`}
 </li>`;
-save('weavers/index.html', page('../', { title: 'The weavers, Egyptian Social Fabric', desc: 'A wall made of the names of everyone who solved a piece. Find yourself, or find someone by what they do.', url: SITE + 'weavers/', image: SITE + 'assets/img/share.jpg', script: '<script type="module" src="../assets/js/weavers.js"></script>\n', body: `<main class="people">
-<section class="first" id="first"><div class="panel">
+save('weavers/index.html', page('../', { title: 'The weavers, Egyptian Social Fabric', desc: 'A cloth made of the names of everyone who solved a piece. Find yourself, or find someone by what they do.', url: SITE + 'weavers/', image: SITE + 'assets/img/share.jpg', script: '<script type="module" src="../assets/js/weavers.js"></script>\n', body: `<main class="people">
+<section class="first" id="first"><div class="names"></div><div class="panel" data-quiet>
 <h1>The weavers <span lang="ar" dir="rtl">النسّاجين</span></h1>
 <div class="find"><label for="me">Find yourself</label><input id="me" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Your name"></div>
 <div class="found" id="found" role="status" hidden><p></p><div id="pick" hidden></div><div class="acts"></div></div>
 <div class="crafts" role="group" aria-label="Show people by what they do">${NAMES.map((c) => `<button type="button" data-craft="${key(c)}" aria-pressed="false">${badge(key(c))}${c}</button>`).join('')}</div>
 </div></section>
-<section class="all" aria-labelledby="ph"><h2 id="ph">Who made what</h2>
+<section class="all" aria-labelledby="ph" data-quiet><h2 id="ph">Who made what</h2>
 <ul class="list" id="list">
 ${people.map(row).join('\n')}
 </ul>
 <p class="none" id="none" role="status" hidden>No one here yet. The first could be you.</p>
-<div class="join"><h2>The rest is still dark.</h2><p>Solve one problem, in code or not, and a part of it lights up with your name, in the colour you pick.</p><a class="btn" href="${GEEKS}">Pick your first piece</a></div>
+<div class="join"><h2>The rest is still black.</h2><p>Solve one problem, in code or not, and a part of it lights up with your name, in the colour you pick.</p><a class="btn" href="${GEEKS}">Pick your first piece</a></div>
 </section>
-</main>
-<div id="tag" role="status"></div>` }));
+</main>` }));
 for (const p of people) {
   const url = `${SITE}weavers/${p.slug}/`;
   save(`weavers/${p.slug}/piece.png`, picture(p, 1200, 630, 6)); save(`weavers/${p.slug}/story.png`, picture(p, 1080, 1350, 9));
   save(`weavers/${p.slug}/index.html`, page('../../', { title: `${p.name}, weaver at Egyptian Social Fabric`, desc: p.background || `${p.crafts.join(' and ')} for ${tools(p).map((t) => TOOLS[t].name).join(' and ')}: ${p.made[0].what}.`, url, image: url + 'piece.png', script: '<script type="module" src="../../assets/js/one.js"></script>\n', body: `<main class="one" data-slug="${p.slug}" data-name="${esc(p.name)}" data-cut="${esc(p.cut || '')}" data-colour="${p.colour}" data-crafts="${p.crafts.map(key).join(' ')}" style="--g:${pair(p.colour).ground};--t:${pair(p.colour).thread}">
-<section class="first" id="first"><img class="still" src="piece.png" alt=""><div class="panel"><h1>${esc(p.name)}</h1>${does(p)}
+<section class="first" id="first"><img class="still" src="piece.png" alt=""><div class="names"></div><div class="panel" data-quiet><h1>${esc(p.name)}</h1>${does(p)}
 <div class="acts"><button type="button" class="btn" id="share" hidden>Share my piece</button><a class="btn" id="post" href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}">Post on LinkedIn</a><a class="btn quiet" id="keep" href="story.png" download="${p.slug}-egyptian-social-fabric.png">Save the picture</a></div></div></section>
-<section class="card"><div>${p.background ? `<p class="big">${esc(p.background)}</p>` : ''}${p.words ? `<blockquote><p>${esc(p.words)}</p>${p.post ? `<a href="${esc(p.post)}">Read the post on LinkedIn</a>` : ''}</blockquote>` : ''}<div class="acts">${p.linkedin ? `<a class="btn" href="${esc(p.linkedin)}">LinkedIn</a>` : ''}${p.github ? `<a class="btn quiet" href="https://github.com/${p.github}">GitHub</a>` : ''}<a class="btn quiet" href="../">Back to the wall</a></div></div>
+<section class="card" data-quiet><div>${p.background ? `<p class="big">${esc(p.background)}</p>` : ''}${p.words ? `<blockquote><p>${esc(p.words)}</p>${p.post ? `<a href="${esc(p.post)}">Read the post on LinkedIn</a>` : ''}</blockquote>` : ''}<div class="acts">${p.linkedin ? `<a class="btn" href="${esc(p.linkedin)}">LinkedIn</a>` : ''}${p.github ? `<a class="btn quiet" href="https://github.com/${p.github}">GitHub</a>` : ''}<a class="btn quiet" href="../">Everyone’s names</a></div></div>
 <div><h2>${p.made.length === 1 ? 'The piece' : 'The pieces'}</h2><ul class="made">${p.made.map((m) => `<li><a href="${link('../../', m.url)}">${badge(key(m.craft))}<span><b>${esc(m.problem || m.what)}</b>${esc(m.what)}, in ${TOOLS[m.tool].name}</span></a></li>`).join('')}</ul></div></section>
 </main>` }));
 }
-save('me/index.html', page('../', { title: 'Your page, Egyptian Social Fabric', desc: 'Sign in, and fill in your own block of the wall.', url: SITE + 'me/', image: SITE + 'assets/img/share.jpg', robots: '\n<meta name="robots" content="noindex">', fixed: true, script: '<script type="module" src="../assets/js/me.js"></script>\n', body: `<main class="you">
-<section class="first" id="first"><div class="panel">
-<div class="state" id="soon" hidden><h1>Accounts open soon</h1><p>You’ll sign in here and fill in your own block. Until then, tell us what you made and we’ll put your name up.</p><div class="acts"><a class="btn" href="https://discord.gg/fukkUs263W">Tell us on Discord</a><a class="btn quiet" href="../weavers/">See the wall</a></div></div>
-<div class="state" id="out" hidden><h1>Your block of the wall</h1><p>Sign in with your Lightning account, or make one.</p><div class="acts"><button type="button" class="btn" data-provider="google">Continue with Google</button><button type="button" class="btn quiet" data-provider="github">Continue with GitHub</button></div>
+save('me/index.html', page('../', { title: 'Your page, Egyptian Social Fabric', desc: 'Sign in, and fill in your own place on the cloth.', url: SITE + 'me/', image: SITE + 'assets/img/share.jpg', robots: '\n<meta name="robots" content="noindex">', script: '<script type="module" src="../assets/js/me.js"></script>\n', body: `<main class="you">
+<section class="first" id="first"><div class="names"></div><div class="panel" data-quiet>
+<div class="state" id="soon" hidden><h1>Accounts open soon</h1><p>You’ll sign in here and fill in your own place. Until then, tell us what you made and we’ll put your name up.</p><div class="acts"><a class="btn" href="https://discord.gg/fukkUs263W">Tell us on Discord</a><a class="btn quiet" href="../weavers/">See the weavers</a></div></div>
+<div class="state" id="out" hidden><h1>Your place on the cloth</h1><p>Sign in with your Lightning account, or make one.</p><div class="acts"><button type="button" class="btn" data-provider="google">Continue with Google</button><button type="button" class="btn quiet" data-provider="github">Continue with GitHub</button></div>
 <form id="email"><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Password<input name="password" type="password" autocomplete="current-password" minlength="8" required></label><div class="acts"><button class="btn quiet" id="go">Sign in</button><button type="button" class="link" id="swap">I need an account</button></div></form></div>
-<div class="state" id="new" hidden><h1>Ask for your block</h1><form id="ask"><label>The name you want on the wall<input name="name" minlength="2" maxlength="40" autocomplete="name" required></label><label>What did you make, or what would you like to?<textarea name="note" rows="3" maxlength="400"></textarea></label><button class="btn">Ask to join</button></form><button type="button" class="link leave">Sign out</button></div>
+<div class="state" id="new" hidden><h1>Ask for your place</h1><form id="ask"><label>The name you want on the cloth<input name="name" minlength="2" maxlength="40" autocomplete="name" required></label><label>What did you make, or what would you like to?<textarea name="note" rows="3" maxlength="400"></textarea></label><button class="btn">Ask to join</button></form><button type="button" class="link leave">Sign out</button></div>
 <div class="state" id="wait" hidden><h1></h1><p></p><div class="acts"><a class="btn" href="https://discord.gg/fukkUs263W">Say hello on Discord</a><button type="button" class="link leave">Sign out</button></div></div>
-<div class="state" id="boss" hidden><h1>Everyone’s waiting on you</h1><p>Open people below. Your own block is in data/weavers.json.</p><button type="button" class="link leave">Sign out</button></div>
-<div class="state" id="edit" hidden><h1>This is your block</h1><p id="pieces"></p><form id="mine"><label>Display name<input name="name" minlength="2" maxlength="40" required></label>
+<div class="state" id="boss" hidden><h1>Everyone’s waiting on you</h1><p>Open people below. Your own place is in data/weavers.json.</p><button type="button" class="link leave">Sign out</button></div>
+<div class="state" id="edit" hidden><h1>This part is yours</h1><p id="pieces"></p><form id="mine"><label>Display name<input name="name" minlength="2" maxlength="40" required></label>
 <div><p><b>Your colour</b></p>${swatches('Your colour', 'gold')}</div>
 <div><p><b>What you do</b>, up to three.</p><div class="crafts" role="group" aria-label="What you do">${NAMES.map((c) => `<button type="button" data-craft="${c}" aria-pressed="false">${badge(key(c))}${c}</button>`).join('')}</div></div>
 <label>Your background, in one line<input name="background" maxlength="160" placeholder="Accountant for eight years, now learning Python"></label><label>Your LinkedIn<input name="linkedin" type="url" maxlength="200" placeholder="https://www.linkedin.com/in/your-name"></label><label>Your GitHub user name<input name="github" maxlength="39" autocapitalize="off"></label><label>Your words about what you made<textarea name="words" rows="3" maxlength="400"></textarea></label>
-<label class="check"><input type="checkbox" name="work">I’m open to work</label><label class="check"><input type="checkbox" name="shown">Show me on the wall, where anyone can see it</label><button class="btn">Save</button></form><button type="button" class="link leave">Sign out</button></div>
-<p class="msg" id="msg" role="status" hidden></p><noscript><h1>Your block of the wall</h1><p>This page needs JavaScript to sign you in.</p></noscript>
+<label class="check"><input type="checkbox" name="work">I’m open to work</label><label class="check"><input type="checkbox" name="shown">Show me on the cloth, where anyone can see it</label><button class="btn">Save</button></form><button type="button" class="link leave">Sign out</button></div>
+<p class="msg" id="msg" role="status" hidden></p><noscript><h1>Your place on the cloth</h1><p>This page needs JavaScript to sign you in.</p></noscript>
 </div></section>
 <section class="all" id="owner" hidden><h2>People asking to join</h2><form id="code"><label>Your authenticator code<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" required></label><button class="btn">Unlock</button></form><ul class="asks" id="asks"></ul></section>
 </main>` }));

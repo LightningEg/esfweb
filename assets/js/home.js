@@ -1,13 +1,60 @@
-import { startWall, LANES } from './wall.js';
-import { TONES } from './sand.js';
-import { ME, blocksOf, labeller } from './people.js';
-const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, REPO = 'LightningEg/esfweb';
-const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = (t) => t * t * (3 - 2 * t);
+import { startCloth } from './cloth.js';
+import { opening, money, bands, djed, DAYS, outline, name } from './woven.js';
+import { ME, TRY, fold, woven } from './people.js';
+import { COLOURS, swatches } from './colours.js';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, REPO = 'LightningEg/esfweb', root = document.documentElement;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = (t) => t * t * (3 - 2 * t), px = (v) => v.toFixed(1) + 'px';
+let cloth = null;
 
-/* ---------- the wall ---------- */
-const root = document.documentElement, tag = $('#tag'), say = $('.say'), picture = async (src) => { const i = new Image(); i.src = new URL(src, import.meta.url); await i.decode(); return i; };
-const label = labeller(tag, 'weavers/', () => say.getBoundingClientRect().top);
+/* ---------- the cloth ---------- */
+const picture = async (src) => { const i = new Image(); i.src = new URL(src, import.meta.url); await i.decode(); return i; };
+async function weaveAll() {
+  const people = await (await fetch(new URL('../../data/weavers.json', import.meta.url))).json(), [emblem] = await Promise.all([picture('../img/esf-emblem-white.svg'), Promise.race([document.fonts.load('700 60px Handjet'), new Promise((r) => setTimeout(r, 1500))])]);
+  cloth = startCloth({ canvas: $('#cloth'), calm }); hero(people, emblem); lightning(); align(); mine(); $$('#open li').forEach(waiting); cloth.start(); window.esf = cloth;
+}
+// The opening: the scarab, then the people, then every problem they solved, one after another. The rest stays black.
+function hero(people, emblem) {
+  const top = $('.hero'), say = $('.say'), tag = $('#tag'), slug = ME.get(), names = woven(people).sort((a, b) => (b.slug === slug) - (a.slug === slug)), problems = people.flatMap((p) => p.made.filter((m) => m.problem).map((m) => ({ text: m.problem, tool: m.tool, by: p.name, slug: p.slug, colour: p.colour })));
+  let slot = { x: 20, y: 400 }, plan = null, solved = calm ? 99 : 0, called = calm, from = null, C = 8, turn = 0;
+  const paint = (w, h, c) => { C = c; const low = Math.floor((say.getBoundingClientRect().top - top.getBoundingClientRect().top) / c) - 1; if (!plan || plan.w !== w || plan.low !== low) { const phone = top.offsetWidth < 800, side = $('.r'); slot = { x: phone ? 20 : side.offsetLeft, y: say.offsetTop - 12 }; plan = { ...opening({ w, h, low, phone, keep: phone ? null : { x: Math.floor(slot.x / c) - 1, y: low - 10, w: Math.ceil(290 / c), h: 11 }, emblem, people: names, problems }), w, low }; } return plan.at(solved, called); };
+  const patch = cloth.weave(top, paint, { order: (x, y) => { const o = from || (plan && plan.scarab) || { x: 0, y: 0 }; return Math.hypot(x - o.x, y - o.y) * (from ? 0.028 : 0.018); }, shown: () => { if (!calm) setTimeout(people_, 1500); } });
+  const show = (i) => { const p = plan.pieces[i], m = problems[i]; if (!p) return; tag.replaceChildren(m.text, el('a', { textContent: 'Solved by ' + m.by, href: `weavers/${m.slug}/` })); tag.classList.add('v'); tag.style.transform = `translate(${slot.x}px,${slot.y - tag.offsetHeight}px)`; };
+  const people_ = () => { called = true; from = plan.names[0] ? { x: plan.names[0].x, y: plan.names[0].y } : null; patch.again(); setTimeout(next, 1700); };
+  const next = () => { // one more problem solved
+    const far = scrollY > innerHeight * 0.7; if (far || document.hidden) return setTimeout(next, 900); const n = plan.pieces.length;
+    if (solved < n) { solved++; from = plan.pieces[solved - 1]; patch.again(); cloth.ring(from.x * C, from.y * C, 1.1); show(solved - 1); } else { show(turn++ % n); }
+    setTimeout(() => tag.classList.remove('v'), 2700); setTimeout(next, solved < n ? 3000 : 5200);
+  };
+}
+function lightning() {
+  const pic = $('.pic.money'); const tags = bands(100, 100).map((b, i) => el('span', { className: i ? '' : 'mine' }, b.label, el('b', { textContent: b.v.toLocaleString('en-US') }))); pic.replaceChildren(...tags);
+  cloth.weave(pic, money, { order: (x, y) => y * 0.028 + x * 0.003, place: ({ w, h }, C) => bands(w, h).forEach((b, i) => { tags[i].style.left = px(b.x * C); tags[i].style.top = px((b.end + 2.6) * C); }) });
+}
+// Align: three parts of one backbone, out of line until you do something about it.
+function align() {
+  const pic = $('.pic.days'), on = DAYS.map(() => false), off = DAYS.map(() => 1), now = $('#now'); let touched = false, busy = 0, C = 8;
+  const keys = DAYS.map((d, i) => { const b = el('button', { type: 'button', textContent: d.habit, onclick: () => { touched = true; live(i, !on[i]); } }); b.setAttribute('aria-pressed', 'false'); return b; });
+  $('.habits', pic).replaceChildren(...DAYS.map((d, i) => { const g = el('div', {}, el('b', { textContent: d.value }), keys[i]); g.style.setProperty('--hue', COLOURS[d.colour].thread); return g; }));
+  const patch = cloth.weave($('.weft', pic), (w, h, c) => { C = c; return djed(off)(w, h); }, { order: (x, y) => y * 0.024, shown: () => setTimeout(() => { if (!touched) live(DAYS.length - 1, true); }, calm ? 0 : 2200) });
+  const ring = (y, power) => cloth.ring((patch.at.x + patch.at.w / 2) * C, (patch.at.y + patch.at.h * y) * C, power);
+  const slide = (was) => (ms) => { const step = Math.min(0.05, (ms - was) / 1000) / 0.95; let more = false; DAYS.forEach((d, i) => { const to = on[i] ? 0 : 1; if (off[i] === to) return; off[i] = Math.abs(to - off[i]) <= step ? to : off[i] + Math.sign(to - off[i]) * step; if (off[i] !== to) more = true; else if (!to) ring((d.to + (i ? DAYS[i - 1].to : 0)) / 2, 1); }); patch.set(); if (more) return void (busy = requestAnimationFrame(slide(ms))); busy = 0; if (on.every(Boolean)) ring(0.5, 1.5); };
+  const live = (i, yes) => {
+    on[i] = yes; keys[i].setAttribute('aria-pressed', String(yes)); const d = DAYS[i]; if (calm) { off[i] = yes ? 0 : 1; patch.set(); } else if (!busy) busy = requestAnimationFrame(slide(performance.now()));
+    now.textContent = on.every(Boolean) ? 'All three, and the whole day lines up.' : yes ? `${d.doing} feeds your ${d.vital}. ${d.vital[0].toUpperCase() + d.vital.slice(1)} feeds ${d.value.toLowerCase()}.` : on.some(Boolean) ? 'Tap what else you did today.' : 'Tap what you did today.';
+  };
+}
+// Someone tries their name on, in any colour.
+function mine() {
+  const box = $('.pic.mine'), input = $('#me'); let who = TRY.get(), colour = COLOURS[who.colour] ? who.colour : 'faience'; if (who.name) input.value = who.name; $('#pick').innerHTML = swatches('Your colour', colour);
+  const patch = cloth.weave(box, (w, h) => { const t = input.value.trim(); return t ? name({ name: t, colour }, w, h) : outline(w, h); }, { order: (x, y, w, h) => Math.hypot(x, (y - h / 2) * 1.4) * 0.011 });
+  const look = () => { TRY.set({ name: input.value.trim(), colour }); patch.again(); }; input.addEventListener('input', look);
+  $$('#pick [data-colour]').forEach((b) => b.addEventListener('click', () => { colour = b.dataset.colour; $$('#pick [data-colour]').forEach((o) => o.setAttribute('aria-pressed', String(o === b))); if (!input.value.trim()) input.focus(); look(); }));
+}
+const waiting = (li) => { if (cloth) cloth.weave(li, outline, { order: (x, y) => (x + y) * 0.008 }); };
+const plain = (e) => { console.warn('The cloth could not be drawn, showing the still page.', e); root.classList.remove('js'); document.body.classList.add('still-page'); $('.cloth').hidden = true; };
+
+/* ---------- the library ---------- */
 // Problems people sent in. One appears here once we give its issue the "help wanted" label.
 async function openProblems() {
   try { const k = 'esf-open', old = JSON.parse(localStorage.getItem(k) || 'null'); if (old && Date.now() - old.at < 6e5) return old.items;
@@ -15,23 +62,22 @@ async function openProblems() {
     const items = (await r.json()).filter((i) => !i.pull_request).map((i) => ({ text: String(i.title).slice(0, 70), url: `https://github.com/${REPO}/issues/${Number(i.number)}` })); localStorage.setItem(k, JSON.stringify({ at: Date.now(), items })); return items;
   } catch { return []; }
 }
-let wall = null;
-async function begin() {
-  const people = await (await fetch(new URL('../../data/weavers.json', import.meta.url))).json(), [emblem] = await Promise.all([picture('../img/esf-emblem-white.svg'), Promise.race([document.fonts.load('700 60px Handjet'), new Promise((r) => setTimeout(r, 1500))])]), scenes = $$('.scene'), lanes = $('.lanes'), drum = $('.drum'), keys = $$('.habits button');
-  wall = await startWall({ canvas: $('#wall'), host: $('.hero'), emblem, say, stops: scenes, pieces: blocksOf(people), calm, me: ME.get(), onSay: label, onHush: () => tag.classList.remove('v'), onScene: (n) => scenes.forEach((s, i) => s.classList.toggle('on', i === n - 1)),
-    onLanes: (xs, y) => { lanes.replaceChildren(...LANES.map(([n], i) => Object.assign(document.createElement('span'), { textContent: n, style: `left:${xs[i].toFixed(1)}px;top:${y.toFixed(1)}px` }))); },
-    onDrum: (x, y, r) => { drum.style.cssText = `--x:${x.toFixed(1)}px;--y:${y.toFixed(1)}px;--r:${r.toFixed(1)}px`; },
-    onTone: (i) => { const o = TONES[i]; drum.style.setProperty('--hue', o.hue); drum.classList.remove('v'); void drum.offsetWidth; $('.value', drum).textContent = o.value; $('.vital', drum).textContent = o.vital; drum.classList.add('v'); keys.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i))); } });
-  keys.forEach((b, i) => b.addEventListener('click', () => wall.strike(i)));
-  window.esf = wall; openProblems().then((items) => items.length && wall.open(items));
-}
-const plain = (e) => { console.warn('The wall could not be drawn, showing the still page.', e); root.classList.remove('js'); document.body.classList.add('still-page'); $('#wall').hidden = true; };
-begin().catch(plain); $('#wall').addEventListener('webglcontextlost', (e) => { e.preventDefault(); plain(e); });
+const list = $('#open'), q = $('#q'), count = $('#n'), rows = $$('.solved li').map((li) => ({ li, text: fold(li.textContent) }));
+const add = (text, link) => { const li = el('li', {}, el('p', { textContent: text }), link); list.prepend(li); if (cloth) waiting(li); return li; };
+list.append(el('li', {}, el('p', { textContent: 'Yours?' }), el('button', { type: 'button', className: 'link', textContent: 'Tell us the problem', onclick: () => q.focus() })));
+const find = () => {
+  const words = fold(q.value).split(' ').filter((w) => w.length > 1); let n = 0; for (const r of rows) { const on = words.every((w) => r.text.includes(w)); r.li.hidden = !on; if (words.length && on) n++; }
+  $('.library').classList.toggle('searching', !!words.length); if (words.length) { const hits = rows.filter((r) => !r.li.hidden); if (hits.length === 1) $('details', hits[0].li).open = true; }
+  $$('.shelf').forEach((s) => s.classList.toggle('none', !!words.length && !$$('.solved li', s).some((li) => !li.hidden))); count.replaceChildren(...(!words.length ? [] : n ? [n === 1 ? 'One answer.' : n + ' answers.'] : ['Nobody has solved that yet. ', el('button', { className: 'link', textContent: 'Add it to the cloth' })])); return words.length ? n : -1;
+};
+q.addEventListener('input', find);
 $('#f').addEventListener('submit', (e) => {
-  e.preventDefault(); const text = $('#q').value.trim(); if (!text) return $('#q').focus(); $('#q').blur();
-  $('#gh').href = `https://github.com/${REPO}/issues/new?template=problem.yml&title=${encodeURIComponent(text)}`; $('#ask').hidden = true; $('#send').hidden = false; $('#send').focus({ preventScroll: true }); if (wall) wall.add({ text });
+  e.preventDefault(); const text = q.value.trim(), n = find(); if (n < 0) return q.focus(); q.blur(); const go = (to) => to.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+  if (n) { const r = rows.find((v) => !v.li.hidden).li; $('details', r).open = true; return go(r); }
+  $('#gh').href = `https://github.com/${REPO}/issues/new?template=problem.yml&title=${encodeURIComponent(text)}`; $('#send').hidden = false; q.value = ''; find(); go(add(text, el('b', { textContent: 'Yours. Who’s got this one?' })));
 });
-$('#again').addEventListener('click', () => { $('#send').hidden = true; $('#ask').hidden = false; $('#q').value = ''; $('#q').focus(); });
+weaveAll().catch(plain); $('#cloth').addEventListener('webglcontextlost', (e) => { e.preventDefault(); plain(e); });
+openProblems().then((items) => items.forEach((i) => add(i.text, el('a', { textContent: 'Take this one', href: i.url }))));
 
 /* ---------- 2D helpers ---------- */
 function fit(c) {
@@ -39,19 +85,11 @@ function fit(c) {
   if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); }
   const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h); return { x, w, h };
 }
-const INK = '#0A0A0A', BONE = '#F2E9D8';
-
-
-function motif(i, j) { const a = Math.abs(i), b = Math.abs(j), s = a + b, m = Math.max(a, b), n = Math.min(a, b); return s === 0 || (s < 6 && (n === 0 || a === b) && s > 1) || s === 7 || (s === 9 && n > 1) || (m === 9 && n % 3 === 0) || (a === b && a > 5); }
-function drawBand(c, shift) {
-  const { x, w, h } = fit(c), g = h / 24, n = Math.ceil(w / g) + 2, off = Math.floor(shift), sub = (shift - off) * g;
-  x.fillStyle = INK; x.fillRect(0, 0, w, h); x.fillStyle = BONE;
-  for (let k = -1; k < n; k++) for (let j = 1; j < 23; j++) { const q = k + off, i = ((q + 10) % 20 + 20) % 20 - 10; if (j === 1 || j === 22 ? q % 2 === 0 : motif(i, j - 12)) x.fillRect(k * g - sub, j * g, g - 0.8, g - 0.8); }
-}
+const DARK = '#12110F', LIGHT = '#F2E9D8';
 
 /* ---------- the pillars: three real Egyptian orders, stitched ---------- */
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-const stitch = (x, g, i, j, light) => { if (light < (BAYER[(j & 3) * 4 + (i & 3)] + 0.5) / 16) x.fillRect(i * g, j * g, g - 0.6, g - 0.6); };
+const stitch = (x, g, i, j, light) => { x.fillStyle = light * 0.86 < (BAYER[(j & 3) * 4 + (i & 3)] + 0.5) / 16 ? DARK : LIGHT; x.fillRect(i * g, j * g, g - 0.6, g - 0.6); };
 const round = (q) => clamp(Math.cos(Math.asin(clamp(q, -1, 1)) + 0.55) * 1.05); // light from the left
 // Each order gives, for a height v in the capital (0 top, 1 neck), its half width and its carving.
 const ORDERS = {
@@ -60,7 +98,7 @@ const ORDERS = {
   palm: { half: (v) => 0.36 + 0.125 * Math.pow(1 - v, 1.5), top: (q) => 0.13 * Math.pow(Math.abs(((q * 4.5 + 0.5) % 1 + 1) % 1 - 0.5) * 2, 2), carve: (a, v) => { const f = ((a * 3 + 0.5) % 1 + 1) % 1 - 0.5; return Math.abs(f) < 0.05 || Math.abs(Math.abs(f) - 0.5) < 0.05 ? 0 : ((v * 15 - Math.abs(f) * 7) % 1 + 1) % 1 < 0.3 ? 0.15 : 1; } }
 };
 function drawPillar(c, order, k) {
-  const { x, w, h } = fit(c), g = w / Math.round(w / (w > 420 ? 4.4 : 3.6)), W = Math.round(w / g), H = Math.ceil(h / g), O = ORDERS[order], ab = Math.round(H * 0.035), cap = ab + Math.round(Math.min(W * 0.62, H * 0.3)), neck = cap + 15, base = H - 12; x.fillStyle = INK;
+  const { x, w, h } = fit(c), g = w / Math.round(w / (w > 420 ? 4.4 : 3.6)), W = Math.round(w / g), H = Math.ceil(h / g), O = ORDERS[order], ab = Math.round(H * 0.035), cap = ab + Math.round(Math.min(W * 0.62, H * 0.3)), neck = cap + 15, base = H - 12;
   for (let j = Math.floor(H * (1 - k)); j < H; j++) for (let i = 0; i < W; i++) {
     const q = (i + 0.5) / W - 0.5; let half, light = 1;
     if (j < ab) { half = 0.3; if (Math.abs(q) > half) continue; light = j === 0 || j === ab - 1 || Math.abs(q) > half - 0.012 ? 0 : 0.82 - (q + half) * 0.5; }
@@ -74,7 +112,7 @@ function drawPillar(c, order, k) {
 }
 // The lintel: a cavetto cornice of upright leaves, a rolled torus, and the sun carried on wings.
 function drawBeam(c, k) {
-  const { x, w, h } = fit(c), g = h / 32, W = Math.ceil(w / g), H = 32, mid = W / 2, shown = W / 2 * k; if (!k) return; x.fillStyle = INK;
+  const { x, w, h } = fit(c), g = h / 32, W = Math.ceil(w / g), H = 32, mid = W / 2, shown = W / 2 * k; if (!k) return;
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
     const d = i + 0.5 - mid; if (Math.abs(d) > shown) continue; const inset = j < 3 ? 0 : j < 14 ? Math.round(Math.sqrt((j - 3) / 11) * 5) : 5; if (i < inset || i >= W - inset) continue;
     let light = 1; const wing = Math.abs(d), sun = Math.hypot(d, j - 23.5);
@@ -83,18 +121,10 @@ function drawBeam(c, k) {
     stitch(x, g, i, j, light);
   }
 }
-const temple = $('#temple'), beam = $('.beam'), pillars = $$('.pillar canvas'), strip = $('#band'); let raised = 0, builtAt = '', stripAt = null, raf = 0;
+const temple = $('#temple'), beam = $('.beam'), pillars = $$('.pillar canvas'); let raised = 0, builtAt = '', raf = 0;
 function frame(now) {
-  raf = 0; const vh = innerHeight, near = (e) => { const r = e.getBoundingClientRect(); return r.top < vh && r.bottom > 0 ? r : null; }; let busy = false;
-  const b = near(strip); if (b) { const at = calm ? 0 : (vh - b.top) / 14; if (stripAt !== at) { stripAt = at; drawBand(strip, at); } }
-  const te = temple.getBoundingClientRect();
-  if (te.top < vh * 0.82 && te.bottom > 0) {
-    if (!raised) raised = now; const el = calm ? 9 : (now - raised) / 1000, key = Math.min(el, 3.4) + ':' + innerWidth;
-    if (key !== builtAt) { builtAt = key; pillars.forEach((c, i) => drawPillar(c, c.dataset.order, ease(clamp((el - i * 0.35) / 1.5)))); drawBeam(beam, ease(clamp((el - 2) / 1.2))); }
-    pillars.forEach((c, i) => c.parentNode.classList.toggle('up', el > 1 + i * 0.35)); if (el < 3.4) busy = true;
-  }
-  if (busy) kick();
+  raf = 0; const te = temple.getBoundingClientRect(); if (te.top > innerHeight * 0.9 || te.bottom < 0) return; if (!raised) raised = now;
+  const el_ = calm ? 9 : (now - raised) / 1000, at = Math.min(el_, 2.6) + ':' + innerWidth; if (at !== builtAt) { builtAt = at; pillars.forEach((c, i) => drawPillar(c, c.dataset.order, ease(clamp((el_ - i * 0.25) / 1.2)))); drawBeam(beam, ease(clamp((el_ - 1.5) / 1)));  } if (el_ < 2.6) kick();
 }
 function kick() { if (!raf) raf = requestAnimationFrame(frame); }
-addEventListener('scroll', kick, { passive: true }); addEventListener('resize', () => { stripAt = null; builtAt = ''; kick(); });
-drawBand(strip, 0); pillars.forEach((c) => drawPillar(c, c.dataset.order, calm ? 1 : 0)); drawBeam(beam, calm ? 1 : 0); kick();
+addEventListener('scroll', kick, { passive: true }); addEventListener('resize', () => { builtAt = ''; kick(); }); kick();

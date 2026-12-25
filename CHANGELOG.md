@@ -1,6 +1,12 @@
 # Changelog
 
 ## 2026-12-25
+- Every page is now one black cloth of small tiles. Anything not solved yet is plain black, and a tile turns to colour when someone solves something. It replaces the carved stone, the sand and the scenes that turned into each other.
+- The page scrolls like any other page. Nothing snaps, and nothing waits for an exact position.
+- The library works like one: search for a problem, open an answer, see who solved it and go straight to the code file.
+- Align is a backbone. Each step is a day, and it lines up when you live by what you stand for.
+- Lightning is a month of money, where each band leaves on its day and the green one is yours. Its demo page uses the same picture.
+- Align's story, the demo and the people's pages share the same black, tiles and two fonts.
 - The wall is now carved stone, dark where nobody has solved anything yet, with a lamp passing over it. Each person has one block, lit in the colour they pick out of twelve. It replaces the coloured tiles and the "Your name" placeholder.
 - On the weavers' page you can try your name on the wall in any colour.
 - Align is sand on a drum. Pick a habit and the grains jump, then settle into the pattern of the value it feeds. It replaces the threads.

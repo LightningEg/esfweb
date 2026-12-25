@@ -42,13 +42,6 @@ export function block(p, w, h, raster) {
   });
   return out;
 }
-// A place nobody has reached yet: star, diamond and square patterns, cut into the stone. Same codes, without letters.
-export function carving(w, h, seed) {
-  const out = new Uint8Array(w * h), pick = (k) => hash('stone', seed * 31 + k), kind = Math.floor(pick(1) * 4), N = [22, 26, 30][Math.floor(pick(2) * 3)], half = N / 2, ox = Math.floor(w / 2), oy = Math.floor(h / 2), own = weave('stone ' + Math.floor(pick(3) * 9e3));
-  const fold = (v) => { const m = ((v % N) + N) % N; return Math.min(m, N - m); }, star = (a, b) => Math.min(Math.max(a, b), (a + b) / 1.4142);
-  const at = (x, y) => { const a = fold(x), b = fold(y); if (kind === 3) return own(x >> 1, y >> 1); if (kind === 2) return Math.floor((a + b + 1) / 2) % 3 === 0 || (a < 2 && b < 2); const near = star(a, b), far = star(half - a, half - b), r = near <= far ? near : far; return kind === 1 ? Math.floor((Math.max(a, b) + 0.5) / 2) % 2 === 0 && a + b !== N / 2 : Math.floor((r + 0.8) / 2) % 2 === (near <= far ? 0 : 1); };
-  for (let y = 0; y < h - 1; y++) for (let x = 0; x < w - 1; x++) out[y * w + x] = x > 0 && y > 0 && x < w - 2 && y < h - 2 && at(x - ox, y - oy) ? 2 : 1; return out;
-}
 // Cut a wall into n blocks that fit edge to edge. Several cuts are tried and the one where names come out largest wins.
 // The same wall always comes back for the same numbers.
 const LONG = { name: 'elfekimuhammed', cut: 'elfeki|muhammed', crafts: ['code'] }, worth = new Map(), score = (r) => { const k = r.w + 'x' + r.h; if (!worth.has(k)) { const f = fit(LONG, r.w, r.h); worth.set(k, f ? Math.log(f.q) : -3); } return worth.get(k); };
