@@ -21,16 +21,18 @@ Then open http://localhost:8000. Opening the files directly will not work, becau
 | `data/accounts.json` | Whether accounts are open, and the public address of the database |
 | `supabase/migrations/` | The rules for accounts: who can see, change and approve what |
 | `assets/css/painted.css` | The look: flat colour, ink lines, and how the scenes stack |
-| `assets/js/paint.js` | The paint box: the colours, the scarab with its feathers, the sun, the name ring, Lightning's mark and the cloth |
-| `assets/js/wall.js` | What is painted inside the scenes: the first scarab, the woven hems, and a person's own scarab |
+| `assets/js/paint.js` | The paint box: the colours, the scarab with its feathers, the sun, the name ring and Lightning's mark |
+| `assets/js/wall.js` | What is painted inside the scenes: the first scarab, the winged sun over the tools, and a person's own scarab |
 | `assets/js/home.js` | Works out every picture from how far the page has scrolled, rolls the sun, wires up the opened tools, and lists the problems nobody has solved |
-| `assets/js/deck.js` | The tools' cards: each one in view plays round and round, the slider, and a card opening to the whole screen. A new tool is a card in `index.html` and a scene in `SHOWS` here |
+| `assets/js/deck.js` | The tools' cards: the one in the middle plays round and round (all of them on a PC), the slider, and a card opening to the whole screen. A new tool is a card in `index.html` and a scene in `SHOWS` here |
 | `assets/js/ledger.js` | Lightning's scene, in Lightning's own drawings: one hundred pieces that are a bank message, then the month as a city, then the investments as a pyramid |
 | `assets/js/puzzle.js` | The "Next puzzle" card. It stays last |
+| `assets/js/filing.js` | What opens behind it: the tax tracker we want to build next. When it is built, it gets its own card and the next idea takes this place |
 | `assets/js/affirm.js` | Align's scene, in Align's own light: an excuse in sparks, the beam they become, and the line you wrote |
 | `assets/js/ribbon.js` | The light round the gap in the next puzzle |
 | `assets/js/emblem.js` | The emblem's shapes, one by one |
 | `assets/js/me.js`, `assets/css/me.css` | The account page, with the owner's list of people |
+| `assets/js/door.js` | Signing in, on every page: the card behind the person in the bar, the one Supabase client, and what the browser remembers about you (your name and colour) |
 | `assets/js/live.js` | Brings weavers who listed themselves onto the weavers' page |
 | `assets/js/portrait.js` | One person's scarab on the weavers', person and account pages |
 | `assets/js/stage.js` | Runs a drawing only while it can be seen |
@@ -54,7 +56,7 @@ A page stays out of search engines until its weaver adds a LinkedIn or their own
 
 ## Accounts
 
-ESF has its own Supabase project, "Egyptian Social Fabric". It shares nothing with Lightning's, and Lightning never needs an account. Sign-in is not switched on yet (`open` in `data/accounts.json`).
+ESF has its own Supabase project, "Egyptian Social Fabric". It shares nothing with Lightning's, and Lightning never needs an account. Sign-in is on when `open` is `true` in `data/accounts.json`; the person in the bar opens it on every page.
 
 - Anyone who signs in is a **member**: a name, a colour and up to three things they do. Nothing about a member is public.
 - Only the owner turns a member into a **weaver**, or back, after an authenticator code.
@@ -76,12 +78,12 @@ Nobody reads or writes a table directly. The site calls these with `sb.rpc(name,
 
 Read `weavers` from the browser. Don't write its answer into this repository: Git keeps old copies, so someone who opts out would still be in the history. `assets/js/live.js` does this for the weavers' page.
 
-Before accounts open:
+To open accounts (step 4 is done):
 
 1. Under Authentication, set the site URL to `https://egyptiansocialfabric.com` and allow `https://egyptiansocialfabric.com/me/` as a redirect URL.
 2. Set up Google and GitHub sign-in, and turn Email off: the site doesn't offer it.
 3. Test a real sign-in at `/me/?try`, which opens the account page in that tab only.
-4. Set `open` to `true` in `data/accounts.json`, run `node tools/weavers.mjs`, and commit. This also puts the account button in the bar, and changes the homepage's last scene from "Take a seat" on Discord to "Create account".
+4. Set `open` to `true` in `data/accounts.json`, run `node tools/weavers.mjs`, and commit. This also puts the person in the bar, and changes the homepage's last scene from "Take a seat" on Discord to "Create account". Set it back to `false` to close them.
 5. The owner signs in once at `/me/` and is added to `private.owners` in SQL. The page then sets up their authenticator.
 
 The free plan pauses a project after about a week with almost no visits. Restore it from the Supabase dashboard. Never put a secret or service key in this repository; the key in `data/accounts.json` is the public one.
@@ -95,10 +97,11 @@ To test the rules, on an empty local Postgres: `psql -v ON_ERROR_STOP=1 -f supab
 ## Rules
 
 - Everything is painted: flat colour with an ink line, like a tomb wall. No 3D and no gradients. The tools are the exception: a tool's card and its opened view keep that tool's own look (its colours, type, drawings and logo), and never borrow another tool's.
+- The page is one cloth: flat bands of colour that touch, edge to edge. Nothing decorative goes between two bands, and only the sun crosses them. The one time it stops is over the tools, where it opens its wings on the line between red and teal.
 - One screen, one thought, one ground colour. Anything that can be one screen or one card is.
 - Scrolling is the browser's own: nothing is pinned, snapped or slowed. Pictures follow the page a short way and are finished by the time their scene fills the screen. Nothing pulses.
 - Pictures of Lightning's screens come from its current version, with its sample person's money. Retake them when the app's look changes.
-- In a card, one picture turns into the next with the same pieces. It holds still long enough to read, and its last picture leads into its first. Cards rest when they are out of sight.
+- In a card, one picture turns into the next with the same pieces. It holds still long enough to read, and its last picture leads into its first. Cards rest when they are out of sight, and on a phone while a finger is moving the page. A card on a phone is 1 to 1.5, and its picture fills it.
 - The homepage never shows a person's name in the opening. Names belong to the weavers' pages, and to whoever is trying theirs on.
 - Say the group as it is today: a table being set, with seats open. Don't write as if it were full.
 - The four promises are Effective, Efficient, Localized and Accessible. Each line under them must be true of the tool it names. Don't lead with "free".
@@ -109,6 +112,7 @@ To test the rules, on an empty local Postgres: `psql -v ON_ERROR_STOP=1 -f supab
 - The library holds only tools and guides people can open today, at most five on a shelf. Answers about a tool live on that tool's page.
 - Colour belongs to the person. Don't use it for the kind of work.
 - Arabic is never smaller than the English beside it.
+- Every page says `color-scheme: only light dark`, so a phone's own dark mode leaves the colours alone.
 - The page must read fully without JavaScript, on a very short screen, and with reduced motion.
 - The site shows only problems the tools really solve and people who really worked on them.
 - Write every change in `CHANGELOG.md`. Dates are yyyy-mm-dd.

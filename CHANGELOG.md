@@ -1,11 +1,17 @@
 # Changelog
 
 ## 2026-12-25
+- Accounts are open. The person at the top right opens a card to sign in or make an account with Google or GitHub, over whatever page you are on. Once you're in, it wears your colour, and has your page and "Sign out".
+- The tools' cards play smoothly on a phone. Only the card in the middle plays, it holds still while you scroll, and the heavy parts are drawn when the page opens and kept. They are shorter there, and their pictures fill them.
+- The woven strips between the homepage's screens are gone. The bands of colour touch now, and only the sun crosses them.
+- A button under the tools opens the whole library.
+- The next puzzle opens now, like the other cards. First up is a tax tracker for finance teams: the scarab's pieces come apart and become each company's steps, and you can put steps in and take them out.
+- The sun opens its wings over the tools. After the last promise it rolls along the line where red meets teal, stops in the middle, and the title opens under it, in English and Arabic.
+- A phone's own dark mode no longer repaints the site.
 - The library is its own page now: tools and guides as painted covers on shelves, with an Arabic link on the ones that have one. The questions each tool answers moved to that tool's page, and problems nobody has solved moved into "I've got a piece".
-- Ready for when accounts open: an account button in the top bar, and an invitation to create an account where people try on their name.
-- The account page is built and still switched off: sign in with Google or GitHub, keep your name and colour, and for weavers a switch to be shown. The owner makes weavers from a phone, after an authenticator code. Weavers who list themselves appear on the weavers' page.
+- The account page: keep your name and colour, and for weavers a switch to be shown. The owner makes weavers from a phone, after an authenticator code. Weavers who list themselves appear on the weavers' page.
 - The site is painted now, in flat colour with ink lines. It replaces the black cloth, the tiles and the drawings in light on every page except Align's story.
-- The homepage is four screens that scroll like any other page. As you go, the scarab folds its wings and its sun rolls down the page: it paints the four promises, there and back, and comes to rest on the scarab that waits for your name. Strips of cloth weave themselves between the screens.
+- The homepage is four screens that scroll like any other page. As you go, the scarab folds its wings and its sun rolls down the page: it paints the four promises, there and back, and comes to rest on the scarab that waits for your name.
 - The tools are cards on one table, under "What we've made so far". Each one plays round and round by itself, then opens to the whole screen. Swipe through them on a phone.
 - The last card is the next puzzle: a scarab in pieces, with one still missing and a light running round the gap.
 - Four promises replace three: Effective, Efficient, Localized and Accessible, all on one screen, in English and Arabic.
@@ -16,7 +22,7 @@
 - Try your own name on a painted scarab, in your colour, in English or Arabic. Weavers' pages and the pictures they share use the same scarab.
 - Find a weaver by name, or ask the way you'd say it: "who designed Align", "Lightning code", "مين كتب العربي". The answer says what each person did. "Open to work" is gone.
 - Every page ends with a short row of icons: Lightning, Align, email, feedback and Discord. Email goes to hello@egyptiansocialfabric.com and feedback to feedback@egyptiansocialfabric.com. Questions about joining go to weavers@egyptiansocialfabric.com.
-- Accounts have their own database, separate from Lightning's, still switched off. Anyone can join as a member, only the owner makes a weaver, and a weaver chooses whether to be listed. The kinds of work come from a list the owner can change. It replaces asking for a place.
+- Accounts have their own database, separate from Lightning's. Anyone can join as a member, only the owner makes a weaver, and a weaver chooses whether to be listed. The kinds of work come from a list the owner can change. It replaces asking for a place.
 - The site now speaks to young builders, and a weaver's LinkedIn shows next to everything they solved.
 - Every page is now one black cloth of small tiles. Anything not solved yet is plain black, and a tile turns to colour when someone solves something. It replaces the carved stone, the sand and the scenes that turned into each other.
 - The page scrolls like any other page. Nothing snaps, and nothing waits for an exact position.
