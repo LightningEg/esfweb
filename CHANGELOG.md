@@ -1,23 +1,17 @@
 # Changelog
 
 ## 2026-12-25
-- The homepage is now one story: what we want, the three promises, how a tool gets made, what we've made so far, and your seat.
-- The scarab is a jewel. It opens its wings, turns over to show the name of the person who signed it, and falls into cloth as you scroll. The headline changes with it, one line at a time, and the name tiles and the caption box are gone.
-- The promises are carved into the pillars, in Arabic and English. There is no box on them any more.
-- "How a tool gets made" shows six steps in gold wire: bring a problem, find five people who have it, take it to the Table, build it in four weeks, show it live, sign it and keep it.
-- Lightning asks you to guess how much of a 40,000 salary is really yours, then shows each bill taking its share.
-- One cord of light carries you through: the gold wires from the steps come loose and open into Lightning's green threads, and what's yours at the end runs on into Align.
-- Align's light is redrawn as clean lines. The gray patch around it is gone, and nothing pulses.
-- Everyone has a scarab with their name cut into it, in their colour, with new pictures to share. You can try your own name on one, in English or Arabic.
-- Headings use Marcellus.
-- The site now speaks to young builders, and a weaver's LinkedIn shows next to everything they solved.
-- Every page is now one black cloth of small tiles. Anything not solved yet is plain black, and a tile turns to colour when someone solves something. It replaces the carved stone, the sand and the scenes that turned into each other.
+- The site is painted now, in flat colour with ink lines. It replaces the black cloth, the tiles and the drawings in light on every page except Align's story.
+- The homepage is five screens. Scroll, and each picture turns into the next: the scarab opens a feather at a time, its sun rolls across to paint the promises, a bolt splits the cloth open for Lightning, Align's paper unrolls, and the cloth closes over to leave a place for your name.
+- Four promises replace three: Effective, Efficient, Localized and Accessible, all on one screen, in English and Arabic.
+- Lightning tells a quick story in one place: a bank message logs itself, lands in the month's spending, and opens to your investments by risk. Step through it with three buttons.
+- Align's pictures are painted. Nothing pulses.
+- Try your own name on a painted scarab, in your colour, in English or Arabic. Weavers' pages and the pictures they share use the same scarab.
+- The library and "How a tool gets made" open as cards from any screen.
+- The homepage, Lightning's demo and the weavers' pages end with a way to reach us: hello@egyptiansocialfabric.com and Discord.
 - The page scrolls like any other page. Nothing snaps, and nothing waits for an exact position.
 - The library works like one: search for a problem, open an answer, see who solved it and go straight to the code file.
-- Align is a drawing in light. Exercise is a heartbeat that closes into a heart. Study is a tangle that clears into an eye, then a mountain with the sun over it. Reading is a book whose pages fly off as birds. All three lace into you.
 - What you stand for is said as a claim: "I will conquer the impossible." It is the same on the homepage and in Align's story, in English and Arabic.
-- Lightning is a month of money, where each band leaves on its day and the green one is yours. Its demo page uses the same picture.
-- Align's story, the demo and the people's pages share the same black, tiles and two fonts.
 - The wall is now carved stone, dark where nobody has solved anything yet, with a lamp passing over it. Each person has one block, lit in the colour they pick out of twelve. It replaces the coloured tiles and the "Your name" placeholder.
 - On the weavers' page you can try your name on the wall in any colour.
 - Align is sand on a drum. Pick a habit and the grains jump, then settle into the pattern of the value it feeds. It replaces the threads.

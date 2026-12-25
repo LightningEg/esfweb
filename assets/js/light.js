@@ -1,9 +1,8 @@
-// Align's light, drawn by hand on nothing but black. Three strands: A does most of the drawing, B and C join in.
-// Each strand is a few fine threads that come loose while it moves and draw tight when it arrives.
+// Align's pictures, painted flat with an ink line around them. Three strokes: A does most of the drawing, B and C join in.
+// `f` says how much of a stroke is filled in, so a line can close into a heart.
 // Every form lists the drawings it passes through, how long each takes, and how it lives once it is there.
-import { rgb, mix } from './cloth.js';
-import { lamp } from './lamp.js';
-const { sin, cos, exp, sqrt, abs, min, max, PI, floor, round } = Math, TAU = PI * 2, NA = 128, NB = 48;
+import { RED, BLUE, TEAL, GOLD, INK, io } from './paint.js';
+const { sin, cos, sqrt, abs, min, max, PI, floor, round } = Math, TAU = PI * 2, NA = 128, NB = 48;
 const clamp = (v, a = 0, b = 1) => min(b, max(a, v)), ease = (t) => t * t * (3 - 2 * t);
 
 /* ---------- the pen ---------- */
@@ -38,8 +37,8 @@ const LOOPS = [loop(0, NA), loop(1, NB), loop(2, NB)];
 // One beat runs along the line, and what it passed slowly settles.
 const beat = (head, again) => BEAT.map(([x, y], i) => { const s = i / (NA - 1), age = head - s, on = age >= 0 ? clamp(age / 0.03) * (1 - 0.5 * age) : again ? max(0, 1 - 0.5 * (1.25 + age)) : 0; return [x, y * on]; });
 
-/* ---------- the colours: warm for exercise, blue for study, gold for reading ---------- */
-const HOT = ['#FF5A4F', '#FF9A4A', '#FFD98A', '#FF7A5C', '#FF4F6D'], ROSE = ['#FF3F55', '#FF6B6B', '#FFB3A0', '#FF6B6B', '#FF3F55'], ICE = ['#3D7BFF', '#58C7FF', '#A9E8FF', '#58C7FF', '#3D7BFF'], DUSK = ['#3557E8', '#5C8CFF', '#B7D2FF', '#5C8CFF', '#3557E8'], SUN = ['#FFE9B0', '#FFD25E', '#FFE9B0'], PAPER = ['#FFB84A', '#FFE3A1', '#FFC861', '#FFE3A1', '#FFB84A'], WING = ['#FF9D3D', '#FFD777', '#FFF0C4', '#FFD777', '#FF9D3D'];
+const HOT = RED, ROSE = RED, ICE = BLUE, DUSK = BLUE, SUN = GOLD, PAPER = TEAL, WING = TEAL;
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 // The piece of a line between two places on it, so a light can travel along what is already drawn.
 const part = (line, a, b) => { const n = line.length - 1, at = (s) => { const v = clamp(s) * n, i = min(n - 1, floor(v)), k = v - i; return [line[i][0] + (line[i + 1][0] - line[i][0]) * k, line[i][1] + (line[i + 1][1] - line[i][1]) * k]; }; return Array.from({ length: NB }, (_, i) => at(a + (b - a) * i / (NB - 1))); };
 const THROUGH = BEAT.map(([x, y]) => [x * 0.98, y * 0.5 - 0.06]), RIDGE = even([[-1.06, 0.62], [-0.62, 0.02], [-0.46, 0.16], [0.02, -0.4]], NA);
@@ -54,24 +53,24 @@ export const FORMS = {
     live: (t) => ({ A: { p: beat((t * 0.95) % 1.25, true), on: 1, dye: HOT } }) },
   Health: { say: 'I will be unbreakable.', stay: 4.2, steps: [
     [0.75, { A: { p: ARCH, on: 1, dye: ROSE }, B: off(HUSH), C: off(HUSH) }],
-    [0.65, { A: { p: HEART, on: 1, dye: ROSE }, B: off(HUSH), C: off(HUSH) }]],
+    [0.65, { A: { p: HEART, on: 1, dye: ROSE, f: 1 }, B: off(HUSH), C: off(HUSH) }]],
     live: (t) => { const k = (t / 2.6) % 1, head = -0.1 + 1.5 * k; return { B: { p: part(THROUGH, head - 0.42, head), on: 0.95 * clamp(head * 5) * clamp((1.4 - head) * 5), dye: SUN } }; } }, // a beat goes through it
   Focus: { say: 'That’s what studying gives you.', stay: 4.4, steps: [
     [0.95, { A: { p: TANGLE, on: 0.75, dye: ICE }, B: { p: ring(0, 0, 0.9), on: 0, dye: SUN }, C: off(HUSH) }],
-    [0.95, { A: { p: EYE, on: 1, dye: ICE }, B: { p: ring(0, -0.02, 0.4), on: 0.55, dye: SUN }, C: off(HUSH) }],
-    [0.45, { A: { p: EYE, on: 1, dye: ICE }, B: { p: ring(0, -0.02, 0.2), on: 1.15, dye: SUN }, C: off(HUSH) }]],
-    live: (t) => { const look = 0.26 * (ease(clamp((t - 0.35) / 0.3)) - 2 * ease(clamp((t - 0.95) / 0.35)) + ease(clamp((t - 1.6) / 0.3))); return { B: { p: ring(look, -0.02, 0.2), on: 1.15, dye: SUN } }; } },
+    [0.95, { A: { p: EYE, on: 1, dye: ICE, f: 1 }, B: { p: ring(0, -0.02, 0.4), on: 0.55, dye: SUN, f: 1 }, C: off(HUSH) }],
+    [0.45, { A: { p: EYE, on: 1, dye: ICE, f: 1 }, B: { p: ring(0, -0.02, 0.2), on: 1.15, dye: SUN, f: 1 }, C: off(HUSH) }]],
+    live: (t) => { const look = 0.26 * (ease(clamp((t - 0.35) / 0.3)) - 2 * ease(clamp((t - 0.95) / 0.35)) + ease(clamp((t - 1.6) / 0.3))); return { B: { p: ring(look, -0.02, 0.2), on: 1.15, dye: SUN, f: 1 } }; } },
   Ambition: { say: 'I will conquer the impossible.', stay: 4.4, steps: [
-    [0.95, { A: { p: PEAK, on: 1, dye: DUSK }, B: { p: ring(0.02, 0.12, 0.2), on: 0.75, dye: SUN }, C: off(HUSH) }],
-    [0.95, { A: { p: PEAK, on: 1, dye: DUSK }, B: { p: ring(0.02, -0.84, 0.17), on: 1.2, dye: SUN }, C: off(HUSH) }]],
+    [0.95, { A: { p: PEAK, on: 1, dye: DUSK, f: 1 }, B: { p: ring(0.02, 0.12, 0.2), on: 0.75, dye: SUN, f: 1 }, C: off(HUSH) }],
+    [0.95, { A: { p: PEAK, on: 1, dye: DUSK, f: 1 }, B: { p: ring(0.02, -0.84, 0.17), on: 1.2, dye: SUN, f: 1 }, C: off(HUSH) }]],
     live: (t) => { const k = ease(clamp(t / 2.4)), head = k * 1.02; return { C: { p: part(RIDGE, head - 0.2 - 0.1 * k, head), on: 1.1 * clamp(t * 3), dye: SUN } }; } }, // someone climbs it, and stays at the top
   Learning: { say: 'That’s what reading gives you.', stay: 4.6, steps: [
-    [0.85, { A: { p: SHUT, on: 1, dye: PAPER }, B: { p: even([[-0.3, -0.62], [-0.3, 0.62]], NB), on: 0.8, dye: SUN }, C: off(even([[-0.3, -0.62], [-0.3, 0.62]], NB)) }],
-    [0.95, { A: { p: BOOK, on: 1, dye: PAPER }, B: { p: SPINE, on: 0.9, dye: SUN }, C: { p: page(0), on: 0.4, dye: SUN } }]],
+    [0.85, { A: { p: SHUT, on: 1, dye: PAPER, f: 1 }, B: { p: even([[-0.3, -0.62], [-0.3, 0.62]], NB), on: 0.8, dye: SUN }, C: off(even([[-0.3, -0.62], [-0.3, 0.62]], NB)) }],
+    [0.95, { A: { p: BOOK, on: 1, dye: PAPER, f: 1 }, B: { p: SPINE, on: 0.9, dye: SUN }, C: { p: page(0), on: 0.4, dye: SUN } }]],
     live: (t) => { const k = clamp((t % 1.5) / 1.15); return { C: { p: page(ease(k) * PI), on: 0.4 + 0.5 * sin(k * PI), dye: SUN } }; } },
   Curiosity: { say: 'I will always be learning.', stay: 4.6, steps: [
     [0.55, { A: { p: put(BOOK, 0, -0.12, 0.92), on: 1, dye: WING }, B: { p: SPINE, on: 0.4, dye: SUN }, C: { p: page(PI / 2), on: 1, dye: SUN } }],
-    [1.0, { A: { p: put(BIRD, 0, -0.2, 0.96), on: 1, dye: WING }, B: { p: put(CHICK, -0.6, 0.52, 0.38), on: 0.85, dye: WING }, C: { p: put(CHICK, 0.58, 0.4, 0.46), on: 0.95, dye: SUN } }]],
+    [1.0, { A: { p: put(BIRD, 0, -0.2, 0.96), on: 1, dye: WING, f: 1 }, B: { p: put(CHICK, -0.6, 0.52, 0.38), on: 0.85, dye: WING }, C: { p: put(CHICK, 0.58, 0.4, 0.46), on: 0.95, dye: SUN } }]],
     live: (t) => ({ A: { p: put(flap(BIRD, t * 4.2, 0.3), 0, -0.2 + 0.05 * sin(t * 4.2 + 1), 0.96), on: 1, dye: WING }, B: { p: put(flap(CHICK, t * 6.4, 0.4), -0.6 + 0.03 * t, 0.52 - 0.05 * t, 0.38), on: 0.85, dye: WING }, C: { p: put(flap(CHICK, t * 5.6, 0.4), 0.58 - 0.02 * t, 0.4 - 0.04 * t, 0.46), on: 0.95, dye: SUN } }) },
   You: { say: 'I will be who I said I’d be.', stay: 6.8, steps: [
     [0.9, { A: { p: put(BIRD, 0, -0.58, 0.44), on: 1, dye: ROSE }, B: { p: put(CHICK, -0.52, 0.34, 0.42, -TAU / 3), on: 1, dye: WING }, C: { p: put(CHICK, 0.52, 0.34, 0.42, TAU / 3), on: 1, dye: ICE } }],
@@ -86,32 +85,26 @@ export const HABITS = [
 ];
 
 /* ---------- moving it ---------- */
-const spread = (dye, n) => { const c = dye.map((h) => (typeof h === 'string' ? rgb(h) : h)); return Array.from({ length: n }, (_, i) => { const t = min(c.length - 1.001, i / (n - 1) * (c.length - 1)), j = floor(t); return mix(c[j], c[j + 1], t - j); }); };
-const kept = new Map(), dyes = (dye, n) => { if (!dye) return null; const k = dye.join() + n; if (!kept.has(k)) kept.set(k, spread(dye, n)); return kept.get(k); };
-const KEYS = ['A', 'B', 'C'], full = (d, was) => Object.fromEntries(KEYS.map((q) => { const v = (d && d[q]) || was[q], n = v.p.length; return [q, { p: v.p, on: v.on, c: v.c || dyes(v.dye, n) || was[q].c }]; }));
-const NONE = { A: { p: FLAT, on: 0, c: spread(HOT, NA) }, B: { p: HUSH, on: 0, c: spread(SUN, NB) }, C: { p: HUSH, on: 0, c: spread(SUN, NB) } };
-const between = (a, b, k) => Object.fromEntries(KEYS.map((q) => [q, { p: b[q].p.map((v, i) => [a[q].p[i][0] + (v[0] - a[q].p[i][0]) * k, a[q].p[i][1] + (v[1] - a[q].p[i][1]) * k]), on: a[q].on + (b[q].on - a[q].on) * k, c: k >= 1 ? b[q].c : b[q].c.map((v, i) => mix(a[q].c[i], v, k)) }]));
+const KEYS = ['A', 'B', 'C'], full = (d, was, keep) => Object.fromEntries(KEYS.map((q) => { const v = (d && d[q]) || was[q]; return [q, { p: v.p, on: v.on, f: v.f ?? (keep ? was[q].f : 0), c: v.c || (v.dye ? rgb(v.dye) : was[q].c) }]; }));
+const NONE = { A: { p: FLAT, on: 0, f: 0, c: rgb(HOT) }, B: { p: HUSH, on: 0, f: 0, c: rgb(SUN) }, C: { p: HUSH, on: 0, f: 0, c: rgb(SUN) } };
+const between = (a, b, k) => Object.fromEntries(KEYS.map((q) => [q, { p: b[q].p.map((v, i) => [a[q].p[i][0] + (v[0] - a[q].p[i][0]) * k, a[q].p[i][1] + (v[1] - a[q].p[i][1]) * k]), on: a[q].on + (b[q].on - a[q].on) * k, f: a[q].f + (b[q].f - a[q].f) * k, c: mix(a[q].c, b[q].c, k) }]));
 
-const LOOSE = { A: [0, 1, -1, 0.55, -0.55], B: [0, 1, -1], C: [0, 1, -1] };
-
-export const even_ = even;
-export function light(canvas, calm) {
-  let form = null, step = 0, t = 0, clock = 0, from = NONE, now = NONE, slack = 1;
-  const pen_ = lamp(canvas, (NA - 1) * 5 + (NB - 1) * 6);
+export function light(calm) {
+  let form = null, step = 0, t = 0, from = NONE, now = NONE;
   const end = (s) => (typeof s[1] === 'function' ? s[1](1) : s[1]), pose = () => {
     if (!form) return; const s = form.steps[step];
-    if (s) { const k = clamp(t / s[0]), to = full(typeof s[1] === 'function' ? s[1](k) : s[1], from); now = between(from, to, typeof s[1] === 'function' ? ease(clamp(k * 2.2)) : ease(k)); if (k >= 1) { from = now = to; t -= s[0]; step++; } } else { now = between(from, full(form.live(t), from), ease(clamp(t / 0.35))); }
+    if (s) { const k = clamp(t / s[0]), to = full(typeof s[1] === 'function' ? s[1](k) : s[1], from); now = between(from, to, typeof s[1] === 'function' ? ease(clamp(k * 2.2)) : io(k)); if (k >= 1) { from = now = to; t -= s[0]; step++; } } else { now = between(from, full(form.live(t), from, true), ease(clamp(t / 0.35))); }
   };
   return {
-    become(name) { form = FORMS[name]; from = now; step = 0; t = 0; if (calm) { step = form.steps.length; now = from = full(end(form.steps[step - 1]), NONE); slack = 0; } },
-    move(dt) { clock += dt; t += dt; pose(); const to = form && step < form.steps.length ? 1 : 0; slack += (to - slack) * (1 - exp(-dt * (to ? 6 : 2.2))); },
-    draw() {
-      const at = pen_.begin(); if (!at) return; const { w, h } = at;
-      const foot = min(150, h * 0.27), size = min(w * 0.455, (h - foot) * 0.475), mx = w / 2, my = (h - foot) * 0.52 + 4, wide = max(1.5, size / 84), add = pen_.add;
-      for (const q of KEYS) { const v = now[q]; if (v.on < 0.02) continue; const m = v.p.length, N = v.p.map((_, i) => { const a = v.p[max(0, i - 2)], b = v.p[min(m - 1, i + 2)], x = b[0] - a[0], y = b[1] - a[1], l = sqrt(x * x + y * y) || 1; return [-y / l, x / l]; });
-        LOOSE[q].forEach((f, j) => { const pts = v.p.map(([x, y], i) => { const s = i / (m - 1), amp = f * (0.026 + 0.07 * slack) * sin(PI * s) ** 0.5 * sin(s * 11 + clock * (0.9 + j * 0.21) + j * 2.1); return [mx + (x + N[i][0] * amp) * size, my + (y + N[i][1] * amp) * size]; }), pen = f ? wide * 0.36 : wide, on = (i) => { const s = i / (m - 1), run = ((s - clock * 0.3) % 1 + 1) % 1; return v.on * (f ? 0.42 : 0.86) * (1 + 0.55 * exp(-(((run - 0.5) / 0.07) ** 2))); };
-          for (let i = 0; i < m - 1; i++) add(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], v.c[i], v.c[i + 1], on(i), on(i + 1), pen, f ? 0 : 1); }); }
-      pen_.end(at);
+    become(name) { form = FORMS[name]; from = now; step = 0; t = 0; if (calm) { step = form.steps.length; now = from = full(end(form.steps[step - 1]), NONE); } },
+    move(dt) { t += dt; if (!calm) pose(); },
+    // x, y: the middle. size: half its width. k: how much of it is there yet.
+    draw(c, x, y, size, k = 1) {
+      const wide = max(9, size * 0.115), line = max(3, size * 0.022); c.save(); c.lineJoin = c.lineCap = 'round';
+      for (const q of KEYS) { const v = now[q], on = clamp(v.on * 1.6) * k; if (on < 0.03) continue; const m = v.p.length, shut = v.f > 0.02, fill = `rgb(${v.c.map(round)})`;
+        c.beginPath(); v.p.forEach(([a, b], i) => { if (i <= (m - 1) * k + 0.5) c[i ? 'lineTo' : 'moveTo'](x + a * size, y + b * size); }); if (shut && k === 1 && v.f > 0.9) c.closePath();
+        const w = wide * on; c.strokeStyle = INK; c.lineWidth = w + line * 2; c.stroke(); if (shut) { c.save(); c.globalAlpha = clamp(v.f); c.fillStyle = fill; c.fill(); c.restore(); } c.strokeStyle = fill; c.lineWidth = w; c.stroke(); }
+      c.restore();
     }
   };
 }

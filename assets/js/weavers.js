@@ -1,4 +1,4 @@
-// The weavers' page: one scarab that takes each person's name and colour in turn, and a way to find yours.
+// The weavers' page: one painted scarab that takes each person's name and colour in turn, and a way to find yours.
 import { portrait, calm } from './portrait.js';
 import { ME, TRY, fold } from './people.js';
 import { COLOURS, swatches } from './colours.js';
@@ -9,12 +9,11 @@ const pieces = (n) => (n === 1 ? 'one piece' : n + ' pieces');
 let colour = COLOURS[TRY.get().colour] ? TRY.get().colour : 'faience';
 function say(text, ...acts) { found.hidden = !text; $('#pick').hidden = true; found.firstChild.textContent = text; found.lastChild.replaceChildren(...acts); }
 function list() { let n = 0; for (const r of $$('.who')) { r.hidden = !!craft && !r.dataset.crafts.split(' ').includes(craft); n += !r.hidden; } $('#none').hidden = n > 0; $$('[data-craft]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.craft === craft))); }
-// Go through these people one at a time, or cut the name a guest typed. A single name stays, and turns over now and then.
+// Go through these people one at a time, or paint the name a guest typed.
 async function show(match, guest) {
   order = guest ? [guest] : people.filter((p) => !match || match(p)); if (!scarab || !order.length) return; const live = scarab.plan(), same = (p) => on && on.name === p.name && on.colour === p.colour;
   for (let i = 0; ; i = (i + 1) % order.length) {
-    const p = order[i]; if (!same(p)) { on = p; await scarab.sign(p, p.colour, live); if (!live()) return; } if (calm) return; await scarab.rest(6.5); if (!live()) return;
-    scarab.jewel.turn(0); await scarab.rest(order.length > 1 ? 2.4 : 4.6); if (!live()) return; if (order.length === 1) scarab.jewel.turn(1);
+    const p = order[i]; if (!same(p)) { on = p; scarab.sign(p, p.colour); } if (calm || order.length === 1) return; await scarab.rest(6.5); if (!live()) return;
   }
 }
 function look() {
@@ -36,6 +35,6 @@ $$('[data-craft]').forEach((b) => b.addEventListener('click', () => {
 }));
 try {
   people = (await (await fetch(new URL('../../data/weavers.json', import.meta.url))).json()).sort((a, b) => b.made.length - a.made.length);
-  const first = people[0]; scarab = await portrait({ item: first, colour: first.colour, tap: () => { const p = order.find((o) => o === on); if (scarab.jewel.back && p && p.slug) location.href = p.slug + '/'; else scarab.jewel.turn(1); } });
-  on = first; document.querySelector('.people').classList.add('live'); if (input.value) look(); else show(null, null);
+  const first = people[0]; scarab = await portrait({ item: first, colour: first.colour, tap: () => { if (on && on.slug) location.href = on.slug + '/'; } });
+  on = first; if (input.value) look(); else show(null, null);
 } catch (e) { console.warn('The scarab could not be drawn.', e); document.body.classList.add('still-page'); }

@@ -43,7 +43,7 @@ const picture = (p, W, H, cell) => {
 /* ---------- the library on the homepage ---------- */
 const REPOS = { lightning: 'Lightning', align: 'align' }; let home = readFileSync(new URL('index.html', root), 'utf8');
 for (const tool of Object.keys(REPOS)) {
-  const rows = people.flatMap((p) => p.made.filter((m) => m.tool === tool && m.problem).map((m) => ({ ...m, p }))), list = `<details class="more"><summary>${rows.length} questions it answers</summary>\n<ul class="solved">\n${rows.map((m) => `<li><details><summary>${esc(m.problem)}</summary><p>${esc(m.how || m.what)}</p><p class="by">Solved by <a href="weavers/${m.p.slug}/">${esc(m.p.name)}</a>${m.p.linkedin ? `<a class="in" href="${esc(m.p.linkedin)}">LinkedIn</a>` : ''}${m.code ? `<a class="file" href="https://github.com/LightningEg/${REPOS[tool]}/blob/main/${esc(m.code)}">${esc(m.code.split('/').pop())}</a>` : ''}</p></details></li>`).join('\n')}\n</ul></details>`;
+  const rows = people.flatMap((p) => p.made.filter((m) => m.tool === tool && m.problem).map((m) => ({ ...m, p }))), list = `<ul class="solved">\n${rows.map((m) => `<li><details><summary>${esc(m.problem)}</summary><p>${esc(m.how || m.what)}</p><p class="by">Solved by <a href="weavers/${m.p.slug}/">${esc(m.p.name)}</a>${m.p.linkedin ? `<a class="in" href="${esc(m.p.linkedin)}">LinkedIn</a>` : ''}${m.code ? `<a class="file" href="https://github.com/LightningEg/${REPOS[tool]}/blob/main/${esc(m.code)}">${esc(m.code.split('/').pop())}</a>` : ''}</p></details></li>`).join('\n')}\n</ul>`;
   home = home.replace(new RegExp(`(<!-- ${tool} -->)[^]*?(<!-- /${tool} -->)`), (_, x, y) => x + '\n' + list + '\n' + y);
 }
 save('index.html', home);
@@ -59,32 +59,36 @@ const page = (up, { title, desc, url, image, robots = '', body, script = '' }) =
 <meta name="description" content="${esc(desc)}">${robots}
 <link rel="canonical" href="${url}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Egyptian Social Fabric"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${image}"><meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0A0A0A">
+<meta name="theme-color" content="#B8331F">
 <link rel="icon" href="${up}assets/img/favicon-512.png">
-<link rel="stylesheet" href="${up}assets/css/home.css">
-<noscript><style>.people .first{min-height:0!important;padding-top:72px!important}.names,.find,.crafts,.you .state{display:none!important}</style></noscript>
+<link rel="stylesheet" href="${up}assets/css/painted.css">
+<noscript><style>.one h1{position:static!important;width:auto!important;height:auto!important;clip-path:none!important}.first .still{display:block!important;width:200px;height:auto;margin:20px}.first{min-height:0!important}.names,.find,.crafts,.you .state{display:none!important}</style></noscript>
 </head>
 <body>
 <header class="bar"><a href="${up}"><img src="${up}assets/img/esf-lockup-compact-white.svg" alt="Egyptian Social Fabric" width="249" height="26"></a><nav aria-label="Main"><a href="${up}#library">Library</a><a href="${up}weavers/">Weavers</a>${accounts.open ? `<a href="${up}me/">You</a>` : ''}</nav></header>
-<div class="cloth" aria-hidden="true"><canvas id="cloth"></canvas></div>
 ${body}
-<footer><img src="${up}assets/img/esf-lockup-horizontal-white.svg" alt="Egyptian Social Fabric, النسيج الاجتماعي المصري" width="291" height="84"><nav aria-label="Footer"><a href="${up}lightning/">Lightning</a><a href="${up}align/">Align</a><a href="${up}weavers/">Weavers</a><a href="https://discord.gg/fukkUs263W">Discord</a></nav></footer>
+<footer>
+<section aria-labelledby="ct"><h2 id="ct">Talk to us</h2><p>Questions, ideas or something not working? Write to us.</p>
+<ul><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20v16H2z"/><path d="m2 6 10 8L22 6" class="l"/></svg><span>Email</span><a href="mailto:hello@egyptiansocialfabric.com">hello@egyptiansocialfabric.com</a></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h20v14H11l-6 5v-5H2z"/><path d="M7 8h10M7 12h6" class="l"/></svg><span>Chat</span><a href="https://discord.gg/fukkUs263W">Discord</a></li></ul></section>
+<div><img src="${up}assets/img/esf-lockup-horizontal-white.svg" alt="Egyptian Social Fabric, النسيج الاجتماعي المصري" width="291" height="84"><nav aria-label="Footer"><a href="${up}lightning/">Lightning</a><a href="${up}align/">Align</a><a href="${up}weavers/">Weavers</a></nav></div>
+</footer>
 ${script}</body>
 </html>
 `;
-const row = (p) => `<li class="who" data-slug="${p.slug}" data-crafts="${p.crafts.map(key).join(' ')}">
-<div><h3><i class="stone" style="--g:${pair(p.colour).ground};--t:${pair(p.colour).thread}"></i><a href="${p.slug}/">${esc(p.name)}</a></h3>${does(p)}${p.background ? `<p>${esc(p.background)}</p>` : ''}</div>
+const row = (p) => `<li class="who" data-slug="${p.slug}" data-crafts="${p.crafts.map(key).join(' ')}" style="--p:${pair(p.colour).ground};--q:${pair(p.colour).thread}">
+<div><h3><a href="${p.slug}/">${esc(p.name)}</a></h3>${does(p)}${p.background ? `<p>${esc(p.background)}</p>` : ''}</div>
 <p class="for">${p.made.length} ${p.made.length === 1 ? 'piece' : 'pieces'}, in ${tools(p).map((t) => TOOLS[t].name).join(' and ')}</p>
 ${p.linkedin ? `<a class="btn" href="${esc(p.linkedin)}">LinkedIn</a>` : `<a class="btn quiet" href="${p.slug}/">See the work</a>`}
 </li>`;
-save('weavers/index.html', page('../', { title: 'The weavers, Egyptian Social Fabric', desc: 'Everyone who finished something people can use, each with their name cut into a scarab of their own. Find yourself, or find someone by what they do.', url: SITE + 'weavers/', image: SITE + 'assets/img/share.jpg', script: '<script type="module" src="../assets/js/weavers.js"></script>\n', body: `<main class="people">
+save('weavers/index.html', page('../', { title: 'The weavers, Egyptian Social Fabric', desc: 'Everyone who finished something people can use, each with a painted scarab holding their name. Find yourself, or find someone by what they do.', url: SITE + 'weavers/', image: SITE + 'assets/img/share.jpg', script: '<script type="module" src="../assets/js/weavers.js"></script>\n', body: `<main class="people">
 <section class="first" id="first"><div class="names"><canvas aria-hidden="true"></canvas></div><div class="panel">
 <h1>The weavers <span lang="ar" dir="rtl">النسّاجين</span></h1>
 <div class="find"><label for="me">Find yourself</label><input id="me" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Your name"></div>
 <div class="found" id="found" role="status" hidden><p></p><div id="pick" hidden></div><div class="acts"></div></div>
 <div class="crafts" role="group" aria-label="Show people by what they do">${NAMES.map((c) => `<button type="button" data-craft="${key(c)}" aria-pressed="false">${badge(key(c))}${c}</button>`).join('')}</div>
 </div></section>
-<section class="all" aria-labelledby="ph" data-quiet><h2 id="ph">Who made what</h2>
+<section class="all" aria-labelledby="ph"><h2 id="ph">Who made what</h2>
 <ul class="list" id="list">
 ${people.map(row).join('\n')}
 </ul>
@@ -96,11 +100,11 @@ for (const p of people) {
   const url = `${SITE}weavers/${p.slug}/`;
   const shot = (n) => (existsSync(new URL(`weavers/${p.slug}/${n}.jpg`, root)) ? n + '.jpg' : n + '.png'); // tools/pictures.cjs photographs the seal. Until it has, the name in cloth stands in
   if (shot('piece').endsWith('png')) save(`weavers/${p.slug}/piece.png`, picture(p, 1200, 630, 6)); if (shot('story').endsWith('png')) save(`weavers/${p.slug}/story.png`, picture(p, 1080, 1350, 9));
-  save(`weavers/${p.slug}/index.html`, page('../../', { title: `${p.name}, weaver at Egyptian Social Fabric`, desc: p.background || `${p.crafts.join(' and ')} for ${tools(p).map((t) => TOOLS[t].name).join(' and ')}: ${p.made[0].what}.`, url, image: url + shot('piece'), script: '<script type="module" src="../../assets/js/one.js"></script>\n', body: `<main class="one" data-slug="${p.slug}" data-name="${esc(p.name)}" data-cut="${esc(p.cut || '')}" data-colour="${p.colour}" data-crafts="${p.crafts.map(key).join(' ')}" style="--g:${pair(p.colour).ground};--t:${pair(p.colour).thread}">
-<section class="first" id="first"><img class="still" src="../../assets/img/esf-emblem-white.svg" alt=""><div class="names"><canvas aria-hidden="true"></canvas></div><div class="panel"><h1>${esc(p.name)}</h1>${does(p)}${p.background ? `<p class="big">${esc(p.background)}</p>` : ''}
+  save(`weavers/${p.slug}/index.html`, page('../../', { title: `${p.name}, weaver at Egyptian Social Fabric`, desc: p.background || `${p.crafts.join(' and ')} for ${tools(p).map((t) => TOOLS[t].name).join(' and ')}: ${p.made[0].what}.`, url, image: url + shot('piece'), script: '<script type="module" src="../../assets/js/one.js"></script>\n', body: `<main class="one" data-slug="${p.slug}" data-name="${esc(p.name)}" data-cut="${esc(p.cut || '')}" data-colour="${p.colour}" data-crafts="${p.crafts.map(key).join(' ')}">
+<section class="first" id="first"><img class="still" src="../../assets/img/esf-emblem-white.svg" alt="" width="966" height="1000"><div class="names"><canvas aria-hidden="true"></canvas></div><div class="panel"><h1>${esc(p.name)}</h1>${does(p)}${p.background ? `<p class="big">${esc(p.background)}</p>` : ''}
 <div class="acts"><button type="button" class="btn" id="share" hidden>Share my piece</button><a class="btn" id="post" href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}">Post on LinkedIn</a><a class="btn quiet" id="keep" href="${shot('story')}" download="${p.slug}-egyptian-social-fabric.${shot('story').slice(-3)}">Save the picture</a>${p.linkedin ? `<a class="btn quiet" href="${esc(p.linkedin)}">LinkedIn</a>` : ''}${p.github ? `<a class="btn quiet" href="https://github.com/${p.github}">GitHub</a>` : ''}</div></div></section>
-<section class="card" data-quiet>${p.words ? '<div>' : ''}${p.words ? `<blockquote><p>${esc(p.words)}</p>${p.post ? `<a href="${esc(p.post)}">Read the post on LinkedIn</a>` : ''}</blockquote>` : ''}${p.words ? '</div>' : ''}
-<div><h2>Signed by ${esc(p.name)}</h2><ul class="made">${p.made.map((m) => `<li><a href="${link('../../', m.url)}">${badge(key(m.craft))}<span><b>${esc(m.problem || m.what)}</b>${esc(m.what)}, in ${TOOLS[m.tool].name}</span></a></li>`).join('')}</ul><div class="acts" style="margin-top:26px"><a class="btn quiet" href="../">Meet the weavers</a></div></div></section>
+<section class="sheet">${p.words ? '<div>' : ''}${p.words ? `<blockquote><p>${esc(p.words)}</p>${p.post ? `<a href="${esc(p.post)}">Read the post on LinkedIn</a>` : ''}</blockquote>` : ''}${p.words ? '</div>' : ''}
+<div><h2>Signed by ${esc(p.name)}</h2><ul class="pieces">${p.made.map((m) => `<li><a href="${link('../../', m.url)}">${badge(key(m.craft))}<span><b>${esc(m.problem || m.what)}</b>${esc(m.what)}, in ${TOOLS[m.tool].name}</span></a></li>`).join('')}</ul><div class="acts" style="margin-top:26px"><a class="btn quiet" href="../">Meet the weavers</a></div></div></section>
 </main>` }));
 }
 save('me/index.html', page('../', { title: 'Your page, Egyptian Social Fabric', desc: 'Sign in, and fill in your own place on the cloth.', url: SITE + 'me/', image: SITE + 'assets/img/share.jpg', robots: '\n<meta name="robots" content="noindex">', script: '<script type="module" src="../assets/js/me.js"></script>\n', body: `<main class="you">

@@ -43,7 +43,7 @@ $('#code').addEventListener('submit', busy(async (e) => { const { data, error } 
 $$('.leave').forEach((b) => b.addEventListener('click', busy(async () => { await sb.auth.signOut(); })));
 
 const cfg = await (await fetch(new URL('../../data/accounts.json', import.meta.url))).json();
-const paint = (async () => { try { const { jewel } = await portrait({ item: {}, face: 0 }); let last = ''; $('.names').parentElement.classList.add('live'); shown = { name: ({ name, colour }) => { if (last === name + colour) return; last = name + colour; jewel.dye(colour); jewel.name({ name }); jewel.turn(name ? 1 : 0); } }; } catch (e) { console.warn('The scarab could not be drawn.', e); document.body.classList.add('still-page'); } })();
+const paint = (async () => { try { const scarab = await portrait({ item: {} }); let last = ''; shown = { name: ({ name, colour }) => { if (last === name + colour) return; last = name + colour; scarab.sign({ name: name || '' }, colour); } }; } catch (e) { console.warn('The scarab could not be drawn.', e); document.body.classList.add('still-page'); } })();
 if (!cfg.open) show('soon'); else {
   const s = Object.assign(document.createElement('script'), { src: new URL('vendor/supabase-2.118.0.js', import.meta.url).href }); await new Promise((ok, no) => { s.onload = ok; s.onerror = no; document.head.append(s); }); await paint;
   sb = window.supabase.createClient(cfg.url, cfg.key); let who;
