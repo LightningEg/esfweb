@@ -22,11 +22,12 @@ Then open http://localhost:8000. Opening the files directly will not work, becau
 | `supabase/migrations/` | The rules for accounts: who can see, change and approve what |
 | `assets/css/painted.css` | The look: flat colour, ink lines, and how the scenes stack |
 | `assets/js/paint.js` | The paint box: the colours, the scarab with its feathers, the sun, the name ring and Lightning's mark |
-| `assets/js/wall.js` | What is painted inside the scenes: the first scarab, and a person's own scarab |
+| `assets/js/wall.js` | What is painted inside the scenes: the first scarab, the winged sun over the tools, and a person's own scarab |
 | `assets/js/home.js` | Works out every picture from how far the page has scrolled, rolls the sun, wires up the opened tools, and lists the problems nobody has solved |
 | `assets/js/deck.js` | The tools' cards: the one in the middle plays round and round (all of them on a PC), the slider, and a card opening to the whole screen. A new tool is a card in `index.html` and a scene in `SHOWS` here |
 | `assets/js/ledger.js` | Lightning's scene, in Lightning's own drawings: one hundred pieces that are a bank message, then the month as a city, then the investments as a pyramid |
 | `assets/js/puzzle.js` | The "Next puzzle" card. It stays last |
+| `assets/js/filing.js` | What opens behind it: the tax tracker we want to build next. When it is built, it gets its own card and the next idea takes this place |
 | `assets/js/affirm.js` | Align's scene, in Align's own light: an excuse in sparks, the beam they become, and the line you wrote |
 | `assets/js/ribbon.js` | The light round the gap in the next puzzle |
 | `assets/js/emblem.js` | The emblem's shapes, one by one |
@@ -96,7 +97,7 @@ To test the rules, on an empty local Postgres: `psql -v ON_ERROR_STOP=1 -f supab
 ## Rules
 
 - Everything is painted: flat colour with an ink line, like a tomb wall. No 3D and no gradients. The tools are the exception: a tool's card and its opened view keep that tool's own look (its colours, type, drawings and logo), and never borrow another tool's.
-- The page is one cloth: flat bands of colour that touch, edge to edge. Nothing decorative goes between two bands, and only the sun crosses them.
+- The page is one cloth: flat bands of colour that touch, edge to edge. Nothing decorative goes between two bands, and only the sun crosses them. The one time it stops is over the tools, where it opens its wings on the line between red and teal.
 - One screen, one thought, one ground colour. Anything that can be one screen or one card is.
 - Scrolling is the browser's own: nothing is pinned, snapped or slowed. Pictures follow the page a short way and are finished by the time their scene fills the screen. Nothing pulses.
 - Pictures of Lightning's screens come from its current version, with its sample person's money. Retake them when the app's look changes.
@@ -111,6 +112,7 @@ To test the rules, on an empty local Postgres: `psql -v ON_ERROR_STOP=1 -f supab
 - The library holds only tools and guides people can open today, at most five on a shelf. Answers about a tool live on that tool's page.
 - Colour belongs to the person. Don't use it for the kind of work.
 - Arabic is never smaller than the English beside it.
+- Every page says `color-scheme: only light dark`, so a phone's own dark mode leaves the colours alone.
 - The page must read fully without JavaScript, on a very short screen, and with reduced motion.
 - The site shows only problems the tools really solve and people who really worked on them.
 - Write every change in `CHANGELOG.md`. Dates are yyyy-mm-dd.

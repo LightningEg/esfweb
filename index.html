@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="only light dark">
 <title>Egyptian Social Fabric</title>
 <meta name="description" content="Small everyday problems, solved once, for everyone. A small table for young builders in Egypt, making the tools everyday life here needs, starting with Lightning and Align.">
 <link rel="canonical" href="https://egyptiansocialfabric.com/">
@@ -12,8 +13,9 @@
 <link rel="preload" href="assets/fonts/marcellus-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/alexandria-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/painted.css">
+<link rel="modulepreload" href="assets/js/home.js"><link rel="modulepreload" href="assets/js/wall.js"><link rel="modulepreload" href="assets/js/paint.js"><link rel="modulepreload" href="assets/js/emblem.js"><link rel="modulepreload" href="assets/js/colours.js"><link rel="modulepreload" href="assets/js/deck.js"><link rel="modulepreload" href="assets/js/ledger.js"><link rel="modulepreload" href="assets/js/ribbon.js"><link rel="modulepreload" href="assets/js/affirm.js"><link rel="modulepreload" href="assets/js/puzzle.js"><link rel="modulepreload" href="assets/js/filing.js"><link rel="modulepreload" href="assets/js/people.js"><link rel="modulepreload" href="assets/js/door.js">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Egyptian Social Fabric","alternateName":"النسيج الاجتماعي المصري","url":"https://egyptiansocialfabric.com/","logo":"https://egyptiansocialfabric.com/assets/img/favicon-512.png"}</script>
-<noscript><style>.need,.scene .room{display:none!important}.scene .in,.tool{min-height:0!important}</style></noscript>
+<noscript><style>.need,.scene .room{display:none!important}.scene .in,.tool{min-height:0!important}#tools{background:var(--teal)!important}#tools .in{padding-top:26px!important}</style></noscript>
 </head>
 <body class="home">
 <a class="skip" href="#tools">Skip to the tools</a>
@@ -39,8 +41,8 @@
 </ul>
 </div></section>
 
-<section class="scene" id="tools" aria-labelledby="w"><div class="in">
-<h2 id="w">What we’ve made so far</h2>
+<section class="scene" id="tools" aria-labelledby="w"><canvas class="need" id="gate" aria-hidden="true"></canvas><div class="in">
+<h2 id="w">What we’ve made so far <span lang="ar" dir="rtl">اللي عملناه لحد دلوقتي</span></h2>
 <!-- One card for each tool. To add one, copy a card, give it a scene in assets/js/deck.js, and keep "Next puzzle" last. -->
 <ul class="deck" id="deck">
 <li class="tool" id="lightning" data-show="lightning"><canvas class="need" aria-hidden="true"></canvas>
@@ -53,8 +55,8 @@
 <button type="button" class="btn" popovertarget="open-align">Open Align</button></li>
 <li class="tool next" id="next" data-show="puzzle"><canvas class="need" aria-hidden="true"></canvas>
 <h3 data-name="Next puzzle">Next puzzle</h3>
-<p>One piece is missing. Bring the problem, or help us build it.</p><div class="room"></div>
-<button type="button" class="btn" popovertarget="how">I’ve got a piece</button></li>
+<p>A tax tracker for finance teams. Help us put it together.</p><div class="room"></div>
+<button type="button" class="btn" popovertarget="open-next">See what’s next</button></li>
 </ul>
 <div class="dots need" id="dots" role="group" aria-label="Go to a card" hidden></div>
 <a class="btn quiet more" href="library/">See the whole library</a>
@@ -83,6 +85,12 @@
 <div class="in"><div class="say"><h2 class="logo"><img src="assets/img/align-logo.svg" alt="" width="34" height="34">Align</h2><p class="lead">Have the answer before the excuse.</p><p class="ask">I will be unbreakable.</p></div>
 <div class="room"></div>
 <div class="do"><div class="acts"><a class="btn" href="align/">See how</a><button type="button" class="btn quiet need" id="tap">Another one</button></div></div></div></div>
+
+<div class="open" id="open-next" data-show="puzzle" popover role="dialog" aria-label="Next puzzle"><canvas class="need" aria-hidden="true"></canvas><button type="button" class="shut" popovertarget="open-next" popovertargetaction="hide" aria-label="Close"></button>
+<div class="in"><div class="say"><h2 class="logo">Next puzzle</h2><p class="lead">A tax tracker for finance teams.</p><p>The same steps every time: prepare the sheet, send it to the tax accountant, follow the filing, pay. Each company gets its own.</p></div>
+<div class="room"></div>
+<div class="do"><div class="need fitting"><div class="steps firms" role="group" aria-label="Company"><button type="button"><span>Company </span>A</button><button type="button"><span>Company </span>B</button><button type="button"><span>Company </span>C</button></div><div class="steps bits" role="group" aria-label="Its steps"><button type="button">Prepare</button><button type="button">Approve</button><button type="button">Review</button><button type="button">Submit</button><button type="button">Pay</button></div></div>
+<div class="acts"><a class="btn" href="https://discord.gg/fukkUs263W">Help build it</a><button type="button" class="btn quiet" popovertarget="how">Bring a problem</button></div></div></div></div>
 
 <div class="card" id="how" popover role="dialog" aria-labelledby="hh"><button type="button" class="shut" popovertarget="how" popovertargetaction="hide" aria-label="Close"></button>
 <h2 id="hh">How a tool gets made</h2>

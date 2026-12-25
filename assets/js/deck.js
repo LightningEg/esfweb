@@ -4,7 +4,8 @@ import { sheet } from './paint.js';
 import { ledger } from './ledger.js';
 import { affirm } from './affirm.js';
 import { puzzle } from './puzzle.js';
-export const SHOWS = { lightning: ledger, align: affirm, puzzle };
+import { filing } from './filing.js';
+export const SHOWS = { lightning: ledger, align: affirm, puzzle: (calm, o) => (o?.full ? filing(calm) : puzzle(calm)) };
 const $ = (s, r) => r.querySelector(s), $$ = (s, r) => [...r.querySelectorAll(s)];
 // The empty part of a card or an opened tool, where its picture goes.
 const room = (box) => { const r = $('.room', box); let x = 0, y = 0; for (let e = r; e && e !== box; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } return { x, y, w: r.offsetWidth, h: r.offsetHeight }; };

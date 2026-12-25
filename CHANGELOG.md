@@ -2,9 +2,12 @@
 
 ## 2026-12-25
 - Accounts are open. The person at the top right opens a card to sign in or make an account with Google or GitHub, over whatever page you are on. Once you're in, it wears your colour, and has your page and "Sign out".
-- The tools' cards play smoothly on a phone. Only the card in the middle plays, it holds still while you scroll, and the first drawing is done before you get there. They are shorter there, and their pictures fill them.
+- The tools' cards play smoothly on a phone. Only the card in the middle plays, it holds still while you scroll, and the heavy parts are drawn when the page opens and kept. They are shorter there, and their pictures fill them.
 - The woven strips between the homepage's screens are gone. The bands of colour touch now, and only the sun crosses them.
 - A button under the tools opens the whole library.
+- The next puzzle opens now, like the other cards. First up is a tax tracker for finance teams: the scarab's pieces come apart and become each company's steps, and you can put steps in and take them out.
+- The sun opens its wings over the tools. After the last promise it rolls along the line where red meets teal, stops in the middle, and the title opens under it, in English and Arabic.
+- A phone's own dark mode no longer repaints the site.
 - The library is its own page now: tools and guides as painted covers on shelves, with an Arabic link on the ones that have one. The questions each tool answers moved to that tool's page, and problems nobody has solved moved into "I've got a piece".
 - The account page: keep your name and colour, and for weavers a switch to be shown. The owner makes weavers from a phone, after an authenticator code. Weavers who list themselves appear on the weavers' page.
 - The site is painted now, in flat colour with ink lines. It replaces the black cloth, the tiles and the drawings in light on every page except Align's story.

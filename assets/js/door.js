@@ -1,5 +1,5 @@
 // The way in, on every page. The person in the bar opens it: sign in, make an account, or, once you're in, your page and sign out.
-// Supabase is only fetched when someone presses a button here, so reading the site never waits for it.
+// Supabase is only fetched once someone opens it, so reading the site never waits for it, and the buttons answer at once.
 import { TRY, ME, MINE } from './people.js';
 import { COLOURS } from './colours.js';
 const root = document.documentElement, el = (n, p = {}, ...kids) => { const e = Object.assign(document.createElement(n), p); e.append(...kids); return e; };
@@ -42,6 +42,6 @@ async function wings() {
   const [{ sheet, type }, { person, ripple }] = await Promise.all([import('./paint.js'), import('./wall.js')]); await type(); const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, paper = sheet(door.querySelector('canvas')), who = root.classList.contains('known') ? MINE.get() : TRY.get(), name = who.name || 'Your name', colour = COLOURS[who.colour] ? who.colour : 'faience'; let t = 0, last = 0;
   const paint = (now) => { if (!door.matches(':popover-open')) return; t += last ? Math.min(0.05, (now - last) / 1000) : 0; last = now; const [W, H] = paper.size(); paper.c.clearRect(0, 0, W, H); person(paper.c, { x: 20, y: 14, w: W - 40, h: H - 26 }, { name, colour, k: calm ? 1 : Math.min(1, t / 1.1), lift: calm || t < 1.1 ? null : ripple(t, 3, 6) }); if (!calm) frame = requestAnimationFrame(paint); }; cancelAnimationFrame(frame); paint(performance.now());
 }
-export function show() { if (!door) build(); const known = root.classList.contains('known'); door.querySelector('h2').textContent = known ? 'You’re in.' : 'Take your seat.'; door.showPopover(); }
+export function show() { if (!door) build(); const known = root.classList.contains('known'); door.querySelector('h2').textContent = known ? 'You’re in.' : 'Take your seat.'; door.showPopover(); client().catch(() => {}); }
 // Every link that leads in opens the door here. Without scripts, or on an old browser, it goes to the account page instead.
 if ('popover' in HTMLElement.prototype) document.addEventListener('click', (e) => { const a = e.target.closest('a.enter,a[data-door]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || (!a.matches('.enter') && root.classList.contains('known'))) return; e.preventDefault(); show(); });

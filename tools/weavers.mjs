@@ -63,6 +63,7 @@ const page = (up, { title, desc, url, image, robots = '', style = '', body, scri
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="only light dark">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">${robots}
 <link rel="canonical" href="${url}">

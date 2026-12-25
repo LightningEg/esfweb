@@ -2,6 +2,7 @@
 // One hundred pieces make every picture. They are a bank message, then a city that charts the month, then a pyramid that shows the investments by risk.
 // The city's towers are to scale, one piece for each hundredth of the spending. The pyramid's rows hold 1, 3, 5... 19 stones, so one stone is one percent.
 import { lerp, ease, span, words, blend, clamp } from './paint.js';
+import { kept } from './ribbon.js';
 const { min, max, floor, round, sin, PI } = Math, TAU = PI * 2, BODY = 'Manrope, Alexandria, sans-serif', HEAD = 'Bricolage, Alexandria, sans-serif';
 // Colours by meaning, from the app's guideline: soft rose is money out, strong rose is the payment you are looking at.
 const INK = '#0D2233', INK2 = '#304A5C', OUT = '#E68CA8', PAID = '#C93D72', IN = '#097852';
@@ -40,7 +41,7 @@ function stands(V) {
 
 export function ledger(calm) {
   P ||= Object.fromEntries(Object.entries(D).map(([k, d]) => [k, new Path2D(d)])); const all = new Map(), pieceSet = () => { if (!all.has(V)) all.set(V, stands(V)); return all.get(V); };
-  let c, V = WIDE, t = 0, life = 0, stay = null, told = () => {}, said = -1;
+  const keep = kept(); let c, V = WIDE, t = 0, life = 0, stay = null, told = () => {}, said = -1;
   const text = (s, x, y, size, o = {}) => words(c, s, x, y, { size, face: BODY, weight: 700, fill: INK, ...o });
   const at = (x, y, s, fn, sy = s) => { c.save(); c.translate(x, y); c.scale(s, sy); fn(); c.restore(); }, fill = (p, dye) => { c.fillStyle = dye; c.fill(p); }, line = (p, dye, w) => { c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.strokeStyle = dye; c.stroke(p); }, wave = (n, d = 0) => sin((life / ALL * n + d) * TAU);
   const fall = (y0, y1, dyes) => { const g = c.createLinearGradient(0, y0, 0, y1); dyes.forEach((d, i) => g.addColorStop(i / (dyes.length - 1), d)); return g; };
@@ -121,7 +122,9 @@ export function ledger(calm) {
     move(dt) { if (calm) return; life += dt; const held = t % ONE < HOLD; if (stay === null) t += dt; else if (held && floor(t / ONE) % 3 === stay) t = min(t + dt, stay * ONE + HOLD - 0.01); else t = held ? floor(t / ONE) * ONE + HOLD : t + dt * 1.25; if (t >= ALL) t -= ALL; },
     draw(ctx, W, H, R) {
       c = ctx; V = R.w / R.h > 1.08 ? WIDE : room(R); const k = min(1.75, R.w / V.w, R.h / V.h), i = floor(t / ONE) % 3, j = (i + 1) % 3, u = t % ONE, f = clamp((u - HOLD) / GO), g = ease(f), n = g > 0.5 ? j : i, l = R.x + (R.w - V.w * k) / 2, top = R.y + (R.h - V.h * k) / 2; if (said !== n) { said = n; told(n); }
-      c.save(); c.translate(l, top); c.scale(k, k); river(i, j, g, -l / k, (W - l) / k, -top / k, (H - top) / k); boat(i, j, g); pieces(i, f);
+      // While the picture rests, the river behind it is kept and painted afresh twenty times a second. The boat and the pieces move on every frame.
+      keep(ctx, W, H, f ? null : [i, floor(life * 20), k, l, top, V.h].join(), (on) => { c = on; c.save(); c.translate(l, top); c.scale(k, k); river(i, j, g, -l / k, (W - l) / k, -top / k, (H - top) / k); c.restore(); }); c = ctx;
+      c.save(); c.translate(l, top); c.scale(k, k); boat(i, j, g); pieces(i, f);
       says[i](min(u, HOLD) + 0.001, 1 - ease(span(f, 0, i ? 0.13 : 0.08))); if (f > 0) says[j](u - ONE, ease(span(f, j ? 0.86 : 0.93, 1))); c.restore();
     }
   };
