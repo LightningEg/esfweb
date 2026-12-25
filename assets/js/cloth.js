@@ -40,9 +40,9 @@ export function startCloth({ canvas, calm = false }) {
   function build() {
     stale = false;
     W = document.documentElement.clientWidth; H = innerHeight; tall = document.documentElement.scrollHeight; cols = Math.round(W / (W < 800 ? 5.4 + W / 1300 : Math.min(11, 7 + W / 640))); if (!(cols % 2)) cols++; C = W / cols; rows = Math.ceil(tall / C) + 1; const n = cols * rows;
-    base = new Float32Array(n); for (let i = 0; i < n; i++) base[i] = 25 + noise(i) * 5 + (noise(i * 3.1) > 0.985 ? 9 : 0);
+    base = new Float32Array(n); for (let i = 0; i < n; i++) base[i] = 17 + noise(i) * 4 + (noise(i * 3.1) > 0.985 ? 4 : 0);
     const box = (e) => { const r = e.getBoundingClientRect(), y = r.top + scroll(); return { x: Math.round(r.left / C), y: Math.round(y / C), w: r.width ? Math.max(1, Math.round(r.width / C)) : 0, h: r.height ? Math.max(1, Math.round(r.height / C)) : 0 }; };
-    for (const e of document.querySelectorAll('[data-quiet]')) { const b = box(e), f = 5; for (let y = b.y - f; y < b.y + b.h + f; y++) for (let x = b.x - f; x < b.x + b.w + f; x++) { if (x < 0 || y < 0 || x >= cols || y >= rows) continue; const d = Math.max(b.x - x, x - b.x - b.w + 1, b.y - y, y - b.y - b.h + 1, 0), i = y * cols + x; base[i] = Math.min(base[i], 30 * (0.42 + 0.58 * Math.min(1, d / f))); } }
+    for (const e of document.querySelectorAll('[data-quiet]')) { const b = box(e), f = 5; for (let y = b.y - f; y < b.y + b.h + f; y++) for (let x = b.x - f; x < b.x + b.w + f; x++) { if (x < 0 || y < 0 || x >= cols || y >= rows) continue; const d = Math.max(b.x - x, x - b.x - b.w + 1, b.y - y, y - b.y - b.h + 1, 0), i = y * cols + x; base[i] = Math.min(base[i], 21 * (0.55 + 0.45 * Math.min(1, d / f))); } }
     A = new Uint8Array(n * 4); B = new Uint8Array(n * 4); T = new Float32Array(n).fill(-9); for (let i = 0; i < n; i++) { B[i * 4] = base[i]; B[i * 4 + 1] = base[i] * 0.97; B[i * 4 + 2] = base[i] * 0.94; } A.set(B);
     for (const p of patches) { p.at = box(p.el); if (p.place && p.at.w) p.place(p.at, C); if (p.on) lay(p, clock - p.asked < 0.2 ? '' : 'now'); }
     [[A, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE], [B, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE], [T, gl.R32F, gl.RED, gl.FLOAT]].forEach(([d, inner, f, type], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.texImage2D(gl.TEXTURE_2D, 0, inner, cols, rows, 0, f, type, d); }); dirty = null; size(); asked = true;

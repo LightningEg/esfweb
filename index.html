@@ -4,41 +4,67 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Egyptian Social Fabric</title>
-<meta name="description" content="Small everyday problems, solved once, for everyone. A community of weavers in Egypt making free tools, starting with Lightning and Align.">
+<meta name="description" content="Small everyday problems, solved once, for everyone. A small table of young builders in Egypt making free tools, starting with Lightning and Align.">
 <link rel="canonical" href="https://egyptiansocialfabric.com/">
 <meta property="og:type" content="website"><meta property="og:title" content="Egyptian Social Fabric"><meta property="og:description" content="Solve it once, for everyone."><meta property="og:url" content="https://egyptiansocialfabric.com/"><meta property="og:image" content="https://egyptiansocialfabric.com/assets/img/share.jpg"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0A0A0A">
 <link rel="icon" href="assets/img/favicon-512.png">
+<link rel="preload" href="assets/fonts/marcellus-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/handjet-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/home.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Egyptian Social Fabric","alternateName":"النسيج الاجتماعي المصري","url":"https://egyptiansocialfabric.com/","logo":"https://egyptiansocialfabric.com/assets/img/favicon-512.png"}</script>
-<noscript><style>.still{visibility:visible!important}#f,.pic,#me,label[for=me]{display:none}.pillar canvas,.beam{display:none}</style></noscript>
+<noscript><style>.js .still{visibility:visible!important}.js .plaque{opacity:1!important}#f,.pic,.try,.bench{display:none!important}.shelf,.joining{grid-template-columns:1fr!important}#steps li p{display:block!important}</style></noscript>
 </head>
 <body class="home">
 <a class="skip" href="#library">Skip to the library</a>
 <div class="cloth" aria-hidden="true"><canvas id="cloth"></canvas></div>
 
 <header class="hero" id="top">
+<canvas id="seal" aria-hidden="true"></canvas>
 <div class="bar"><a href="#top"><img src="assets/img/esf-lockup-compact-white.svg" alt="Egyptian Social Fabric" width="249" height="26"></a><nav aria-label="Main"><a href="#library">Library</a><a href="weavers/">Weavers</a></nav></div>
 <img class="still" src="assets/img/esf-emblem-white.svg" alt="" width="966" height="1000">
-<div class="say" data-quiet>
-<h1>Solve it once, for everyone.</h1>
-<div class="r"><p>We’re young builders in Egypt. Each of us takes a problem nobody had time for and puts our name on the answer, and everyone gets to use it.</p>
-<div class="acts"><a class="btn" href="#library">Open the library</a><a class="btn quiet" href="#join">Build with us</a></div></div>
-</div>
-<div id="tag" role="status"></div>
+<div class="lines"><h1><span>Solve it once,</span> <span>for everyone.</span></h1><p aria-hidden="true"><span>Sign it with</span> <span>your name.</span></p><p aria-hidden="true"><span>Free for</span> <span>all of Egypt.</span></p></div>
+<div class="say"><p>We’re a small table of young builders in Egypt. Each of us takes an everyday problem, finishes an answer and signs it. Everyone gets to use it for free.</p>
+<div class="acts"><a class="btn" href="#library">Open the library</a><a class="btn quiet" href="#join">Take a seat</a></div></div>
 </header>
 
 <main>
+<section class="want" id="want">
+<div class="two" data-quiet><h2 class="big">We want the everyday threads, like money and time, to run on tools that belong to the people using them.</h2><p class="big" lang="ar" dir="rtl">عايزين خيوط يومنا، زي الفلوس والوقت، تمشي بأدوات ملك اللي بيستخدمها.</p></div>
+<div class="temple" id="temple">
+<canvas id="hall" aria-hidden="true"></canvas>
+<div class="hall" tabindex="0" role="group" aria-label="What we promise">
+<div class="pillar" data-order="papyrus"><div class="plaque"><p class="ar" lang="ar">ببلاش</p><h3>Free</h3><p>If a tool helps you live better, a price tag shouldn’t stand in the way.</p></div></div>
+<div class="pillar" data-order="lotus"><div class="plaque"><p class="ar" lang="ar">بتاعتك</p><h3>Yours</h3><p>Your life stays on your own device. We don’t need to see it.</p></div></div>
+<div class="pillar" data-order="palm"><div class="plaque"><p class="ar" lang="ar">بتاعتنا كلنا</p><h3>Shared</h3><p>The code is public. Read it, learn from it, and help build the next piece.</p></div></div>
+</div>
+</div>
+</section>
+
+<section class="making" id="making" aria-labelledby="kh">
+<h2 id="kh">How a tool gets made</h2>
+<div class="bench"><canvas id="wires" aria-hidden="true"></canvas></div>
+<ol id="steps">
+<li><button type="button">Bring a problem</button><p>Say it the way a person would: “How much can I spend before payday?”</p></li>
+<li><button type="button">Find five people who have it</button><p>If you can’t find five, drop it.</p></li>
+<li><button type="button">Take it to the Table</button><p>Eight to twelve of us pick one problem, and one person becomes its keeper. No keeper, no tool.</p></li>
+<li><button type="button">Build it in four weeks</button><p>Make the smallest version that answers the question.</p></li>
+<li><button type="button">Show it live</button><p>No slides. The five people try it in front of everyone.</p></li>
+<li><button type="button">Sign it and keep it</button><p>Your name goes on it and you look after it. If nobody does for three months, it rests until someone picks it up.</p></li>
+</ol>
+</section>
+
 <section class="library" id="library" aria-labelledby="lh">
-<div class="top" data-quiet><h2 id="lh">The library</h2>
+<div class="top" data-quiet><div><h2 id="lh">What we’ve made so far</h2><p class="lead">Two tools, both free. Each one answers a question you’ve probably asked yourself.</p></div>
 <form id="f" role="search"><label for="q">What’s the problem?</label><input id="q" type="search" maxlength="70" autocomplete="off" placeholder="Payday, zakat, habits"><p id="n" role="status"></p></form></div>
 
 <article class="shelf" id="lightning" data-tool="lightning">
-<div class="pic money"></div>
-<div class="about" data-quiet><h3>Lightning</h3><p class="ask">How much of your money is really yours?</p><p>Every band is money with a job, and it leaves on its day. The green one is yours to spend.</p>
+<div class="title" data-quiet><h3>Lightning</h3><p class="ask">How much of your money is really yours?</p></div>
+<div class="pic days pay"><div class="weft" data-quiet><canvas class="light" aria-hidden="true"></canvas><p class="word"></p></div><p class="guess">You earn 40,000 a month. How much of it is yours to spend?</p><div class="habits" role="group" aria-label="Take a guess"></div></div>
+<div class="about" data-quiet><p>Most of a salary is already promised the day it lands. Lightning takes that out first and tells you what’s left to spend, every day.</p>
 <div class="acts"><a class="btn" href="lightning/">Try it on a salary</a><a class="btn quiet" href="https://github.com/LightningEg/Lightning">All the code</a></div>
 <!-- lightning -->
+<details class="more"><summary>6 questions it answers</summary>
 <ul class="solved">
 <li><details><summary>How much can I spend before payday?</summary><p>Takes everything already promised before your next income off what you have. What’s left is yours.</p><p class="by">Solved by <a href="weavers/elfekimuhammed/">elfekimuhammed</a><a class="file" href="https://github.com/LightningEg/Lightning/blob/main/lightning/planning/domain.py">domain.py</a></p></details></li>
 <li><details><summary>Can I buy this and still be fine?</summary><p>Says yes, wait for payday, or no, and it uses the same figures as your plan.</p><p class="by">Solved by <a href="weavers/elfekimuhammed/">elfekimuhammed</a><a class="file" href="https://github.com/LightningEg/Lightning/blob/main/lightning/planning/afford.py">afford.py</a></p></details></li>
@@ -46,50 +72,45 @@
 <li><details><summary>Is my gam’eya covered this month?</summary><p>Keeps every instalment and your payout in the plan, and never counts them as spending.</p><p class="by">Solved by <a href="weavers/elfekimuhammed/">elfekimuhammed</a><a class="file" href="https://github.com/LightningEg/Lightning/blob/main/lightning/deposits/gameya.py">gameya.py</a></p></details></li>
 <li><details><summary>How much zakat do I owe?</summary><p>2.5% of what counts, once you’re over the nisab on your zakat day. An estimate, not a ruling.</p><p class="by">Solved by <a href="weavers/elfekimuhammed/">elfekimuhammed</a><a class="file" href="https://github.com/LightningEg/Lightning/blob/main/lightning/zakat.py">zakat.py</a></p></details></li>
 <li><details><summary>What is my gold worth today?</summary><p>Weighs your gold by karat, at the latest price it has.</p><p class="by">Solved by <a href="weavers/elfekimuhammed/">elfekimuhammed</a><a class="file" href="https://github.com/LightningEg/Lightning/blob/main/lightning/workflows/live_prices.py">live_prices.py</a></p></details></li>
-</ul>
+</ul></details>
 <!-- /lightning -->
 </div>
 </article>
 
 <article class="shelf turn" id="align" data-tool="align">
-<div class="pic days"><div class="weft"><p class="word" role="status"></p></div><div class="habits" role="group" aria-label="What did you do today?"></div></div>
-<div class="about" data-quiet><h3>Align</h3><p class="ask">Are you living like the person you want to be?</p><p>Write down what you stand for, and pick the habits that feed it. Align shows you what each one turns into.</p>
+<div class="title" data-quiet><h3>Align</h3><p class="ask">Are you living like the person you want to be?</p></div>
+<div class="pic days"><div class="weft" data-quiet><canvas class="light" aria-hidden="true"></canvas><p class="word" role="status"></p></div><div class="habits" role="group" aria-label="What did you do today?"></div></div>
+<div class="about" data-quiet><p>Write down what you stand for, and pick the habits that feed it. Align shows you what each one turns into.</p>
 <div class="acts"><a class="btn" href="align/">See the story</a><a class="btn quiet" href="https://github.com/LightningEg/align">All the code</a></div>
 <!-- align -->
+<details class="more"><summary>4 questions it answers</summary>
 <ul class="solved">
 <li><details><summary>What’s left to do today?</summary><p>Shows only what’s left. One tap marks it done, and it moves out of the way.</p><p class="by">Solved by <a href="weavers/elfekimuhammed/">elfekimuhammed</a><a class="file" href="https://github.com/LightningEg/align/blob/main/model.js">model.js</a></p></details></li>
 <li><details><summary>When do I have to start, to finish tonight?</summary><p>Adds up how long the rest will take, and counts back from when your day ends.</p><p class="by">Solved by <a href="weavers/elfekimuhammed/">elfekimuhammed</a><a class="file" href="https://github.com/LightningEg/align/blob/main/main.jsx">main.jsx</a></p></details></li>
 <li><details><summary>Who did I say I wanted to be?</summary><p>Turns each thing you stand for into a poster to read.</p><p class="by">Solved by <a href="weavers/elfekimuhammed/">elfekimuhammed</a><a class="file" href="https://github.com/LightningEg/align/blob/main/Affirm.jsx">Affirm.jsx</a></p></details></li>
 <li><details><summary>How did I really do this month?</summary><p>Averages how you rated your days, and shows how much each thing you stand for added.</p><p class="by">Solved by <a href="weavers/elfekimuhammed/">elfekimuhammed</a><a class="file" href="https://github.com/LightningEg/align/blob/main/breakdown.js">breakdown.js</a></p></details></li>
-</ul>
+</ul></details>
 <!-- /align -->
 </div>
 </article>
 
 <section class="unsolved" id="unsolved" aria-labelledby="uh">
-<div data-quiet><h3 id="uh">Not solved yet</h3><p>Everything black is still waiting for someone.</p></div>
+<div data-quiet><h3 id="uh">Not solved yet</h3><p>Someone has this problem right now. The next name here could be yours.</p></div>
 <ul id="open"></ul>
 <div id="send" hidden tabindex="-1" data-quiet><p>It’s on your cloth. Send it to us and it goes on everyone’s.</p><div class="acts"><a class="btn" id="gh" href="https://github.com/LightningEg/esfweb/issues/new?template=problem.yml">Send on GitHub</a><a class="btn quiet" href="https://discord.gg/fukkUs263W">Or on Discord</a></div></div>
 </section>
 </section>
 
 <section class="joining" id="join" aria-labelledby="jh">
-<div class="pic mine"></div>
-<div class="about" data-quiet><h2 id="jh">Your name goes here.</h2><p>Show us something you’ve built, in code or not. What you solve here goes up in your colour, with your LinkedIn next to it. We call each other weavers, <span lang="ar" dir="rtl">نسّاجين</span>.</p>
-<label for="me">Try it on</label><input id="me" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Your name"><div id="pick"></div>
-<div class="acts"><a class="btn" href="https://discord.gg/fukkUs263W">Build with us</a><a class="btn quiet" href="weavers/">Meet the weavers</a></div></div>
-</section>
-
-<section class="want" id="want">
-<div class="two" data-quiet><h2 class="big">We want the everyday threads, like money and time, to run on tools that belong to the people using them.</h2><p class="big" lang="ar" dir="rtl">عايزين خيوط يومنا، زي الفلوس والوقت، تمشي بأدوات ملك اللي بيستخدمها.</p></div>
-<div class="temple" id="temple">
-<canvas class="beam" aria-hidden="true"></canvas>
-<div class="hall">
-<div class="pillar"><canvas data-order="papyrus" aria-hidden="true"></canvas><div class="plaque"><p class="ar" lang="ar">ببلاش</p><h3>Free</h3><p>If a tool helps you live better, a price tag shouldn’t stand in the way.</p></div></div>
-<div class="pillar"><canvas data-order="lotus" aria-hidden="true"></canvas><div class="plaque"><p class="ar" lang="ar">بتاعتك</p><h3>Yours</h3><p>Your life stays on your own device. We don’t need to see it.</p></div></div>
-<div class="pillar"><canvas data-order="palm" aria-hidden="true"></canvas><div class="plaque"><p class="ar" lang="ar">بتاعتنا كلنا</p><h3>Shared</h3><p>The code is public. Pick up a thread and help build the next piece.</p></div></div>
-</div>
-</div>
+<div class="pic mine"><canvas id="yours" aria-hidden="true"></canvas></div>
+<div class="about"><h2 id="jh">Your name goes here.</h2><p>Finish one thing people can use, and it’s signed in your name and your colour, with your LinkedIn next to it. We look at the work, not your job title or your university.</p>
+<div class="try"><label for="me">Try it on</label><input id="me" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Your name"><div id="pick"></div></div></div>
+<dl class="seats">
+<div><dt>Guest</dt><dd>Works on a first piece, with a weaver beside them.</dd><dd class="way">Show us one thing you’ve made, in code or not.</dd></div>
+<div><dt>Weaver <span lang="ar" dir="rtl">نسّاج</span></dt><dd>Sits at the Table, helps choose what gets built, and brings guests.</dd><dd class="way">Finish one piece.</dd></div>
+<div><dt>Keeper</dt><dd>Looks after one tool and decides what goes into it.</dd><dd class="way">Say you’ll do it.</dd></div>
+</dl>
+<div class="acts"><a class="btn" href="https://discord.gg/fukkUs263W">Take a seat</a><a class="btn quiet" href="weavers/">Meet the weavers</a></div>
 </section>
 </main>
 

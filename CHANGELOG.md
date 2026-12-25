@@ -1,6 +1,14 @@
 # Changelog
 
 ## 2026-12-25
+- The homepage is now one story: what we want, the three promises, how a tool gets made, what we've made so far, and your seat.
+- The scarab is a jewel. It opens its wings, turns over to show the name of the person who signed it, and falls into cloth as you scroll. The headline changes with it, one line at a time, and the name tiles and the caption box are gone.
+- The promises are carved into the pillars, in Arabic and English. There is no box on them any more.
+- "How a tool gets made" shows six steps in gold wire: bring a problem, find five people who have it, take it to the Table, build it in four weeks, show it live, sign it and keep it.
+- Lightning asks you to guess how much of a 40,000 salary is really yours, then shows each bill taking its share.
+- Align's light is redrawn as clean lines. The gray patch around it is gone, and nothing pulses.
+- Everyone has a scarab with their name cut into it, in their colour, with new pictures to share. You can try your own name on one, in English or Arabic.
+- Headings use Marcellus.
 - The site now speaks to young builders, and a weaver's LinkedIn shows next to everything they solved.
 - Every page is now one black cloth of small tiles. Anything not solved yet is plain black, and a tile turns to colour when someone solves something. It replaces the carved stone, the sand and the scenes that turned into each other.
 - The page scrolls like any other page. Nothing snaps, and nothing waits for an exact position.

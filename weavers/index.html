@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The weavers, Egyptian Social Fabric</title>
-<meta name="description" content="A cloth made of the names of everyone who solved a piece. Find yourself, or find someone by what they do.">
+<meta name="description" content="Everyone who finished something people can use, each with their name cut into a scarab of their own. Find yourself, or find someone by what they do.">
 <link rel="canonical" href="https://egyptiansocialfabric.com/weavers/">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Egyptian Social Fabric"><meta property="og:title" content="The weavers, Egyptian Social Fabric"><meta property="og:description" content="A cloth made of the names of everyone who solved a piece. Find yourself, or find someone by what they do."><meta property="og:url" content="https://egyptiansocialfabric.com/weavers/"><meta property="og:image" content="https://egyptiansocialfabric.com/assets/img/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Egyptian Social Fabric"><meta property="og:title" content="The weavers, Egyptian Social Fabric"><meta property="og:description" content="Everyone who finished something people can use, each with their name cut into a scarab of their own. Find yourself, or find someone by what they do."><meta property="og:url" content="https://egyptiansocialfabric.com/weavers/"><meta property="og:image" content="https://egyptiansocialfabric.com/assets/img/share.jpg"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0A0A0A">
 <link rel="icon" href="../assets/img/favicon-512.png">
 <link rel="stylesheet" href="../assets/css/home.css">
@@ -16,7 +16,7 @@
 <header class="bar"><a href="../"><img src="../assets/img/esf-lockup-compact-white.svg" alt="Egyptian Social Fabric" width="249" height="26"></a><nav aria-label="Main"><a href="../#library">Library</a><a href="../weavers/">Weavers</a></nav></header>
 <div class="cloth" aria-hidden="true"><canvas id="cloth"></canvas></div>
 <main class="people">
-<section class="first" id="first"><div class="names"></div><div class="panel" data-quiet>
+<section class="first" id="first"><div class="names"><canvas aria-hidden="true"></canvas></div><div class="panel">
 <h1>The weavers <span lang="ar" dir="rtl">النسّاجين</span></h1>
 <div class="find"><label for="me">Find yourself</label><input id="me" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Your name"></div>
 <div class="found" id="found" role="status" hidden><p></p><div id="pick" hidden></div><div class="acts"></div></div>
@@ -25,14 +25,13 @@
 <section class="all" aria-labelledby="ph" data-quiet><h2 id="ph">Who made what</h2>
 <ul class="list" id="list">
 <li class="who" data-slug="elfekimuhammed" data-crafts="money code design">
-<a class="mini" href="elfekimuhammed/" tabindex="-1" aria-hidden="true"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEEAAAAdCAMAAADCZfH7AAAAElBMVEUKCgpeOgJ5UxP/y2b/y2ZeOgKVbBwTAAABJ0lEQVR42qVUURbDIAySeP8779VoAxrtuu2j41UbCRALYGbXA/73GhfU+KHW2EPvqynuexyXaRFeArBDhb7H8VXBSV2PHcYoLdhJE4d2bsahldthkA6t90wHLrfgpmRou8MYLQluXSxKiuTcuxgmOkyLjIWDLAiHP7LkWDjUnAOf21NA3YoONdeBe+9JpJOKnjW4PXEgXwploH3jWGZkOrVi6QKRc3QsM3KsIHPRvsFgd9SBZuRrDjQvXRXEXOx0yO4EYmTrXMxeZDlMvLC795vnO5xm0jYhXdfne/JYwdIKYB2GPuGk22PkwKx5T1RkoPUYifaI4HZgXG7hu87FM4e7d+EQeRgeRZp8q1ESZ991LkZWY6p8K5ZbAXTZ4gcdpIKh/JElxx+2pg++oCt+ZAAAAABJRU5ErkJggg==" width="65" height="29" alt=""></a>
-<div><h3><a href="elfekimuhammed/">elfekimuhammed</a></h3><ul class="does"><li><svg class="badge" viewBox="-1 -1 9 9" aria-hidden="true"><path fill="#F2E9D8" d="M-1-1h9v9h-9z"/><path fill="#0A0A0A" d="M2 0h3v1h-3zM1 1h1v1h-1zM5 1h1v1h-1zM0 2h1v1h-1zM3 2h1v1h-1zM6 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM6 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM2 6h3v1h-3z"/></svg>Money</li><li><svg class="badge" viewBox="-1 -1 9 9" aria-hidden="true"><path fill="#F2E9D8" d="M-1-1h9v9h-9z"/><path fill="#0A0A0A" d="M2 1h1v1h-1zM4 1h1v1h-1zM1 2h1v1h-1zM5 2h1v1h-1zM0 3h1v1h-1zM6 3h1v1h-1zM1 4h1v1h-1zM5 4h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1z"/></svg>Code</li><li><svg class="badge" viewBox="-1 -1 9 9" aria-hidden="true"><path fill="#F2E9D8" d="M-1-1h9v9h-9z"/><path fill="#0A0A0A" d="M0 0h5v1h-5zM0 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM2 2h5v1h-5zM0 3h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM0 4h5v1h-5zM6 4h1v1h-1zM2 5h1v1h-1zM6 5h1v1h-1zM2 6h5v1h-5z"/></svg>Design</li></ul><p>Works in finance. Started Lightning, Align and this fabric.</p></div>
+<div><h3><i class="stone" style="--g:#5E3A02;--t:#FFCB66"></i><a href="elfekimuhammed/">elfekimuhammed</a></h3><ul class="does"><li><svg class="badge" viewBox="-1 -1 9 9" aria-hidden="true"><path fill="#F2E9D8" d="M-1-1h9v9h-9z"/><path fill="#0A0A0A" d="M2 0h3v1h-3zM1 1h1v1h-1zM5 1h1v1h-1zM0 2h1v1h-1zM3 2h1v1h-1zM6 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM6 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM2 6h3v1h-3z"/></svg>Money</li><li><svg class="badge" viewBox="-1 -1 9 9" aria-hidden="true"><path fill="#F2E9D8" d="M-1-1h9v9h-9z"/><path fill="#0A0A0A" d="M2 1h1v1h-1zM4 1h1v1h-1zM1 2h1v1h-1zM5 2h1v1h-1zM0 3h1v1h-1zM6 3h1v1h-1zM1 4h1v1h-1zM5 4h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1z"/></svg>Code</li><li><svg class="badge" viewBox="-1 -1 9 9" aria-hidden="true"><path fill="#F2E9D8" d="M-1-1h9v9h-9z"/><path fill="#0A0A0A" d="M0 0h5v1h-5zM0 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM2 2h5v1h-5zM0 3h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM0 4h5v1h-5zM6 4h1v1h-1zM2 5h1v1h-1zM6 5h1v1h-1zM2 6h5v1h-5z"/></svg>Design</li></ul><p>Works in finance. Started Lightning, Align and this fabric.</p></div>
 <p class="for">10 pieces, in Lightning and Align</p>
 <a class="btn quiet" href="elfekimuhammed/">See the work</a>
 </li>
 </ul>
 <p class="none" id="none" role="status" hidden>No one here yet. The first could be you.</p>
-<div class="join"><h2>The rest is still black.</h2><p>Show us something you’ve built, in code or not. What you solve here goes up in your colour, with your LinkedIn next to it.</p><a class="btn" href="https://discord.gg/fukkUs263W">Build with us</a></div>
+<div class="join"><h2>Your name goes here.</h2><p>Show us one thing you’ve made, in code or not. Finish a piece people can use, and it’s signed in your name and your colour, with your LinkedIn next to it.</p><a class="btn" href="https://discord.gg/fukkUs263W">Take a seat</a></div>
 </section>
 </main>
 <footer><img src="../assets/img/esf-lockup-horizontal-white.svg" alt="Egyptian Social Fabric, النسيج الاجتماعي المصري" width="291" height="84"><nav aria-label="Footer"><a href="../lightning/">Lightning</a><a href="../align/">Align</a><a href="../weavers/">Weavers</a><a href="https://discord.gg/fukkUs263W">Discord</a></nav></footer>
