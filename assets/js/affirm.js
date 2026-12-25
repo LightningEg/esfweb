@@ -21,8 +21,10 @@ function book() {
   const foot = [0, 0.7], head = [0, -0.36], page = (d) => [...curve(foot, [d * 0.22, 0.46], [d * 0.62, 0.42], [d * 1.04, 0.54], 26), [d * 1.04, -0.5], ...curve([d * 1.04, -0.5], [d * 0.62, -0.62], [d * 0.22, -0.58], head, 26)];
   return [...page(1), foot, ...page(-1), [0, -0.56], ...arc(0, -0.76, 0.2, PI / 2, PI * 2.5, 48)];
 }
-// Three knots, tied loosely enough to follow the line all the way through.
-const knot = (n) => Array.from({ length: 181 }, (_, i) => { const u = i / 180 * PI * 1.97 + [0.4, 1.2, 2.2][n]; return [[0.74 * sin(2 * u) + 0.3 * sin(5 * u + 0.6), 0.54 * cos(3 * u) + 0.24 * cos(4 * u)], [0.74 * sin(3 * u) + 0.2 * cos(4 * u), 0.62 * sin(2 * u + 0.7) + 0.18 * cos(5 * u)], [0.6 * cos(3 * u) + 0.38 * cos(2 * u + 1), 0.47 * sin(4 * u) + 0.3 * sin(u)]][n]; });
+// Three real knots, smooth curves that close on themselves: a trefoil, a figure of eight and a five-petalled one.
+// The light comes in along the bottom from the right and leaves to the left, so it never has to turn back on itself.
+const KNOTS = [(u) => [(sin(u) + 2 * sin(2 * u)) * 0.31, (cos(u) - 2 * cos(2 * u)) * 0.29], (u) => [(2 + cos(2 * u)) * cos(3 * u) * 0.32, (2 + cos(2 * u)) * sin(3 * u) * 0.29], (u) => [(0.66 + 0.24 * cos(5 * u)) * cos(2 * u), (0.66 + 0.24 * cos(5 * u)) * sin(2 * u) * 0.9]];
+const knot = (n) => { let at = 0, low = -9; for (let i = 0; i < 240; i++) { const y = KNOTS[n](i / 240 * PI * 2)[1]; if (y > low + 1e-6) { low = y; at = i / 240 * PI * 2; } } const way = KNOTS[n](at + 0.01)[0] < KNOTS[n](at)[0] ? 1 : -1; return Array.from({ length: 245 }, (_, i) => KNOTS[n](at + way * (i - 2) / 240 * PI * 2)); };
 
 const ink = document.createElement('canvas').getContext('2d');
 export function affirm(calm, { full = false } = {}) {
@@ -38,8 +40,8 @@ export function affirm(calm, { full = false } = {}) {
   }
   // The words on the two sides of the light: the new ones where it has been, the old ones where it has not.
   function change(c, old, now, x) {
-    const l = room.x - 40, wide = room.w + 80, a = clamp((x - room.w * 0.1 - l) / wide), b = clamp((x - l) / wide), side = (set, dye, new_) => { const g = c.createLinearGradient(l, 0, l + wide, 0), none = dye + '00'; g.addColorStop(0, new_ ? dye : none); g.addColorStop(a, new_ ? dye : none); g.addColorStop(b, new_ ? none : dye); g.addColorStop(1, new_ ? none : dye); c.font = set.font; c.fillStyle = g; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; for (const [s, y] of set.rows) c.fillText(s, room.x + room.w / 2, y); };
-    if (b < 1) side(...old, false); if (a > 0 || b > 0) side(...now, true);
+    const l = room.x - 40, wide = room.w + 80, at = (d) => clamp((x + d * room.w - l) / wide), side = (set, dye, new_) => { const a = at(new_ ? -0.12 : 0), b = at(new_ ? 0 : 0.12), g = c.createLinearGradient(l, 0, l + wide, 0), none = dye + '00'; g.addColorStop(0, new_ ? dye : none); g.addColorStop(a, new_ ? dye : none); g.addColorStop(b, new_ ? none : dye); g.addColorStop(1, new_ ? none : dye); c.font = set.font; c.fillStyle = g; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; for (const [s, y] of set.rows) c.fillText(s, room.x + room.w / 2, y); };
+    if (at(0) < 1) side(...old, false); if (at(0) > 0) side(...now, true);
   }
   return {
     tell: (fn) => { told = fn; }, jump(v) { t = v; said = -1; },
