@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-25
+- Accounts have their own database, separate from Lightning's, still switched off. Anyone can join as a member, only the owner makes a weaver, and a weaver chooses whether to be listed. It replaces asking for a block.
 - The site now speaks to young builders, and a weaver's LinkedIn shows next to everything they solved.
 - Every page is now one black cloth of small tiles. Anything not solved yet is plain black, and a tile turns to colour when someone solves something. It replaces the carved stone, the sand and the scenes that turned into each other.
 - The page scrolls like any other page. Nothing snaps, and nothing waits for an exact position.
