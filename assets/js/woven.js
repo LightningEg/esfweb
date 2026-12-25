@@ -57,23 +57,5 @@ export function salary(gone) {
   };
 }
 
-// Align: the djed, Egypt's sign for a backbone. The line in the middle is what you stand for and each step down is a day.
-// A day you didn't live that way sits out of line, and a habit brings its part back. `off` runs from 1 to 0 for each part.
-export const DAYS = [
-  { value: 'Curiosity', habit: 'Read', doing: 'Reading', vital: 'learning', colour: 'gold', to: 0.4 },
-  { value: 'Ambition', habit: 'Study', doing: 'Studying', vital: 'focus', colour: 'lapis', to: 0.7 },
-  { value: 'Health', habit: 'Exercise', doing: 'Exercise', vital: 'energy', colour: 'carnelian', to: 1 }
-];
-export function djed(off) {
-  return (w, h) => {
-    const mid = Math.floor(w / 2), reach = Math.round(w * 0.31), cs = DAYS.map((d) => tones(d.colour)), days = 30, line = mix(BONE, INK, 0.1);
-    const rows = Array.from({ length: h }, (_, y) => {
-      const v = y / h, k = DAYS.findIndex((d) => v < d.to), from = k ? DAYS[k - 1].to : 0, part = (v - from) / (DAYS[k].to - from), day = Math.floor(v * days), a = Math.min(1, Math.max(0, off[k] * 1.7 - 0.7 * part)), ease = a * a * (3 - 2 * a), n = Math.sin(day * 12.99 + 4.1) * 43758.5453, side = (n - Math.floor(n)) * 2 - 1;
-      let r, bar = false; if (v < 0.04) r = 0.4; else if (v < 0.4) { const t = ((v - 0.04) / 0.09) % 1; bar = t < 0.66; r = bar ? 1 : 0.4; } else if (v < 0.46) r = 0.5; else if (v < 0.86) r = 0.44 - (v - 0.46) * 0.16; else r = 0.38 + ((v - 0.86) / 0.14) ** 1.6 * 0.5;
-      return { k, half: Math.max(1, Math.round(r * reach)), move: Math.round(ease * side * reach * 0.8), dim: ease * 0.42, bar };
-    });
-    return (x, y) => { if (x === mid) return line; const { k, half, move, dim, bar } = rows[y], u = Math.abs(x - mid - move); if (u > half) return null; const c = cs[k], t = u === half ? c.thread : bar ? ((u + y) % 4 === 0 ? c.mid : c.thread) : (u + y) % 6 < 2 ? c.thread : (u + y) % 6 === 3 ? c.mid : c.ground; return dim ? mix(t, INK, dim) : t; };
-  };
-}
 // A problem nobody has solved: the outline of a piece, still black inside.
 export const outline = (w, h) => (x, y) => { const m = Math.min(x, y, w - 1 - x, h - 1 - y); return m === 0 && (x + y) % 2 === 0 ? mix(BONE, INK, 0.2) : null; };

@@ -20,7 +20,7 @@ function look() {
     if (hits.length > 1) return say(`${hits.length} people. Keep typing.`);
     return say(me ? `That’s you, ${p.name}. ${p.made.length === 1 ? 'One piece' : p.made.length + ' pieces'} of this cloth.` : `${p.name} wove ${pieces(p.made.length)} of this cloth.`, ...(me ? [] : [el('button', { type: 'button', className: 'btn', textContent: 'That’s me', onclick: () => { ME.set(p.slug); look(); } })]), el('a', { className: me ? 'btn' : 'btn quiet', textContent: me ? 'Share my piece' : 'See the pieces', href: p.slug + '/' }));
   }
-  if (q.length < 2) return say(''); say('It fits. Solve one problem and it stays lit.', el('a', { className: 'btn', textContent: 'Pick your first piece', href: 'https://lightningeg.com/forgeeks' })); $('#pick').hidden = false; show(null, { name, colour }); TRY.set({ name, colour });
+  if (q.length < 2) return say(''); say('It fits. Solve one problem and it stays lit.', el('a', { className: 'btn', textContent: 'Build with us', href: 'https://discord.gg/fukkUs263W' })); $('#pick').hidden = false; show(null, { name, colour }); TRY.set({ name, colour });
 }
 input.addEventListener('input', look);
 $('#pick').innerHTML = swatches('Your colour', colour); $$('[data-colour]').forEach((b) => b.addEventListener('click', () => { colour = b.dataset.colour; $$('[data-colour]').forEach((o) => o.setAttribute('aria-pressed', String(o === b))); look(); }));

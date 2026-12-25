@@ -1,5 +1,6 @@
 import { startCloth } from './cloth.js';
-import { opening, money, bands, djed, DAYS, outline, name } from './woven.js';
+import { opening, money, bands, outline, name } from './woven.js';
+import { light, FORMS, HABITS } from './light.js';
 import { ME, TRY, fold, woven } from './people.js';
 import { COLOURS, swatches } from './colours.js';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
@@ -15,11 +16,11 @@ async function weaveAll() {
 }
 // The opening: the scarab, then the people, then every problem they solved, one after another. The rest stays black.
 function hero(people, emblem) {
-  const top = $('.hero'), say = $('.say'), tag = $('#tag'), slug = ME.get(), names = woven(people).sort((a, b) => (b.slug === slug) - (a.slug === slug)), problems = people.flatMap((p) => p.made.filter((m) => m.problem).map((m) => ({ text: m.problem, tool: m.tool, by: p.name, slug: p.slug, colour: p.colour })));
+  const top = $('.hero'), say = $('.say'), tag = $('#tag'), slug = ME.get(), names = woven(people).sort((a, b) => (b.slug === slug) - (a.slug === slug)), problems = people.flatMap((p) => p.made.filter((m) => m.problem).map((m) => ({ text: m.problem, tool: m.tool, by: p.name, slug: p.slug, colour: p.colour, linkedin: p.linkedin })));
   let slot = { x: 20, y: 400 }, plan = null, solved = calm ? 99 : 0, called = calm, from = null, C = 8, turn = 0;
   const paint = (w, h, c) => { C = c; const low = Math.floor((say.getBoundingClientRect().top - top.getBoundingClientRect().top) / c) - 1; if (!plan || plan.w !== w || plan.low !== low) { const phone = top.offsetWidth < 800, side = $('.r'); slot = { x: phone ? 20 : side.offsetLeft, y: say.offsetTop - 12 }; plan = { ...opening({ w, h, low, phone, keep: phone ? null : { x: Math.floor(slot.x / c) - 1, y: low - 10, w: Math.ceil(290 / c), h: 11 }, emblem, people: names, problems }), w, low }; } return plan.at(solved, called); };
   const patch = cloth.weave(top, paint, { order: (x, y) => { const o = from || (plan && plan.scarab) || { x: 0, y: 0 }; return Math.hypot(x - o.x, y - o.y) * (from ? 0.028 : 0.018); }, shown: () => { if (!calm) setTimeout(people_, 1500); } });
-  const show = (i) => { const p = plan.pieces[i], m = problems[i]; if (!p) return; tag.replaceChildren(m.text, el('a', { textContent: 'Solved by ' + m.by, href: `weavers/${m.slug}/` })); tag.classList.add('v'); tag.style.transform = `translate(${slot.x}px,${slot.y - tag.offsetHeight}px)`; };
+  const show = (i) => { const p = plan.pieces[i], m = problems[i]; if (!p) return; tag.replaceChildren(m.text, el('a', { textContent: 'Solved by ' + m.by, href: `weavers/${m.slug}/` }), ...(m.linkedin ? [el('a', { className: 'in', textContent: 'LinkedIn', href: m.linkedin })] : [])); tag.classList.add('v'); tag.style.transform = `translate(${slot.x}px,${slot.y - tag.offsetHeight}px)`; };
   const people_ = () => { called = true; from = plan.names[0] ? { x: plan.names[0].x, y: plan.names[0].y } : null; patch.again(); setTimeout(next, 1700); };
   const next = () => { // one more problem solved
     const far = scrollY > innerHeight * 0.7; if (far || document.hidden) return setTimeout(next, 900); const n = plan.pieces.length;
@@ -31,18 +32,17 @@ function lightning() {
   const pic = $('.pic.money'); const tags = bands(100, 100).map((b, i) => el('span', { className: i ? '' : 'mine' }, b.label, el('b', { textContent: b.v.toLocaleString('en-US') }))); pic.replaceChildren(...tags);
   cloth.weave(pic, money, { order: (x, y) => y * 0.028 + x * 0.003, place: ({ w, h }, C) => bands(w, h).forEach((b, i) => { tags[i].style.left = px(b.x * C); tags[i].style.top = px((b.end + 2.6) * C); }) });
 }
-// Align: three parts of one backbone, out of line until you do something about it.
+// Align: a habit turns into what it gives you, then into what you stand for. All three turn into you.
 function align() {
-  const pic = $('.pic.days'), on = DAYS.map(() => false), off = DAYS.map(() => 1), now = $('#now'); let touched = false, busy = 0, C = 8;
-  const keys = DAYS.map((d, i) => { const b = el('button', { type: 'button', textContent: d.habit, onclick: () => { touched = true; live(i, !on[i]); } }); b.setAttribute('aria-pressed', 'false'); return b; });
-  $('.habits', pic).replaceChildren(...DAYS.map((d, i) => { const g = el('div', {}, el('b', { textContent: d.value }), keys[i]); g.style.setProperty('--hue', COLOURS[d.colour].thread); return g; }));
-  const patch = cloth.weave($('.weft', pic), (w, h, c) => { C = c; return djed(off)(w, h); }, { order: (x, y) => y * 0.024, shown: () => setTimeout(() => { if (!touched) live(DAYS.length - 1, true); }, calm ? 0 : 2200) });
-  const ring = (y, power) => cloth.ring((patch.at.x + patch.at.w / 2) * C, (patch.at.y + patch.at.h * y) * C, power);
-  const slide = (was) => (ms) => { const step = Math.min(0.05, (ms - was) / 1000) / 0.95; let more = false; DAYS.forEach((d, i) => { const to = on[i] ? 0 : 1; if (off[i] === to) return; off[i] = Math.abs(to - off[i]) <= step ? to : off[i] + Math.sign(to - off[i]) * step; if (off[i] !== to) more = true; else if (!to) ring((d.to + (i ? DAYS[i - 1].to : 0)) / 2, 1); }); patch.set(); if (more) return void (busy = requestAnimationFrame(slide(ms))); busy = 0; if (on.every(Boolean)) ring(0.5, 1.5); };
-  const live = (i, yes) => {
-    on[i] = yes; keys[i].setAttribute('aria-pressed', String(yes)); const d = DAYS[i]; if (calm) { off[i] = yes ? 0 : 1; patch.set(); } else if (!busy) busy = requestAnimationFrame(slide(performance.now()));
-    now.textContent = on.every(Boolean) ? 'All three, and the whole day lines up.' : yes ? `${d.doing} feeds your ${d.vital}. ${d.vital[0].toUpperCase() + d.vital.slice(1)} feeds ${d.value.toLowerCase()}.` : on.some(Boolean) ? 'Tap what else you did today.' : 'Tap what you did today.';
-  };
+  const pic = $('.pic.days'), word = $('.word', pic), glow = light(calm), done = new Set(calm ? HABITS.map((h) => h.name) : []); let touched = false, queue = [], timer = 0, last = 0, live = false;
+  const say = (form) => { word.replaceChildren(form, el('small', { textContent: FORMS[form].say })); word.classList.add('v'); };
+  const show = (form) => { glow.become(form); word.classList.remove('v'); if (calm) { say(form); if (live) patch.set(); } else setTimeout(() => say(form), 700); };
+  const go = () => { clearTimeout(timer); const form = queue.shift(); if (form) { show(form); timer = setTimeout(go, FORMS[form].stay * 1000); } else if (!touched && !calm) { if (done.size === HABITS.length) { done.clear(); press(); } play(HABITS.findIndex((h) => !done.has(h.name))); } };
+  const keys = HABITS.map((h, i) => { const b = el('button', { type: 'button', textContent: h.name, onclick: () => { touched = true; play(i); } }); b.style.setProperty('--hue', h.hue); return b; }), press = () => keys.forEach((b, i) => b.setAttribute('aria-pressed', String(done.has(HABITS[i].name))));
+  const play = (i) => { const h = HABITS[i]; done.add(h.name); press(); queue = [h.gives, h.feeds, ...(done.size === HABITS.length ? ['You'] : [])]; go(); };
+  $('.habits', pic).replaceChildren(...keys); press(); if (calm) show('You');
+  const patch = cloth.weave($('.weft', pic), glow.paint, { shown: () => { live = true; if (calm) return; requestAnimationFrame(tick); if (!touched) play(0); } });
+  const tick = (ms) => { requestAnimationFrame(tick); const y = patch.at.y * cloth.tile; if (document.hidden || y > scrollY + innerHeight || y + patch.at.h * cloth.tile < scrollY) { last = 0; return; } if (last && ms - last < 30) return; glow.move(last ? Math.min(0.1, (ms - last) / 1000) : 0.03); last = ms; patch.set(); };
 }
 // Someone tries their name on, in any colour.
 function mine() {

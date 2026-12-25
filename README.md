@@ -20,7 +20,8 @@ Then open http://localhost:8000. Opening the files directly will not work, becau
 | `data/accounts.json` | Whether accounts are open, and the public address of the database |
 | `supabase/weavers.sql` | The rules for accounts: who can see, change and approve what |
 | `assets/js/cloth.js` | Draws the one cloth under every page, in WebGL2. It scrolls with the page, and nothing depends on where you stop |
-| `assets/js/woven.js` | What gets woven into it: names, solved problems, Lightning's month and Align's backbone |
+| `assets/js/woven.js` | What gets woven into it: names, solved problems, and Lightning's month |
+| `assets/js/light.js` | Align's light: its formations, and which habit turns into what |
 | `assets/js/letters.js` | Builds a name out of tiles, and shares the cloth out between names |
 | `assets/js/colours.js` | The twelve colours a person can pick for their block |
 | `assets/js/crafts.js` | The six kinds of work, with their badges |
@@ -30,7 +31,7 @@ Then open http://localhost:8000. Opening the files directly will not work, becau
 
 ## Add a Weaver
 
-Only the owner adds people. Never add someone, or their LinkedIn, background or words, unless they gave it themselves.
+This is for young builders who care about their careers. The owner decides who joins, and what they make is there for everyone to use. Only the owner adds people. Never add someone, or their LinkedIn, background or words, unless they gave it themselves.
 
 1. Add them to `data/weavers.json`. `crafts` come from Code, Design, Arabic, Testing, Money and Writing, and `colour` is the one they picked, from `assets/js/colours.js`. Each thing in `made` has the `problem`, `how` it is answered in a sentence, and the `code` file that does it. `cut` says where a long name may break, like `elfeki|muhammed`.
 2. Run `node tools/weavers.mjs` (Node 20 or newer, nothing to install). Add `--check` to see whether the pages are current.
@@ -58,6 +59,7 @@ To test the rules, on an empty local Postgres: `psql -v ON_ERROR_STOP=1 -f supab
 ## Rules
 
 - Every page is the same black cloth. A tile nobody has reached is plain black: no pattern and no placeholder name.
+- Never write "invitation only" or "private" on the site. A weaver's LinkedIn sits next to everything they solved.
 - Colour means someone solved it, or it is the part of a picture that matters. Everything else stays black and bone.
 - Text and buttons are always there. Never make someone stop at an exact place to see something.
 - Colour belongs to the person. Don't use it for the kind of work.

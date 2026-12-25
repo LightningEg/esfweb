@@ -1,10 +1,11 @@
 # Changelog
 
 ## 2026-12-25
+- The site now speaks to young builders, and a weaver's LinkedIn shows next to everything they solved.
 - Every page is now one black cloth of small tiles. Anything not solved yet is plain black, and a tile turns to colour when someone solves something. It replaces the carved stone, the sand and the scenes that turned into each other.
 - The page scrolls like any other page. Nothing snaps, and nothing waits for an exact position.
 - The library works like one: search for a problem, open an answer, see who solved it and go straight to the code file.
-- Align is a backbone. Each step is a day, and it lines up when you live by what you stand for.
+- Align is a drawing in light. Exercise is a heartbeat that closes into a heart. Study is a tangle that clears into an eye, then a mountain with the sun over it. Reading is a book whose pages fly off as birds. All three lace into you.
 - Lightning is a month of money, where each band leaves on its day and the green one is yours. Its demo page uses the same picture.
 - Align's story, the demo and the people's pages share the same black, tiles and two fonts.
 - The wall is now carved stone, dark where nobody has solved anything yet, with a lamp passing over it. Each person has one block, lit in the colour they pick out of twelve. It replaces the coloured tiles and the "Your name" placeholder.

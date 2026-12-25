@@ -6,7 +6,7 @@ import { TOOLS } from '../assets/js/weave.js';
 import { block, spells } from '../assets/js/letters.js';
 import { COLOURS, pair, swatches } from '../assets/js/colours.js';
 import { CRAFTS, badge } from '../assets/js/crafts.js';
-const root = new URL('../', import.meta.url), SITE = 'https://egyptiansocialfabric.com/', GEEKS = 'https://lightningeg.com/forgeeks', NAMES = Object.values(CRAFTS).map((c) => c.name);
+const root = new URL('../', import.meta.url), SITE = 'https://egyptiansocialfabric.com/', ASK = 'https://discord.gg/fukkUs263W', NAMES = Object.values(CRAFTS).map((c) => c.name);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`), check = process.argv.includes('--check'), stale = [];
 const save = (path, body) => { const url = new URL(path, root), next = Buffer.from(body); if (existsSync(url) && readFileSync(url).equals(next)) return; if (check) return stale.push(path); mkdirSync(new URL('.', url), { recursive: true }); writeFileSync(url, next); console.log('wrote', path); };
 
@@ -45,7 +45,7 @@ const picture = (p, W, H, cell) => {
 /* ---------- the library on the homepage ---------- */
 const REPOS = { lightning: 'Lightning', align: 'align' }; let home = readFileSync(new URL('index.html', root), 'utf8');
 for (const tool of Object.keys(REPOS)) {
-  const rows = people.flatMap((p) => p.made.filter((m) => m.tool === tool && m.problem).map((m) => ({ ...m, p }))), list = `<ul class="solved">\n${rows.map((m) => `<li><details><summary>${esc(m.problem)}</summary><p>${esc(m.how || m.what)}</p><p class="by">Solved by <a href="weavers/${m.p.slug}/">${esc(m.p.name)}</a>${m.code ? `<a class="file" href="https://github.com/LightningEg/${REPOS[tool]}/blob/main/${esc(m.code)}">${esc(m.code.split('/').pop())}</a>` : ''}</p></details></li>`).join('\n')}\n</ul>`;
+  const rows = people.flatMap((p) => p.made.filter((m) => m.tool === tool && m.problem).map((m) => ({ ...m, p }))), list = `<ul class="solved">\n${rows.map((m) => `<li><details><summary>${esc(m.problem)}</summary><p>${esc(m.how || m.what)}</p><p class="by">Solved by <a href="weavers/${m.p.slug}/">${esc(m.p.name)}</a>${m.p.linkedin ? `<a class="in" href="${esc(m.p.linkedin)}">LinkedIn</a>` : ''}${m.code ? `<a class="file" href="https://github.com/LightningEg/${REPOS[tool]}/blob/main/${esc(m.code)}">${esc(m.code.split('/').pop())}</a>` : ''}</p></details></li>`).join('\n')}\n</ul>`;
   home = home.replace(new RegExp(`(<!-- ${tool} -->)[^]*?(<!-- /${tool} -->)`), (_, x, y) => x + '\n' + list + '\n' + y);
 }
 save('index.html', home);
@@ -92,7 +92,7 @@ save('weavers/index.html', page('../', { title: 'The weavers, Egyptian Social Fa
 ${people.map(row).join('\n')}
 </ul>
 <p class="none" id="none" role="status" hidden>No one here yet. The first could be you.</p>
-<div class="join"><h2>The rest is still black.</h2><p>Solve one problem, in code or not, and a part of it lights up with your name, in the colour you pick.</p><a class="btn" href="${GEEKS}">Pick your first piece</a></div>
+<div class="join"><h2>The rest is still black.</h2><p>Show us something you’ve built, in code or not. What you solve here goes up in your colour, with your LinkedIn next to it.</p><a class="btn" href="${accounts.open ? '../me/' : ASK}">Build with us</a></div>
 </section>
 </main>` }));
 for (const p of people) {
@@ -110,13 +110,13 @@ save('me/index.html', page('../', { title: 'Your page, Egyptian Social Fabric', 
 <div class="state" id="soon" hidden><h1>Accounts open soon</h1><p>You’ll sign in here and fill in your own place. Until then, tell us what you made and we’ll put your name up.</p><div class="acts"><a class="btn" href="https://discord.gg/fukkUs263W">Tell us on Discord</a><a class="btn quiet" href="../weavers/">See the weavers</a></div></div>
 <div class="state" id="out" hidden><h1>Your place on the cloth</h1><p>Sign in with your Lightning account, or make one.</p><div class="acts"><button type="button" class="btn" data-provider="google">Continue with Google</button><button type="button" class="btn quiet" data-provider="github">Continue with GitHub</button></div>
 <form id="email"><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Password<input name="password" type="password" autocomplete="current-password" minlength="8" required></label><div class="acts"><button class="btn quiet" id="go">Sign in</button><button type="button" class="link" id="swap">I need an account</button></div></form></div>
-<div class="state" id="new" hidden><h1>Ask for your place</h1><form id="ask"><label>The name you want on the cloth<input name="name" minlength="2" maxlength="40" autocomplete="name" required></label><label>What did you make, or what would you like to?<textarea name="note" rows="3" maxlength="400"></textarea></label><button class="btn">Ask to join</button></form><button type="button" class="link leave">Sign out</button></div>
+<div class="state" id="new" hidden><h1>Build with us</h1><form id="ask"><label>The name you want on the cloth<input name="name" minlength="2" maxlength="40" autocomplete="name" required></label><label>What have you built? A link helps.<textarea name="note" rows="3" maxlength="400"></textarea></label><button class="btn">Send it</button></form><button type="button" class="link leave">Sign out</button></div>
 <div class="state" id="wait" hidden><h1></h1><p></p><div class="acts"><a class="btn" href="https://discord.gg/fukkUs263W">Say hello on Discord</a><button type="button" class="link leave">Sign out</button></div></div>
 <div class="state" id="boss" hidden><h1>Everyone’s waiting on you</h1><p>Open people below. Your own place is in data/weavers.json.</p><button type="button" class="link leave">Sign out</button></div>
 <div class="state" id="edit" hidden><h1>This part is yours</h1><p id="pieces"></p><form id="mine"><label>Display name<input name="name" minlength="2" maxlength="40" required></label>
 <div><p><b>Your colour</b></p>${swatches('Your colour', 'gold')}</div>
 <div><p><b>What you do</b>, up to three.</p><div class="crafts" role="group" aria-label="What you do">${NAMES.map((c) => `<button type="button" data-craft="${c}" aria-pressed="false">${badge(key(c))}${c}</button>`).join('')}</div></div>
-<label>Your background, in one line<input name="background" maxlength="160" placeholder="Accountant for eight years, now learning Python"></label><label>Your LinkedIn<input name="linkedin" type="url" maxlength="200" placeholder="https://www.linkedin.com/in/your-name"></label><label>Your GitHub user name<input name="github" maxlength="39" autocapitalize="off"></label><label>Your words about what you made<textarea name="words" rows="3" maxlength="400"></textarea></label>
+<label>Your LinkedIn, shown next to everything you solve<input name="linkedin" type="url" maxlength="200" placeholder="https://www.linkedin.com/in/your-name"></label><label>Your background, in one line<input name="background" maxlength="160" placeholder="Accountant for eight years, now learning Python"></label><label>Your GitHub user name<input name="github" maxlength="39" autocapitalize="off"></label><label>Your words about what you made<textarea name="words" rows="3" maxlength="400"></textarea></label>
 <label class="check"><input type="checkbox" name="work">I’m open to work</label><label class="check"><input type="checkbox" name="shown">Show me on the cloth, where anyone can see it</label><button class="btn">Save</button></form><button type="button" class="link leave">Sign out</button></div>
 <p class="msg" id="msg" role="status" hidden></p><noscript><h1>Your place on the cloth</h1><p>This page needs JavaScript to sign you in.</p></noscript>
 </div></section>
