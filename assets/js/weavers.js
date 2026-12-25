@@ -24,11 +24,11 @@ function read(text) {
   if (ask.tool || ask.kinds.length) ask.names = ask.names.filter((w) => people.some((p) => called(p, w))); return ask; // a word nobody is called says nothing, once the rest of the question is clear
 }
 const called = (p, w) => [p.name, p.github, p.cut && p.cut.replace('|', ' ')].some((s) => s && starts(s, w));
-// What this person did that answers the question, such as "Design, on Lightning". Someone with nothing recorded yet is found by what they picked.
+// What this person did that answers the question, such as "Design, on Lightning". Someone with no such piece yet is still found by what they picked.
 function answer(p, { tool, kinds, names }) {
   if (!names.every((w) => called(p, w))) return null; if (!tool && !kinds.length) return ''; const did = p.made.filter((m) => (!tool || m.tool === tool) && (!kinds.length || kinds.includes(key(m.craft))));
   if (did.length) { const on = new Map(); for (const t of Object.keys(TOOLS)) { const k = both([...new Set(did.filter((m) => m.tool === t).map((m) => m.craft))]); if (k) on.set(k, [...(on.get(k) || []), TOOLS[t]]); } return [...on].map(([k, t]) => `${k}, on ${both(t)}`).join('. '); }
-  const picked = p.crafts.filter((c) => kinds.includes(key(c))); return !p.made.length && picked.length && !tool ? picked.join(' and ') : null;
+  const picked = p.crafts.filter((c) => kinds.includes(key(c))); return picked.length && !tool ? picked.join(' and ') : null;
 }
 const both = (l) => (l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l.at(-1) : l[0] || ''), usual = new Map();
 function look() {
