@@ -61,10 +61,12 @@ Nobody reads or writes a table directly. The site calls these with `sb.rpc(name,
 |---|---|---|
 | `weavers` | Everyone | The weavers who listed themselves, in the shape of `data/weavers.json`. No email or account id |
 | `me` | Signed in | Your own account. The first call makes you a member. `owner` says whether to show the owner's page |
-| `save_me` | Signed in | `p_name`, `p_colour`, `p_crafts`; for weavers also `p_background`, `p_words`, `p_linkedin`, `p_github`, `p_open_to_work`, `p_listed`. Anything left out stays as it is |
+| `categories` | Everyone | The categories people pick from, in order. Use them for the filter too |
+| `save_profile` | Signed in | `p_name`, `p_colour`, `p_crafts` (up to three from `categories`); for weavers also `p_background`, `p_words`, `p_linkedin`, `p_github`, `p_listed`. Anything left out stays as it is |
 | `leave` | Signed in | Deletes your account. Not applied yet, see below |
 | `people` | Owner | The newest 50 people, or those matching `p_search`, with their email |
 | `set_role` | Owner | `p_user`, `p_role`: `member` or `weaver` |
+| `set_categories` | Owner | `p_names`: the whole list, in order |
 | `add_piece`, `remove_piece` | Owner | What a weaver solved |
 
 Read `weavers` from the browser. Don't write its answer into this repository: Git keeps old copies, so someone who opts out would still be in the history. For the same reason `.github/workflows/wall.yml` stays off.
@@ -73,7 +75,7 @@ Read `weavers` from the browser. Don't write its answer into this repository: Gi
 
 Before accounts open:
 
-1. Run `supabase/migrations/20261225170000_leave.sql` in the project's SQL editor, so people can delete their account.
+1. Run `supabase/migrations/20261225170000_leave.sql` in the project's SQL editor, so people can delete their account. It also removes the unused "open to work" column.
 2. Under Authentication, set the site URL to `https://egyptiansocialfabric.com` and allow `https://egyptiansocialfabric.com/me/` as a redirect URL.
 3. Set up the sign-in methods, and turn off the ones the site doesn't offer. Email needs its own mail sender; Supabase's only writes to the project's team.
 4. The owner signs in once, then is added to `private.owners` in SQL.

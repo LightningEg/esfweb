@@ -11,7 +11,9 @@
 - Find a weaver by name, or ask the way you'd say it: "who designed Align", "Lightning code", "مين كتب العربي". The answer says what each person did. "Open to work" is gone.
 - The library and "How a tool gets made" open as cards from any screen.
 - The homepage, Lightning's demo and the weavers' pages end with a way to reach us: hello@egyptiansocialfabric.com, feedback@egyptiansocialfabric.com for anything to fix, and Discord. Questions about joining go to weavers@egyptiansocialfabric.com.
-- Accounts have their own database, separate from Lightning's, still switched off. Anyone can join as a member, only the owner makes a weaver, and a weaver chooses whether to be listed. It replaces asking for a place.
+- Accounts have their own database, separate from Lightning's, still switched off. Anyone can join as a member, only the owner makes a weaver, and a weaver chooses whether to be listed. The kinds of work come from a list the owner can change. It replaces asking for a place.
+- The site now speaks to young builders, and a weaver's LinkedIn shows next to everything they solved.
+- Every page is now one black cloth of small tiles. Anything not solved yet is plain black, and a tile turns to colour when someone solves something. It replaces the carved stone, the sand and the scenes that turned into each other.
 - The page scrolls like any other page. Nothing snaps, and nothing waits for an exact position.
 - The library works like one: search for a problem, open an answer, see who solved it and go straight to the code file.
 - What you stand for is said as a claim: "I will conquer the impossible." It is the same on the homepage and in Align's story, in English and Arabic.
