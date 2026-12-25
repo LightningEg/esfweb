@@ -1,5 +1,5 @@
 import { startWall, LANES } from './wall.js';
-import { ME, piecesOf, labeller } from './people.js';
+import { ME, blocksOf, labeller } from './people.js';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, REPO = 'LightningEg/esfweb';
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = (t) => t * t * (3 - 2 * t);
@@ -17,9 +17,9 @@ async function openProblems() {
 let wall = null;
 async function begin() {
   const people = await (await fetch(new URL('../../data/weavers.json', import.meta.url))).json(), [emblem] = await Promise.all([picture('../img/esf-emblem-white.svg'), Promise.race([document.fonts.load('700 60px Handjet'), new Promise((r) => setTimeout(r, 1500))])]), scenes = $$('.scene'), lanes = $('.lanes'), web = $('.web');
-  wall = await startWall({ canvas: $('#wall'), host: $('.hero'), emblem, say, stops: scenes, pieces: piecesOf(people), calm, me: ME.get(), onSay: label, onHush: () => tag.classList.remove('v'), onScene: (n) => scenes.forEach((s, i) => s.classList.toggle('on', i === n - 1)),
+  wall = await startWall({ canvas: $('#wall'), host: $('.hero'), emblem, say, stops: scenes, pieces: blocksOf(people), calm, me: ME.get(), onSay: label, onHush: () => tag.classList.remove('v'), onScene: (n) => scenes.forEach((s, i) => s.classList.toggle('on', i === n - 1)),
     onLanes: (xs, y) => { lanes.replaceChildren(...LANES.map(([n], i) => Object.assign(document.createElement('span'), { textContent: n, style: `left:${xs[i].toFixed(1)}px;top:${y.toFixed(1)}px` }))); },
-    onWeb: (names) => web.replaceChildren(...names.map((n) => Object.assign(document.createElement('span'), { textContent: n.text, className: n.kind, style: `left:${n.x.toFixed(1)}px;top:${(n.y + (n.r || 0)).toFixed(1)}px` }))) });
+    onWeb: (names) => web.replaceChildren(...names.map((n) => Object.assign(document.createElement('span'), { textContent: n.text, className: n.kind, style: `left:${n.x.toFixed(1)}px;top:${n.y.toFixed(1)}px` }))) });
   window.esf = wall; openProblems().then((items) => items.length && wall.open(items));
 }
 const plain = (e) => { console.warn('The wall could not be drawn, showing the still page.', e); root.classList.remove('js'); document.body.classList.add('still-page'); $('#wall').hidden = true; };

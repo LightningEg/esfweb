@@ -35,9 +35,9 @@ html:has(.home){scroll-snap-type:y proximity}
 .words{max-width:560px;display:grid;gap:12px;justify-items:start}.words :is(h2,h3){font:700 clamp(68px,10vw,168px)/.8 Handjet,monospace;letter-spacing:-.01em}.words h2{font-size:clamp(46px,5vw,84px);line-height:.88;text-wrap:balance}.words p{font-size:clamp(17px,1.35vw,21px);line-height:1.45;max-width:27em}.words .btn{margin-top:4px}
 .panel{background:var(--ink);padding:24px var(--gut) 26px;margin:0 calc(-1*var(--gut)) calc(-1*max(4vh,24px));max-width:none}
 .lanes span{position:absolute;translate:-50% -100%;font:700 20px/1 Handjet,monospace;color:#CFF3DF}.lanes span:last-child{color:#E6F97A}
-.web span{position:absolute;translate:-50% 0;font:700 19px/1 Handjet,monospace;white-space:nowrap}.web .value{translate:-50% -100%;font-size:23px}.web .vital{translate:-50% 5px;background:#17112E;padding:1px 4px 3px;font-size:16px}
+.web span{position:absolute;translate:-50% 0;font:700 20px/1 Handjet,monospace;white-space:nowrap}.web .value{translate:-50% -100%;font-size:24px}.web .vital{translate:-50% -50%;font-size:16.5px;color:#E9E3FF}.web .habit{font-size:21px}
 .lib>*{transition:opacity .4s}.js .lib:not(.on)>*{opacity:0}.still-page #library{background:#0C6038}.still-page #align{background:#17112E}.still-page .lib{min-height:60vh}
-@media(min-width:800px){.say{grid-template-columns:1.35fr 1fr}.words{max-width:min(34vw,560px)}.panel{max-width:none;width:min(48vw,720px);padding:34px var(--gut) 36px;margin-right:0}.lanes span{font-size:26px}.web span{font-size:26px}.web .value{font-size:34px}.web .vital{font-size:22px}}
+@media(min-width:800px){.say{grid-template-columns:1.35fr 1fr}.words{max-width:min(34vw,560px)}.panel{max-width:none;width:min(48vw,720px);padding:34px var(--gut) 36px;margin-right:0}.lanes span{font-size:26px}.web .value{font-size:36px}.web .vital{font-size:25px}.web .habit{font-size:30px}}
 
 /* the weavers' own pages */
 body>.bar{position:relative;z-index:2}body:not(.home)>.bar{position:absolute;inset:0 0 auto}
@@ -55,7 +55,8 @@ body>.bar{position:relative;z-index:2}body:not(.home)>.bar{position:absolute;ins
 .one .still{visibility:visible;width:100%;max-width:none;height:auto;top:64px}.one.live .still{display:none}.one .acts{margin-top:14px}.one .panel .does{margin-top:6px}
 .card{display:grid;gap:44px 6vw}.card .big{margin-bottom:22px}.card blockquote{margin:0 0 26px;font-size:clamp(20px,1.8vw,27px);line-height:1.4}.card blockquote a{display:inline-block;margin-top:10px;font-size:16px}
 .made{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:5px}.made a{display:flex;align-items:center;gap:14px;padding:10px 14px 11px 10px;text-decoration:none;font-size:15.5px;line-height:1.4}.made .badge{width:40px;height:40px}.made b{display:block;font-weight:600;font-size:18px}.made a:hover b{text-decoration:underline;text-underline-offset:4px}
-.code{background:#1F318F}.design{background:#92261F}.arabic{background:#0C6038}.testing{background:#64205F}.money{background:#7A4A00}.writing{background:#0D5563}svg.badge{background:none}
+.made a{background:var(--g)}.made a:hover{background:color-mix(in srgb,var(--g) 86%,#fff)}
+.swatches{display:flex;flex-wrap:wrap;gap:6px}.swatches button{width:44px;height:44px;padding:0;border:3px solid var(--ink);outline:2px solid transparent;background:linear-gradient(135deg,var(--t) 50%,var(--g) 50%);cursor:pointer}.swatches [aria-pressed=true]{outline-color:var(--bone)}
 @media(min-width:900px){.card{grid-template-columns:1fr 1.1fr}.people .panel{display:grid;grid-template-columns:auto 1fr;gap:12px 5vw;align-items:center;padding-block:22px 24px}.people h1{display:block}.people h1 span{display:block}.find{margin:0}.found,.crafts{grid-column:1/-1;margin-top:0}.crafts{margin-inline:0;padding:0}.found{grid-template-columns:auto auto;justify-content:start;align-items:center;gap:20px}.found .acts{margin:0}}
 
 /* your own page */
@@ -81,4 +82,4 @@ footer{position:relative;z-index:1;background:var(--ink);padding:40px var(--gut)
 @media(max-width:759px){.pillar{min-height:640px}.plaque{width:min(68%,300px)}.hall{gap:0}.pillar+.pillar{margin-top:-2px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}html:has(.home){scroll-snap-type:none}*{transition:none!important}@view-transition{navigation:none}}
 @media print{#wall{display:none}}
-@media(max-width:350px){.bar{gap:10px}.bar img{height:16px}.bar nav{gap:14px;font-size:15px}}
+@media(max-width:350px){.bar{gap:8px}.bar img{height:14.5px}.bar nav{gap:12px;font-size:14.5px}}

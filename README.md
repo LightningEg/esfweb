@@ -20,8 +20,10 @@ Then open http://localhost:8000. Opening the files directly will not work, becau
 | `data/accounts.json` | Whether accounts are open, and the public address of the database |
 | `supabase/weavers.sql` | The rules for accounts: who can see, change and approve what |
 | `assets/js/wall.js` | Draws the wall and its scenes, in WebGL2 |
-| `assets/js/letters.js` | Builds a name out of tiles and cuts the wall into blocks |
-| `assets/js/crafts.js` | The six kinds of work, with their colours and badges |
+| `assets/js/letters.js` | Builds a name out of tiles, carves the unexplored stone, and cuts the wall into blocks |
+| `assets/js/colours.js` | The twelve colours a person can pick for their block |
+| `assets/js/crafts.js` | The six kinds of work, with their badges |
+| `assets/js/threads.js` | Align's threads, from habits through the day to values |
 | `assets/js/me.js` | The account page |
 | `tools/weavers.mjs` | Writes the people's pages, the pictures they share and the sitemap |
 | `CNAME` | The domain for GitHub Pages |
@@ -30,7 +32,7 @@ Then open http://localhost:8000. Opening the files directly will not work, becau
 
 Only the owner adds people. Never add someone, or their LinkedIn, background or words, unless they gave it themselves.
 
-1. Add them to `data/weavers.json`. `crafts` come from Code, Design, Arabic, Testing, Money and Writing, and the first one colours their page. Each thing in `made` with a `problem` becomes a block with their name. `cut` says where a long name may break, like `elfeki|muhammed`.
+1. Add them to `data/weavers.json`. `crafts` come from Code, Design, Arabic, Testing, Money and Writing, and `colour` is the one they picked, from `assets/js/colours.js`. Everyone has one block, and the label under it goes through each `problem` in `made`. `cut` says where a long name may break, like `elfeki|muhammed`.
 2. Run `node tools/weavers.mjs` (Node 20 or newer, nothing to install). Add `--check` to see whether the pages are current.
 3. Commit what it wrote.
 
@@ -38,7 +40,7 @@ A page stays out of search engines until its weaver adds a LinkedIn or their own
 
 ## Open Accounts
 
-Someone signs in at `/me/` and asks for a block. The owner opens them. Then they fill in their display name, what they do, their background and their LinkedIn. It uses the same accounts as lightningeg.com. It is built and switched off. To switch it on:
+Someone signs in at `/me/` and asks for a block. The owner opens them. Then they fill in their display name, their colour, what they do, their background and their LinkedIn. It uses the same accounts as lightningeg.com. It is built and switched off. To switch it on:
 
 1. In the Supabase project that holds Lightning's accounts, open the SQL editor and run `supabase/weavers.sql` once.
 2. Under Authentication, URL Configuration, add `https://egyptiansocialfabric.com/me/` to the redirect URLs.
@@ -56,6 +58,8 @@ To test the rules, on an empty local Postgres: `psql -v ON_ERROR_STOP=1 -f supab
 ## Rules
 
 - The parent is black and bone only. Each tool brings its own colours.
+- A block nobody has reached is dark stone. Never write a placeholder name on it.
+- Colour belongs to the person. Don't use it for the kind of work.
 - Arabic is never smaller than the English beside it.
 - The page must read fully without WebGL, without JavaScript and with reduced motion.
 - The wall shows only problems the tools really solve and people who really worked on them.

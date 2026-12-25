@@ -2,7 +2,7 @@
 -- Run once in the SQL editor of the project that already holds Lightning's accounts, so one account works on both sites.
 -- It uses that project's own rules: public.is_admin(), private.require_mfa_admin() and the append-only public.audit_log.
 --   * Someone with an account asks to join. Nothing about them is public.
---   * The owner opens them. Only then can they fill in their name, what they do, their background and their LinkedIn.
+--   * The owner opens them. Only then can they fill in their name, colour, what they do, their background and their LinkedIn.
 --   * They show on the wall when they switch themselves on and have at least one piece. Only the owner adds pieces.
 --   * Nobody reads or writes the table directly. Everything goes through the functions below.
 begin;
@@ -13,6 +13,7 @@ create table public.esf_weavers (
   shown boolean not null default false,
   slug text unique check (slug ~ '^[a-z0-9][a-z0-9-]{1,39}$'),
   name text not null check (char_length(btrim(name)) between 2 and 40 and name !~ '[<>@|[:cntrl:]]'),
+  colour text not null default 'gold' check (colour in ('gold', 'apricot', 'carnelian', 'rose', 'amethyst', 'lapis', 'sky', 'faience', 'malachite', 'papyrus', 'sand', 'moon')),
   crafts text[] not null default '{}' check (crafts <@ array['Code', 'Design', 'Arabic', 'Testing', 'Money', 'Writing'] and cardinality(crafts) <= 3),
   background text not null default '' check (char_length(background) <= 160),
   words text not null default '' check (char_length(words) <= 400),
@@ -31,7 +32,7 @@ revoke all on public.esf_weavers from public, anon, authenticated;
 -- What the site shows: open, switched on, and with something made. No email, no note, no account id.
 create function public.esf_wall() returns jsonb
 language sql stable security definer set search_path = '' as $$
-  select coalesce(jsonb_agg(jsonb_build_object('slug', slug, 'name', name, 'github', github, 'linkedin', linkedin, 'crafts', to_jsonb(crafts), 'background', background, 'words', words, 'post', '', 'openToWork', open_to_work, 'made', made) order by asked_at), '[]'::jsonb)
+  select coalesce(jsonb_agg(jsonb_build_object('slug', slug, 'name', name, 'github', github, 'linkedin', linkedin, 'colour', colour, 'crafts', to_jsonb(crafts), 'background', background, 'words', words, 'post', '', 'openToWork', open_to_work, 'made', made) order by asked_at), '[]'::jsonb)
     from public.esf_weavers where status = 'open' and shown and slug is not null and cardinality(crafts) > 0 and jsonb_array_length(made) > 0;
 $$;
 
@@ -41,16 +42,16 @@ language sql stable security definer set search_path = '' as $$
   select jsonb_build_object('owner', public.is_admin(), 'me', (select to_jsonb(w) - 'user_id' from public.esf_weavers w where w.user_id = auth.uid()));
 $$;
 
-create function public.esf_ask(p_name text, p_note text) returns jsonb
+create function public.esf_ask(p_name text, p_note text, p_colour text) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 begin
   if auth.uid() is null then raise exception 'sign in first' using errcode = '42501'; end if;
-  insert into public.esf_weavers (user_id, name, note) values (auth.uid(), btrim(coalesce(p_name, '')), btrim(coalesce(p_note, ''))) on conflict (user_id) do nothing;
+  insert into public.esf_weavers (user_id, name, note, colour) values (auth.uid(), btrim(coalesce(p_name, '')), btrim(coalesce(p_note, '')), coalesce(p_colour, 'gold')) on conflict (user_id) do nothing;
   return public.esf_me();
 end $$;
 
 -- Your own details, once the owner has opened your page. Your address is made from your name the first time and then stays.
-create function public.esf_save(p_name text, p_crafts text[], p_background text, p_words text, p_linkedin text, p_github text, p_open_to_work boolean, p_shown boolean) returns jsonb
+create function public.esf_save(p_name text, p_colour text, p_crafts text[], p_background text, p_words text, p_linkedin text, p_github text, p_open_to_work boolean, p_shown boolean) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare w public.esf_weavers; base text; s text; n integer := 1;
 begin
@@ -64,7 +65,7 @@ begin
     perform pg_advisory_xact_lock(hashtext('esf_slug')); s := base;
     while s in ('ar', 'me') or exists (select 1 from public.esf_weavers where slug = s) loop n := n + 1; s := base || '-' || n; end loop;
   end if;
-  update public.esf_weavers set slug = s, name = btrim(p_name), crafts = coalesce(p_crafts, '{}'), background = btrim(coalesce(p_background, '')), words = btrim(coalesce(p_words, '')), linkedin = btrim(coalesce(p_linkedin, '')), github = btrim(coalesce(p_github, '')), open_to_work = coalesce(p_open_to_work, false), shown = coalesce(p_shown, false), updated_at = now() where user_id = auth.uid();
+  update public.esf_weavers set slug = s, name = btrim(p_name), colour = coalesce(p_colour, 'gold'), crafts = coalesce(p_crafts, '{}'), background = btrim(coalesce(p_background, '')), words = btrim(coalesce(p_words, '')), linkedin = btrim(coalesce(p_linkedin, '')), github = btrim(coalesce(p_github, '')), open_to_work = coalesce(p_open_to_work, false), shown = coalesce(p_shown, false), updated_at = now() where user_id = auth.uid();
   return public.esf_me();
 end $$;
 
@@ -98,7 +99,7 @@ begin
   insert into public.audit_log (actor, action, target_type, target_id, detail) values (auth.uid(), 'esf.piece', 'esf_weaver', p_user::text, jsonb_build_object('what', btrim(p_what)));
 end $$;
 
-revoke all on function public.esf_wall(), public.esf_me(), public.esf_ask(text, text), public.esf_save(text, text[], text, text, text, text, boolean, boolean), public.esf_people(), public.esf_decide(uuid, text), public.esf_add_piece(uuid, text, text, text, text) from public, anon, authenticated;
+revoke all on function public.esf_wall(), public.esf_me(), public.esf_ask(text, text, text), public.esf_save(text, text, text[], text, text, text, text, boolean, boolean), public.esf_people(), public.esf_decide(uuid, text), public.esf_add_piece(uuid, text, text, text, text) from public, anon, authenticated;
 grant execute on function public.esf_wall() to anon, authenticated;
-grant execute on function public.esf_me(), public.esf_ask(text, text), public.esf_save(text, text[], text, text, text, text, boolean, boolean), public.esf_people(), public.esf_decide(uuid, text), public.esf_add_piece(uuid, text, text, text, text) to authenticated;
+grant execute on function public.esf_me(), public.esf_ask(text, text, text), public.esf_save(text, text, text[], text, text, text, text, boolean, boolean), public.esf_people(), public.esf_decide(uuid, text), public.esf_add_piece(uuid, text, text, text, text) to authenticated;
 commit;
