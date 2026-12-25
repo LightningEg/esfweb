@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0A2442"><link rel="icon" href="../assets/img/lightning-mark.svg"><link rel="stylesheet" href="../assets/css/painted.css"><noscript><style>#tiles,.takes{display:none!important}.demo{min-height:0!important}</style></noscript>
 </head>
 <body>
-<header class="bar"><a href="../"><img src="../assets/img/esf-lockup-compact-white.svg" alt="Egyptian Social Fabric" width="249" height="26"></a><nav aria-label="Main"><a href="../#library">Library</a><a href="../weavers/">Weavers</a></nav></header>
+<header class="bar"><a href="../"><img src="../assets/img/esf-lockup-compact-white.svg" alt="Egyptian Social Fabric" width="249" height="26"></a><nav aria-label="Main"><a href="../library/">Library</a><a href="../weavers/">Weavers</a></nav></header>
 <main class="lit">
 <section class="demo" aria-labelledby="h">
 <div class="top"><img class="brand" src="../assets/img/lightning-lockup-white.svg" alt="Lightning" width="565" height="140"><h1 id="h">How much of it is really yours?</h1></div>
@@ -22,6 +22,18 @@
 <div class="acts"><a class="btn" href="https://lightningeg.com">Open its website</a><a class="btn quiet" href="../#lightning">Back</a></div></div>
 <div class="shots"><img src="../assets/img/lightning-phone-overview.webp" alt="Lightning on a phone, Home: how much to spend a day until payday" width="720" height="1520" loading="lazy"><img src="../assets/img/lightning-phone-plan.webp" alt="Lightning on a phone, the Plan: what is due before payday, on the river" width="720" height="1520" loading="lazy"></div>
 </section>
+<section class="sheet" id="answers"><h2>What it answers</h2>
+<!-- lightning -->
+<ul class="solved">
+<li><details><summary>How much can I spend before payday?</summary><p>Takes everything already promised before your next income off what you have. What’s left is yours.</p><p class="by">Solved by <a href="../weavers/elfekimuhammed/">elfekimuhammed</a><a class="file" href="https://github.com/LightningEg/Lightning/blob/main/lightning/planning/domain.py">domain.py</a></p></details></li>
+<li><details><summary>Can I buy this and still be fine?</summary><p>Says yes, wait for payday, or no, and it uses the same figures as your plan.</p><p class="by">Solved by <a href="../weavers/elfekimuhammed/">elfekimuhammed</a><a class="file" href="https://github.com/LightningEg/Lightning/blob/main/lightning/planning/afford.py">afford.py</a></p></details></li>
+<li><details><summary>What does work still owe me?</summary><p>Links what you paid for work to what came back, and keeps count of the rest.</p><p class="by">Solved by <a href="../weavers/elfekimuhammed/">elfekimuhammed</a><a class="file" href="https://github.com/LightningEg/Lightning/blob/main/lightning/reimbursements.py">reimbursements.py</a></p></details></li>
+<li><details><summary>Is my gam’eya covered this month?</summary><p>Keeps every instalment and your payout in the plan, and never counts them as spending.</p><p class="by">Solved by <a href="../weavers/elfekimuhammed/">elfekimuhammed</a><a class="file" href="https://github.com/LightningEg/Lightning/blob/main/lightning/deposits/gameya.py">gameya.py</a></p></details></li>
+<li><details><summary>How much zakat do I owe?</summary><p>2.5% of what counts, once you’re over the nisab on your zakat day. An estimate, not a ruling.</p><p class="by">Solved by <a href="../weavers/elfekimuhammed/">elfekimuhammed</a><a class="file" href="https://github.com/LightningEg/Lightning/blob/main/lightning/zakat.py">zakat.py</a></p></details></li>
+<li><details><summary>What is my gold worth today?</summary><p>Weighs your gold by karat, at the latest price it has.</p><p class="by">Solved by <a href="../weavers/elfekimuhammed/">elfekimuhammed</a><a class="file" href="https://github.com/LightningEg/Lightning/blob/main/lightning/workflows/live_prices.py">live_prices.py</a></p></details></li>
+</ul>
+<!-- /lightning -->
+<p class="code"><a href="https://github.com/LightningEg/Lightning">All of Lightning’s code</a></p></section>
 </main>
 <footer>
 <a class="esf" href="../"><img src="../assets/img/esf-lockup-horizontal-white.svg" alt="Egyptian Social Fabric, النسيج الاجتماعي المصري" width="291" height="84"></a>

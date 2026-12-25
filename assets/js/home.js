@@ -3,7 +3,7 @@
 import { first, firstSun, rise, hem, person, seatSun, ripple } from './wall.js';
 import { sheet, fine, sun, type, clamp, lerp, span } from './paint.js';
 import { deck, opened } from './deck.js';
-import { TRY, fold } from './people.js';
+import { TRY } from './people.js';
 import { COLOURS, swatches } from './colours.js';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, REPO = 'LightningEg/esfweb', root = document.documentElement;
@@ -75,7 +75,7 @@ const input = $('#me'), who = TRY.get(); let colour = COLOURS[who.colour] ? who.
 input.addEventListener('input', () => { const v = input.value.trim(); me.name = v || 'Your name'; TRY.set({ name: v, colour }); });
 $('#pick').innerHTML = swatches('Your colour', colour); $$('#pick [data-colour]').forEach((b) => b.addEventListener('click', () => { colour = b.dataset.colour; dye = 0; $$('#pick [data-colour]').forEach((o) => o.setAttribute('aria-pressed', String(o === b))); TRY.set({ name: input.value.trim(), colour }); }));
 
-/* ---------- the library ---------- */
+/* ---------- problems nobody has solved yet ---------- */
 // Problems people sent in. One appears here once we give its issue the "help wanted" label.
 async function openProblems() {
   try { const k = 'esf-open', old = JSON.parse(localStorage.getItem(k) || 'null'); if (old && Date.now() - old.at < 6e5) return old.items;
@@ -83,23 +83,10 @@ async function openProblems() {
     const items = (await r.json()).filter((i) => !i.pull_request).map((i) => ({ text: String(i.title).slice(0, 70), url: `https://github.com/${REPO}/issues/${Number(i.number)}` })); localStorage.setItem(k, JSON.stringify({ at: Date.now(), items })); return items;
   } catch { return []; }
 }
-const library = $('#library'), list = $('#open'), q = $('#q'), count = $('#n'), found = $$('.solved li').map((li) => ({ li, text: fold(li.textContent) }));
-const add = (text, link) => { const li = el('li', {}, el('p', { textContent: text }), link); list.prepend(li); return li; };
-list.append(el('li', {}, el('p', { textContent: 'Yours?' }), el('button', { type: 'button', className: 'link', textContent: 'Tell us the problem', onclick: () => q.focus() })));
-const find = () => {
-  const words = fold(q.value).split(' ').filter((w) => w.length > 1); let n = 0; for (const r of found) { const on = words.every((w) => r.text.includes(w)); r.li.hidden = !on; if (words.length && on) n++; }
-  if (words.length) { const hits = found.filter((r) => !r.li.hidden); if (hits.length === 1) $('details', hits[0].li).open = true; }
-  $$('.shelf').forEach((e) => { e.hidden = !!words.length && !$$('.solved li', e).some((li) => !li.hidden); }); count.replaceChildren(...(!words.length ? [] : n ? [n === 1 ? 'One answer.' : n + ' answers.'] : ['Nobody has solved that yet. ', el('button', { className: 'link', textContent: 'Add it' })])); return words.length ? n : -1;
-};
-q.addEventListener('input', find);
-$('#f').addEventListener('submit', (e) => {
-  e.preventDefault(); const text = q.value.trim(), n = find(); if (n < 0) return q.focus(); q.blur(); const to = (e2) => e2.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
-  if (n) { const r = found.find((v) => !v.li.hidden).li; $('details', r).open = true; return to(r); }
-  $('#gh').href = `https://github.com/${REPO}/issues/new?template=problem.yml&title=${encodeURIComponent(text)}`; $('#send').hidden = false; q.value = ''; find(); to(add(text, el('b', { textContent: 'Yours. Who’s got this one?' })));
-});
-openProblems().then((items) => items.forEach((i) => add(i.text, el('a', { textContent: 'Take this one', href: i.url }))));
+openProblems().then((items) => { $('#open').append(...items.map((i) => el('li', {}, el('p', { textContent: i.text }), el('a', { textContent: 'Take this one', href: i.url })))); $('#unsolved').hidden = !items.length; });
 const hash = () => {
-  if (location.hash === '#library' && library.showPopover && !library.matches(':popover-open')) library.showPopover();
+  if (location.hash === '#library') return location.replace('library/'); // where the library used to open
+  const how = $('#how'); if (location.hash === '#how' && how.showPopover && !how.matches(':popover-open')) how.showPopover();
   const i = table.cards.findIndex((k) => '#' + k.box.id === location.hash); if (i >= 0) { tools.scrollIntoView({ behavior: 'instant' }); table.to(i); }
 }; addEventListener('hashchange', hash);
 
