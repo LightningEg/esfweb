@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-25
+- The footer is plain now: our name under a strip of cloth, Lightning, Align, Discord, one address, Privacy and Terms. No icons. The feedback address is on each tool's page.
 - Weavers are presented properly: each person fills the page in their own two colours, with their scarab, their words, icons for LinkedIn and GitHub, and the tools they worked on. The Weavers page is a wall of them, and looks right with one person or with twelve.
 - Everyone picks a main colour and an accent, from twelve ready pairs or as hex codes. A pair that is hard to read gets a warning and a nearer shade to use instead.
 - Only the owner says which tools a person worked on, next to the Weaver switch, with a line on what they did.
@@ -8,7 +9,6 @@
 - Where a new part begins, a shuttle crosses the screen and weaves a band of cloth, on the homepage and the weavers' page.
 - The opening has no buttons, so it leads straight into the story. Each tool's card has a button of its own: Lightning's leaf, Align's light, and a puzzle piece.
 - The promises' colours leave the page with the sun. They used to stop at the edge, still round, and jump to square.
-- A new footer: every place to go is a picture and its name, in three short lists, with Privacy and Terms among them.
 - A privacy notice and terms, in plain words, with the short version first. Every page links to them, and so does the sign-in card.
 - A new article in the library, "Pick something small enough to finish", on choosing a tool to build, with a five-question test for your own idea.
 - Search engines get every public page: the library was missing from the sitemap, which now builds itself from the pages that exist. The titles of the homepage and Lightning's page say what they are, Lightning, Align and the weavers are described for search engines, and shared pictures have words for people who can't see them. A check on every pull request fails when a page lacks any of this.
