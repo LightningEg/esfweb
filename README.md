@@ -39,7 +39,8 @@ Then open http://localhost:8000. Opening the files directly will not work, becau
 | `assets/js/letters.js` | Builds a name out of tiles, for a shared picture that has not been painted yet |
 | `assets/js/colours.js` | The twelve colours a person can pick for their scarab |
 | `assets/js/crafts.js` | The nine kinds of work people pick from, with the other words that find them |
-| `tools/weavers.mjs` | Writes the homepage's answers, the people's pages and the sitemap |
+| `tools/weavers.mjs` | Writes the homepage's answers and the people's pages, then runs `tools/search.mjs` |
+| `tools/search.mjs` | Writes the sitemap from the pages that exist, and checks each page has what search engines and shared links need |
 | `tools/pictures.cjs` | Paints each person's scarab for sharing, and `assets/img/share.jpg`. Needs Playwright |
 | `CNAME` | The domain for GitHub Pages |
 
@@ -53,6 +54,15 @@ This is for young builders who care about their careers. The owner decides who j
 4. Commit what both wrote.
 
 A page stays out of search engines until its weaver adds a LinkedIn or their own words.
+
+## Add a Page
+
+1. Put it at `its-name/index.html`. In the `<head>` give it its own title and description, the canonical link, the `og:` tags with a 1200 by 630 picture and its `og:image:alt`, and the `twitter:card`. Copy `library/index.html` for the shape. The page has one `<h1>`.
+2. A guide, at `library/its-name/`, also needs `Article` structured data: `headline`, `description`, `image`, `datePublished`, `inLanguage`, and `author` and `publisher` as `{"@id":"https://egyptiansocialfabric.com/#org"}`, or the weaver who wrote it.
+3. If it has an Arabic version, both pages link to each other and to themselves with `hreflang`.
+4. Run `node tools/weavers.mjs`. It adds the page to the sitemap and says what is missing. The same check runs on every pull request.
+
+To keep a page out of search, give it `<meta name="robots" content="noindex">`. Don't block it in `robots.txt`: search engines have to open the page to see the tag. Never put ratings, reviews or numbers in structured data that aren't on the page and true.
 
 ## Accounts
 

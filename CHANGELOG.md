@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-25
+- Search engines get every public page: the library was missing from the sitemap, which now builds itself from the pages that exist. The titles of the homepage and Lightning's page say what they are, Lightning, Align and the weavers are described for search engines, and shared pictures have words for people who can't see them. A check on every pull request fails when a page lacks any of this.
 - Accounts are open. The person at the top right opens a card to sign in or make an account with Google or GitHub, over whatever page you are on. Once you're in, it wears your colour, and has your page and "Sign out".
 - The tools' cards play smoothly on a phone. Only the card in the middle plays, it holds still while you scroll, and the heavy parts are drawn when the page opens and kept. They are shorter there, and their pictures fill them.
 - The woven strips between the homepage's screens are gone. The bands of colour touch now, and only the sun crosses them.
