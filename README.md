@@ -33,7 +33,6 @@ Then open http://localhost:8000. Opening the files directly will not work, becau
 | `assets/js/letters.js` | Builds a name out of tiles, for a shared picture that has not been painted yet |
 | `assets/js/colours.js` | The twelve colours a person can pick for their scarab |
 | `assets/js/crafts.js` | The nine kinds of work people pick from, with the other words that find them |
-| `assets/js/me.js` | The account page |
 | `tools/weavers.mjs` | Writes the homepage's answers, the people's pages and the sitemap |
 | `tools/pictures.cjs` | Paints each person's scarab for sharing, and `assets/img/share.jpg`. Needs Playwright |
 | `CNAME` | The domain for GitHub Pages |
