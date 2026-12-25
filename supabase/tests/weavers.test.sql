@@ -29,17 +29,17 @@ set role anon; set request.jwt.claims = '';
 select t.ok(public.esf_wall() = '[]', 'a visitor sees an empty wall');
 select t.no('select * from public.esf_weavers', 'a visitor cannot read the table');
 select t.no('select public.esf_me()', 'a visitor has no page');
-select t.no($$select public.esf_ask('Bot', '')$$, 'a visitor cannot ask');
+select t.no($$select public.esf_ask('Bot', '', 'lapis')$$, 'a visitor cannot ask');
 select t.no('select public.esf_people()', 'a visitor cannot list people');
 
 set role authenticated; set request.jwt.claims = :'mona';
 select t.no('select * from public.esf_weavers', 'a member cannot read the table');
 select t.no($$insert into public.esf_weavers (user_id, name, status) values (auth.uid(), 'Mona', 'open')$$, 'a member cannot open themselves');
-select t.no($$select public.esf_save('Mona Adel', '{Code}', '', '', '', '', false, true)$$, 'nothing to save before asking');
-select t.no($$select public.esf_ask('<b>Mona</b>', '')$$, 'no markup in a name');
-select t.ok(public.esf_ask('Mona Adel', 'I fixed the search') #>> '{me,status}' = 'waiting', 'a member asks and waits');
-select t.ok(public.esf_ask('Someone Else', '') #>> '{me,name}' = 'Mona Adel', 'asking twice changes nothing');
-select t.no($$select public.esf_save('Mona Adel', '{Code}', '', '', '', '', false, true)$$, 'nothing to save while waiting');
+select t.no($$select public.esf_save('Mona Adel', 'rose', '{Code}', '', '', '', '', false, true)$$, 'nothing to save before asking');
+select t.no($$select public.esf_ask('<b>Mona</b>', '', 'lapis')$$, 'no markup in a name');
+select t.ok(public.esf_ask('Mona Adel', 'I fixed the search', 'lapis') #>> '{me,status}' = 'waiting', 'a member asks and waits');
+select t.ok(public.esf_ask('Someone Else', '', 'lapis') #>> '{me,name}' = 'Mona Adel', 'asking twice changes nothing');
+select t.no($$select public.esf_save('Mona Adel', 'rose', '{Code}', '', '', '', '', false, true)$$, 'nothing to save while waiting');
 select t.no($$select public.esf_decide(auth.uid(), 'open')$$, 'a member cannot approve');
 select t.no($$select public.esf_people()$$, 'a member cannot list people');
 select t.no($$select public.esf_add_piece(auth.uid(), 'align', 'Code', 'A thing', 'A problem')$$, 'a member cannot add their own piece');
@@ -53,11 +53,12 @@ select public.esf_decide('00000000-0000-4000-8000-000000000002', 'open') \g /dev
 select t.ok(public.esf_wall() = '[]', 'open is not the same as shown');
 
 set request.jwt.claims = :'mona';
-select t.no($$select public.esf_save('Mona Adel', '{Hacking}', '', '', '', '', false, true)$$, 'only our own categories');
-select t.no($$select public.esf_save('Mona Adel', '{}', '', '', '', '', false, true)$$, 'a category before showing');
-select t.no($$select public.esf_save('Mona Adel', '{Code}', '', '', 'https://evil.example/in/mona', '', false, true)$$, 'LinkedIn links only');
-select t.no($$select public.esf_save('Mona Adel', '{Code}', '', '', 'javascript:alert(1)', '', false, true)$$, 'no script links');
-select t.ok(public.esf_save('Mona Adel', '{Code,Arabic}', 'Accountant, now learning Python', '', 'https://www.linkedin.com/in/mona-adel', 'mona', true, true) #>> '{me,slug}' = 'mona-adel', 'an opened member fills in the page');
+select t.no($$select public.esf_save('Mona Adel', 'rose', '{Hacking}', '', '', '', '', false, true)$$, 'only our own categories');
+select t.no($$select public.esf_save('Mona Adel', 'javascript', '{Code}', '', '', '', '', false, true)$$, 'only our own colours');
+select t.no($$select public.esf_save('Mona Adel', 'rose', '{}', '', '', '', '', false, true)$$, 'a category before showing');
+select t.no($$select public.esf_save('Mona Adel', 'rose', '{Code}', '', '', 'https://evil.example/in/mona', '', false, true)$$, 'LinkedIn links only');
+select t.no($$select public.esf_save('Mona Adel', 'rose', '{Code}', '', '', 'javascript:alert(1)', '', false, true)$$, 'no script links');
+select t.ok(public.esf_save('Mona Adel', 'rose', '{Code,Arabic}', 'Accountant, now learning Python', '', 'https://www.linkedin.com/in/mona-adel', 'mona', true, true) #>> '{me,slug}' = 'mona-adel', 'an opened member fills in the page');
 select t.ok(public.esf_wall() = '[]', 'no piece yet, so not on the wall');
 set request.jwt.claims = :'owner2';
 select t.no($$select public.esf_add_piece('00000000-0000-4000-8000-000000000002', 'align', 'Code', '<img>', 'A problem')$$, 'no markup in a piece');
@@ -65,21 +66,22 @@ select public.esf_add_piece('00000000-0000-4000-8000-000000000002', 'lightning',
 
 set role anon; set request.jwt.claims = '';
 select t.ok(jsonb_array_length(public.esf_wall()) = 1 and public.esf_wall() -> 0 ->> 'name' = 'Mona Adel', 'now everyone sees the name');
+select t.ok(public.esf_wall() -> 0 ->> 'colour' = 'rose', 'in the colour they picked');
 select t.ok(not public.esf_wall()::text ~ 'example.com|I fixed the search|00000000', 'no email, note or account id leaves');
 
 set role authenticated; set request.jwt.claims = :'other';
-select public.esf_ask('Mona Adel', '') \g /dev/null
+select public.esf_ask('Mona Adel', '', 'lapis') \g /dev/null
 set request.jwt.claims = :'owner2'; select public.esf_decide('00000000-0000-4000-8000-000000000003', 'open') \g /dev/null
 set request.jwt.claims = :'other';
-select t.ok(public.esf_save('Mona Adel', '{Code}', '', '', '', '', false, false) #>> '{me,slug}' = 'mona-adel-2', 'the same name gets its own address');
+select t.ok(public.esf_save('Mona Adel', 'rose', '{Code}', '', '', '', '', false, false) #>> '{me,slug}' = 'mona-adel-2', 'the same name gets its own address');
 set request.jwt.claims = :'mona';
-select t.ok(public.esf_save('منى عادل', '{Code}', '', '', '', '', false, true) #>> '{me,slug}' = 'mona-adel', 'a new name keeps the address');
-select public.esf_save('منى عادل', '{Code}', '', '', '', '', false, false) \g /dev/null
+select t.ok(public.esf_save('منى عادل', 'rose', '{Code}', '', '', '', '', false, true) #>> '{me,slug}' = 'mona-adel', 'a new name keeps the address');
+select public.esf_save('منى عادل', 'rose', '{Code}', '', '', '', '', false, false) \g /dev/null
 select t.ok(public.esf_wall() = '[]', 'a member can take themselves off');
-select public.esf_save('منى عادل', '{Code}', '', '', '', '', false, true) \g /dev/null
+select public.esf_save('منى عادل', 'rose', '{Code}', '', '', '', '', false, true) \g /dev/null
 select t.ok(jsonb_array_length(public.esf_wall()) = 1, 'and back on');
 set request.jwt.claims = :'owner2'; select public.esf_decide('00000000-0000-4000-8000-000000000002', 'closed') \g /dev/null
 select t.ok(public.esf_wall() = '[]', 'closing takes the name off at once');
-set request.jwt.claims = :'mona'; select t.no($$select public.esf_save('Mona', '{Code}', '', '', '', '', false, true)$$, 'a closed page cannot be edited');
+set request.jwt.claims = :'mona'; select t.no($$select public.esf_save('Mona', 'rose', '{Code}', '', '', '', '', false, true)$$, 'a closed page cannot be edited');
 reset role; select t.ok((select count(*) from public.audit_log) = 4, 'every decision is written down');
 delete from auth.users where email = 'mona@example.com'; select t.ok(not exists (select 1 from public.esf_weavers where name = 'منى عادل'), 'deleting the account deletes the page');

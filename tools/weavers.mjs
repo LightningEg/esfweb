@@ -3,7 +3,8 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 import { TOOLS } from '../assets/js/weave.js';
-import { block, spells } from '../assets/js/letters.js';
+import { block, carving, spells } from '../assets/js/letters.js';
+import { COLOURS, pair, swatches } from '../assets/js/colours.js';
 import { CRAFTS, badge } from '../assets/js/crafts.js';
 const root = new URL('../', import.meta.url), SITE = 'https://egyptiansocialfabric.com/', GEEKS = 'https://lightningeg.com/forgeeks', NAMES = Object.values(CRAFTS).map((c) => c.name);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`), check = process.argv.includes('--check'), stale = [];
@@ -19,7 +20,7 @@ if (process.argv.includes('--pull')) {
 for (const p of people) {
   const bad = (why) => { throw new Error(`${p.slug || p.name}: ${why}`); };
   if (!/^[a-z0-9-]{2,40}$/.test(p.slug) || slugs.has(p.slug)) bad('the slug must be unique, in small letters, digits and hyphens'); slugs.add(p.slug);
-  if (!p.name) bad('needs a name'); if (!p.crafts.length || p.crafts.some((c) => !NAMES.includes(c))) bad('crafts must come from ' + NAMES.join(', '));
+  if (!p.name) bad('needs a name'); if (!COLOURS[p.colour]) bad('colour must be one of ' + Object.keys(COLOURS).join(', ')); if (!p.crafts.length || p.crafts.some((c) => !NAMES.includes(c))) bad('crafts must come from ' + NAMES.join(', '));
   if (p.linkedin && !/^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/in\/[^/\s?#]+\/?$/.test(p.linkedin)) bad('linkedin must be a https://www.linkedin.com/in/ address'); if (p.post && !/^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/\S+$/.test(p.post)) bad('post must be on linkedin.com');
   if (p.github && !/^[A-Za-z0-9-]+$/.test(p.github)) bad('github is the user name only'); for (const m of p.made) if (!TOOLS[m.tool] || !NAMES.includes(m.craft) || !/^(https:\/\/|lightning\/$|align\/$)/.test(m.url)) bad('every piece needs a known tool, a craft and a link');
 }
@@ -29,14 +30,19 @@ const crcs = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++)
 const chunk = (type, data) => { const b = Buffer.concat([Buffer.from(type), data]), out = Buffer.alloc(b.length + 8); let c = 0xffffffff; for (const v of b) c = crcs[(c ^ v) & 255] ^ (c >>> 8); out.writeUInt32BE(data.length); b.copy(out, 4); out.writeUInt32BE((c ^ 0xffffffff) >>> 0, b.length + 4); return out; };
 const png = (w, h, palette, at) => { const head = Buffer.alloc(13); head.writeUInt32BE(w); head.writeUInt32BE(h, 4); head[8] = 8; head[9] = 3; const raw = Buffer.alloc((w + 1) * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) raw[y * (w + 1) + 1 + x] = at(x, y); return Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), chunk('IHDR', head), chunk('PLTE', Buffer.from(palette.map((c) => c.slice(1)).join(''), 'hex')), chunk('IDAT', deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]); };
 const INK = '#0A0A0A', mix = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
-const key = (c) => c.toLowerCase(), dyes = (p) => { const c = CRAFTS[key(p.crafts[0])]; return [INK, c.ground, mix(c.ground, c.thread, 0.17), c.thread, c.thread, c.ground]; }, named = (p) => ({ name: p.name, cut: p.cut, crafts: p.crafts.map(key) });
+const key = (c) => c.toLowerCase(), dyes = (p) => { const c = pair(p.colour); return [INK, c.ground, mix(c.ground, c.thread, 0.17), c.thread, c.thread, c.ground]; }, named = (p) => ({ name: p.name, cut: p.cut, crafts: p.crafts.map(key) });
 // The name as a small picture, one pixel for each tile.
 const mini = (p, w, h) => { if (!spells(p.name)) return ''; const d = block(named(p), w, h); return `<img src="data:image/png;base64,${png(w - 1, h - 1, dyes(p), (x, y) => d[y * w + x]).toString('base64')}" width="${w - 1}" height="${h - 1}" alt="">`; };
-// The picture LinkedIn shows, and the one to save: the name as a wall, with the fabric's name along the foot.
+// The picture LinkedIn shows, and the one to save: the name lit in its colour, in stone still to be explored.
 const picture = (p, W, H, cell) => {
-  const cols = Math.floor(W / cell), rows = Math.floor(H / cell), foot = 15, d = block({ name: spells(p.name) ? p.name : 'Weaver', cut: p.cut, crafts: p.crafts.map(key) }, cols + 1, rows - foot + 1), line = block({ name: 'Egyptian Social Fabric', crafts: [] }, Math.min(cols, 150), foot), lw = Math.min(cols, 150), left = Math.floor((cols - lw) / 2), base = dyes(p);
-  const tint = (h, t) => '#' + [1, 3, 5].map((i) => Math.round(Math.max(0, Math.min(255, parseInt(h.slice(i, i + 2), 16) * t + (t > 1 ? 14 : 0)))).toString(16).padStart(2, '0')).join(''), all = ['#050505', ...base, '#14120F', '#F2E9D8'];
-  return png(W, H, ['#050505', ...all.flatMap((c) => [c, tint(c, 1.12), tint(c, 0.74)])], (px, py) => { const x = Math.floor(px / cell), y = Math.floor(py / cell), u = px % cell, v = py % cell; if (u === cell - 1 || v === cell - 1 || x >= cols || y >= rows) return 0; let k = 0; if (y < rows - foot) k = 1 + d[y * (cols + 1) + x]; else { const q = x - left; k = q >= 0 && q < lw && line[(y - rows + foot) * lw + q] === 3 ? 8 : 7; } if (k === 1) return 0; return 1 + k * 3 + (v === 0 || u === 0 ? 1 : v === cell - 2 || u === cell - 2 ? 2 : 0); });
+  const cols = Math.ceil(W / cell), rows = Math.ceil(H / cell), rim = Math.round(rows * 0.16), code = new Uint8Array(cols * rows), LEVEL = [-1, 0, 1, 1, 1, 0, 0, 0], put = (d, x0, y0, w, h, map) => { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (x0 + x < cols && y0 + y < rows) code[(y0 + y) * cols + x0 + x] = map(d[y * w + x]); };
+  // 0 seam, 1 stone, 2 raised stone, 3 letter, 5 badge drawing, 6 lit ground, 7 its weave
+  const strip = (y0, h, seeds) => { let x = 0; seeds.forEach((s, i) => { const w = i === seeds.length - 1 ? cols - x + 1 : Math.round(cols / seeds.length * (i % 2 ? 0.8 : 1.2)); put(carving(w, h, s), x, y0, w, h, (v) => v); x += w; }); };
+  strip(0, rim, [3, 11, 6]); const tall = rows - rim * 2, name = block({ name: spells(p.name) ? p.name : 'Weaver', cut: p.cut, crafts: p.crafts.map(key) }, cols + 1, tall); put(name, 0, rim, cols + 1, tall, (v) => [0, 6, 7, 3, 3, 5][v]);
+  const lw = Math.min(cols - 8, 150), foot = block({ name: 'EgyptianSocialFabric', cut: 'Egyptian|Social|Fabric', crafts: [] }, lw, 14); strip(rows - rim, rim + 1, [8, 5]); const fy = rows - Math.floor(rim / 2) - 8, fx = Math.floor((cols - lw) / 2); for (let y = -1; y < 15; y++) for (let x = -2; x < lw + 1; x++) if (fy + y < rows) code[(fy + y) * cols + fx + x] = y >= 0 && y < 14 && x >= 0 && x < lw && foot[y * lw + x] === 3 ? 4 : 1;
+  const c = pair(p.colour), base = ['#060606', '#1B1917', '#2B2825', c.thread, '#F2E9D8', c.ground, c.ground, mix(c.ground, c.thread, 0.1)], up = (h) => mix(h, '#FFFFFF', 0.2), down = (h) => mix(h, '#000000', 0.42), all = base.flatMap((h) => [h, up(h), down(h)]);
+  const at = (x, y) => (x < 0 || y < 0 || x >= cols || y >= rows ? -1 : LEVEL[code[y * cols + x]]), edge = Math.max(1, Math.round(cell / 5));
+  return png(W, H, all, (px, py) => { const x = Math.floor(px / cell), y = Math.floor(py / cell), u = px % cell, v = py % cell, k = code[y * cols + x], l = LEVEL[k]; let s = 0; if ((v < edge && at(x, y - 1) < l) || (u < edge && at(x - 1, y) < l)) s = 1; if ((v >= cell - edge && at(x, y + 1) < l) || (u >= cell - edge && at(x + 1, y) < l)) s = 2; if ((v < edge && at(x, y - 1) > l) || (u < edge && at(x - 1, y) > l)) s = 2; return k * 3 + s; });
 };
 
 /* ---------- pages ---------- */
@@ -73,7 +79,7 @@ save('weavers/index.html', page('../', { title: 'The weavers, Egyptian Social Fa
 <section class="first" id="first"><div class="panel">
 <h1>The weavers <span lang="ar" dir="rtl">النسّاجين</span></h1>
 <div class="find"><label for="me">Find yourself</label><input id="me" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Your name"></div>
-<div class="found" id="found" role="status" hidden><p></p><div class="acts"></div></div>
+<div class="found" id="found" role="status" hidden><p></p><div id="pick" hidden></div><div class="acts"></div></div>
 <div class="crafts" role="group" aria-label="Show people by what they do">${NAMES.map((c) => `<button type="button" data-craft="${key(c)}" aria-pressed="false">${badge(key(c))}${c}</button>`).join('')}</div>
 </div></section>
 <section class="all" aria-labelledby="ph"><h2 id="ph">Who made what</h2>
@@ -81,18 +87,18 @@ save('weavers/index.html', page('../', { title: 'The weavers, Egyptian Social Fa
 ${people.map(row).join('\n')}
 </ul>
 <p class="none" id="none" role="status" hidden>No one here yet. The first could be you.</p>
-<div class="join"><h2>The next block is empty.</h2><p>Solve one problem, in code or not, and we put your name on it, with your background and your LinkedIn.</p><a class="btn" href="${GEEKS}">Pick your first piece</a></div>
+<div class="join"><h2>The rest is still dark.</h2><p>Solve one problem, in code or not, and a part of it lights up with your name, in the colour you pick.</p><a class="btn" href="${GEEKS}">Pick your first piece</a></div>
 </section>
 </main>
 <div id="tag" role="status"></div>` }));
 for (const p of people) {
   const url = `${SITE}weavers/${p.slug}/`;
   save(`weavers/${p.slug}/piece.png`, picture(p, 1200, 630, 6)); save(`weavers/${p.slug}/story.png`, picture(p, 1080, 1350, 9));
-  save(`weavers/${p.slug}/index.html`, page('../../', { title: `${p.name}, weaver at Egyptian Social Fabric`, desc: p.background || `${p.crafts.join(' and ')} for ${tools(p).map((t) => TOOLS[t].name).join(' and ')}: ${p.made[0].what}.`, url, image: url + 'piece.png', script: '<script type="module" src="../../assets/js/one.js"></script>\n', body: `<main class="one" data-slug="${p.slug}" data-name="${esc(p.name)}" data-cut="${esc(p.cut || '')}" data-crafts="${p.crafts.map(key).join(' ')}">
+  save(`weavers/${p.slug}/index.html`, page('../../', { title: `${p.name}, weaver at Egyptian Social Fabric`, desc: p.background || `${p.crafts.join(' and ')} for ${tools(p).map((t) => TOOLS[t].name).join(' and ')}: ${p.made[0].what}.`, url, image: url + 'piece.png', script: '<script type="module" src="../../assets/js/one.js"></script>\n', body: `<main class="one" data-slug="${p.slug}" data-name="${esc(p.name)}" data-cut="${esc(p.cut || '')}" data-colour="${p.colour}" data-crafts="${p.crafts.map(key).join(' ')}" style="--g:${pair(p.colour).ground};--t:${pair(p.colour).thread}">
 <section class="first" id="first"><img class="still" src="piece.png" alt=""><div class="panel"><h1>${esc(p.name)}</h1>${does(p)}
 <div class="acts"><button type="button" class="btn" id="share" hidden>Share my piece</button><a class="btn" id="post" href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}">Post on LinkedIn</a><a class="btn quiet" id="keep" href="story.png" download="${p.slug}-egyptian-social-fabric.png">Save the picture</a></div></div></section>
 <section class="card"><div>${p.background ? `<p class="big">${esc(p.background)}</p>` : ''}${p.words ? `<blockquote><p>${esc(p.words)}</p>${p.post ? `<a href="${esc(p.post)}">Read the post on LinkedIn</a>` : ''}</blockquote>` : ''}<div class="acts">${p.linkedin ? `<a class="btn" href="${esc(p.linkedin)}">LinkedIn</a>` : ''}${p.github ? `<a class="btn quiet" href="https://github.com/${p.github}">GitHub</a>` : ''}<a class="btn quiet" href="../">Back to the wall</a></div></div>
-<div><h2>${p.made.length === 1 ? 'The piece' : 'The pieces'}</h2><ul class="made">${p.made.map((m) => `<li class="${key(m.craft)}"><a href="${link('../../', m.url)}">${badge(key(m.craft))}<span><b>${esc(m.problem || m.what)}</b>${esc(m.what)}, in ${TOOLS[m.tool].name}</span></a></li>`).join('')}</ul></div></section>
+<div><h2>${p.made.length === 1 ? 'The piece' : 'The pieces'}</h2><ul class="made">${p.made.map((m) => `<li><a href="${link('../../', m.url)}">${badge(key(m.craft))}<span><b>${esc(m.problem || m.what)}</b>${esc(m.what)}, in ${TOOLS[m.tool].name}</span></a></li>`).join('')}</ul></div></section>
 </main>` }));
 }
 save('me/index.html', page('../', { title: 'Your page, Egyptian Social Fabric', desc: 'Sign in, and fill in your own block of the wall.', url: SITE + 'me/', image: SITE + 'assets/img/share.jpg', robots: '\n<meta name="robots" content="noindex">', fixed: true, script: '<script type="module" src="../assets/js/me.js"></script>\n', body: `<main class="you">
@@ -104,7 +110,8 @@ save('me/index.html', page('../', { title: 'Your page, Egyptian Social Fabric', 
 <div class="state" id="wait" hidden><h1></h1><p></p><div class="acts"><a class="btn" href="https://discord.gg/fukkUs263W">Say hello on Discord</a><button type="button" class="link leave">Sign out</button></div></div>
 <div class="state" id="boss" hidden><h1>Everyone’s waiting on you</h1><p>Open people below. Your own block is in data/weavers.json.</p><button type="button" class="link leave">Sign out</button></div>
 <div class="state" id="edit" hidden><h1>This is your block</h1><p id="pieces"></p><form id="mine"><label>Display name<input name="name" minlength="2" maxlength="40" required></label>
-<div><p><b>What you do</b>, up to three. The first gives your block its colour.</p><div class="crafts" role="group" aria-label="What you do">${NAMES.map((c) => `<button type="button" data-craft="${c}" aria-pressed="false">${badge(key(c))}${c}</button>`).join('')}</div></div>
+<div><p><b>Your colour</b></p>${swatches('Your colour', 'gold')}</div>
+<div><p><b>What you do</b>, up to three.</p><div class="crafts" role="group" aria-label="What you do">${NAMES.map((c) => `<button type="button" data-craft="${c}" aria-pressed="false">${badge(key(c))}${c}</button>`).join('')}</div></div>
 <label>Your background, in one line<input name="background" maxlength="160" placeholder="Accountant for eight years, now learning Python"></label><label>Your LinkedIn<input name="linkedin" type="url" maxlength="200" placeholder="https://www.linkedin.com/in/your-name"></label><label>Your GitHub user name<input name="github" maxlength="39" autocapitalize="off"></label><label>Your words about what you made<textarea name="words" rows="3" maxlength="400"></textarea></label>
 <label class="check"><input type="checkbox" name="work">I’m open to work</label><label class="check"><input type="checkbox" name="shown">Show me on the wall, where anyone can see it</label><button class="btn">Save</button></form><button type="button" class="link leave">Sign out</button></div>
 <p class="msg" id="msg" role="status" hidden></p><noscript><h1>Your block of the wall</h1><p>This page needs JavaScript to sign you in.</p></noscript>
