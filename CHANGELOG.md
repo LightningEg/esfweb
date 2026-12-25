@@ -1,15 +1,25 @@
 # Changelog
 
 ## 2026-12-25
-- Accounts have their own database, separate from Lightning's, still switched off. Anyone can join as a member, only the owner makes a weaver, and a weaver chooses whether to be listed. Categories come from a list the owner can change. It replaces asking for a block.
+- The site is painted now, in flat colour with ink lines. It replaces the black cloth, the tiles and the drawings in light on every page except Align's story.
+- The homepage is four screens that scroll like any other page. As you go, the scarab folds its wings and its sun rolls down the page: it paints the four promises, there and back, and comes to rest on the scarab that waits for your name. Strips of cloth weave themselves between the screens.
+- The tools are cards on one table, under "What we've made so far". Each one plays round and round by itself, then opens to the whole screen. Swipe through them on a phone.
+- The last card is the next puzzle: a scarab in pieces, with one still missing and a light running round the gap.
+- Four promises replace three: Effective, Efficient, Localized and Accessible, all on one screen, in English and Arabic.
+- Lightning tells a quick story in its own drawings, on the Nile. A bank message logs itself, breaks into a hundred pieces and lands as a city that charts your month. Then the city becomes a pyramid of your investments by risk. Step through it with three buttons.
+- Align shows what it does in its own light. An excuse is spelled in sparks, the sparks stream into a beam, and the line you wrote stands over it: a full circle, a climb, a spiral that keeps opening.
+- The pictures of Lightning show version 3.1, taken from the app with sample data.
+- Each tool's card and opened view keep that tool's own look: logo, colours, type and drawings.
+- Try your own name on a painted scarab, in your colour, in English or Arabic. Weavers' pages and the pictures they share use the same scarab.
+- Find a weaver by name, or ask the way you'd say it: "who designed Align", "Lightning code", "مين كتب العربي". The answer says what each person did. "Open to work" is gone.
+- The library and "How a tool gets made" open as cards from any screen.
+- Every page ends with a short row of icons: Lightning, Align, email, feedback and Discord. Email goes to hello@egyptiansocialfabric.com and feedback to feedback@egyptiansocialfabric.com. Questions about joining go to weavers@egyptiansocialfabric.com.
+- Accounts have their own database, separate from Lightning's, still switched off. Anyone can join as a member, only the owner makes a weaver, and a weaver chooses whether to be listed. The kinds of work come from a list the owner can change. It replaces asking for a place.
 - The site now speaks to young builders, and a weaver's LinkedIn shows next to everything they solved.
 - Every page is now one black cloth of small tiles. Anything not solved yet is plain black, and a tile turns to colour when someone solves something. It replaces the carved stone, the sand and the scenes that turned into each other.
 - The page scrolls like any other page. Nothing snaps, and nothing waits for an exact position.
 - The library works like one: search for a problem, open an answer, see who solved it and go straight to the code file.
-- Align is a drawing in light. Exercise is a heartbeat that closes into a heart. Study is a tangle that clears into an eye, then a mountain with the sun over it. Reading is a book whose pages fly off as birds. All three lace into you.
 - What you stand for is said as a claim: "I will conquer the impossible." It is the same on the homepage and in Align's story, in English and Arabic.
-- Lightning is a month of money, where each band leaves on its day and the green one is yours. Its demo page uses the same picture.
-- Align's story, the demo and the people's pages share the same black, tiles and two fonts.
 - The wall is now carved stone, dark where nobody has solved anything yet, with a lamp passing over it. Each person has one block, lit in the colour they pick out of twelve. It replaces the coloured tiles and the "Your name" placeholder.
 - On the weavers' page you can try your name on the wall in any colour.
 - Align is sand on a drum. Pick a habit and the grains jump, then settle into the pattern of the value it feeds. It replaces the threads.

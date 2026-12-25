@@ -6,19 +6,14 @@
     "colour": "gold",
     "github": "elfekimuhammed",
     "linkedin": "",
-    "crafts": [
-      "Money",
-      "Code",
-      "Design"
-    ],
+    "crafts": ["Product", "Design", "Code"],
     "background": "Works in finance. Started Lightning, Align and this fabric.",
     "words": "",
     "post": "",
-    "openToWork": false,
     "made": [
       {
         "tool": "lightning",
-        "craft": "Money",
+        "craft": "Product",
         "what": "Safe to spend",
         "problem": "How much can I spend before payday?",
         "url": "lightning/",
@@ -36,7 +31,7 @@
       },
       {
         "tool": "lightning",
-        "craft": "Money",
+        "craft": "Product",
         "what": "Purchase advice",
         "problem": "Can I buy this and still be fine?",
         "url": "lightning/",
@@ -63,7 +58,7 @@
       },
       {
         "tool": "lightning",
-        "craft": "Money",
+        "craft": "Product",
         "what": "Gam’eya",
         "problem": "Is my gam’eya covered this month?",
         "url": "lightning/",
@@ -81,7 +76,7 @@
       },
       {
         "tool": "lightning",
-        "craft": "Money",
+        "craft": "Product",
         "what": "Zakat",
         "problem": "How much zakat do I owe?",
         "url": "lightning/",
@@ -99,7 +94,7 @@
       },
       {
         "tool": "lightning",
-        "craft": "Money",
+        "craft": "Product",
         "what": "Gold",
         "problem": "What is my gold worth today?",
         "url": "lightning/",

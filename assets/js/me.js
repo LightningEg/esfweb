@@ -1,7 +1,6 @@
 // Your own page. Someone signs in and asks, the owner opens them, and only then can they fill in what the cloth shows.
 // The rules live in the database (supabase/weavers.sql); this page only asks.
-import { startCloth } from './cloth.js';
-import { name as nameOf, outline } from './woven.js';
+import { portrait } from './portrait.js';
 import { ME, TRY } from './people.js';
 import { COLOURS } from './colours.js';
 import { CRAFTS } from './crafts.js';
@@ -44,7 +43,7 @@ $('#code').addEventListener('submit', busy(async (e) => { const { data, error } 
 $$('.leave').forEach((b) => b.addEventListener('click', busy(async () => { await sb.auth.signOut(); })));
 
 const cfg = await (await fetch(new URL('../../data/accounts.json', import.meta.url))).json();
-const paint = (async () => { try { await Promise.race([document.fonts.load('700 60px Handjet'), new Promise((r) => setTimeout(r, 1500))]); const cloth = startCloth({ canvas: $('#cloth'), calm: matchMedia('(prefers-reduced-motion: reduce)').matches }); let who = null; const patch = cloth.weave($('.names'), (w, h) => (who && who.name ? nameOf(who, w, h) : outline(w, h)), { order: (x, y) => Math.hypot(x, y) * 0.01 }); shown = { name: (v) => { who = v; patch.again(); } }; cloth.start(); window.esf = cloth; } catch (e) { console.warn('The cloth could not be drawn.', e); $('.cloth').hidden = true; document.body.classList.add('still-page'); } })();
+const paint = (async () => { try { const scarab = await portrait({ item: {} }); let last = ''; shown = { name: ({ name, colour }) => { if (last === name + colour) return; last = name + colour; scarab.sign({ name: name || '' }, colour); } }; } catch (e) { console.warn('The scarab could not be drawn.', e); document.body.classList.add('still-page'); } })();
 if (!cfg.open) show('soon'); else {
   const s = Object.assign(document.createElement('script'), { src: new URL('vendor/supabase-2.118.0.js', import.meta.url).href }); await new Promise((ok, no) => { s.onload = ok; s.onerror = no; document.head.append(s); }); await paint;
   sb = window.supabase.createClient(cfg.url, cfg.key); let who;
