@@ -9,6 +9,7 @@
 - Try your own name on a painted scarab, in your colour, in English or Arabic. Weavers' pages and the pictures they share use the same scarab.
 - The library and "How a tool gets made" open as cards from any screen.
 - The homepage, Lightning's demo and the weavers' pages end with a way to reach us: hello@egyptiansocialfabric.com and Discord.
+- Accounts have their own database, separate from Lightning's, still switched off. Anyone can join as a member, only the owner makes a weaver, and a weaver chooses whether to be listed. It replaces asking for a place.
 - The page scrolls like any other page. Nothing snaps, and nothing waits for an exact position.
 - The library works like one: search for a problem, open an answer, see who solved it and go straight to the code file.
 - What you stand for is said as a claim: "I will conquer the impossible." It is the same on the homepage and in Align's story, in English and Arabic.
