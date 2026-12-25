@@ -43,39 +43,41 @@ for (const tool of Object.keys(REPOS)) {
 let home = readFileSync(new URL('index.html', root), 'utf8');
 // While accounts are closed the homepage asks people to come and talk. Once they open, it asks them to make an account.
 // Someone already signed in on this phone sees the person in their own colour, without the plus: Supabase keeps their session under this name.
-const either = '<span class="new">Create account</span><span class="mine">Your page</span>';
-const enter = (up) => (accounts.open ? `<a class="enter" href="${up}me/" title="Your account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="7.5" r="4.5"/><path d="M1.5 22c0-5 3.5-8 8.5-8s8.5 3 8.5 8z"/><path class="new" d="M17.5 8h6M20.5 5v6"/></svg><span class="unseen">${either}</span></a><script>try{if(localStorage.getItem('sb-${new URL(accounts.url).hostname.split('.')[0]}-auth-token')){const d=document.documentElement,c=(localStorage.getItem('esf-hue')||'').split(' ');d.classList.add('known');if(c[1]){d.style.setProperty('--mg',c[0]);d.style.setProperty('--mt',c[1])}}}catch{}</script>` : '');
+const either = '<span class="new">Create account</span><span class="mine">Your page</span>', person = '<span class="new">Sign in or create an account</span><span class="mine">Your account</span>';
+const enter = (up) => (accounts.open ? `<a class="enter" href="${up}me/" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="7.5" r="4.5"/><path d="M1.5 22c0-5 3.5-8 8.5-8s8.5 3 8.5 8z"/><path class="new" d="M17.5 8h6M20.5 5v6"/></svg><span class="unseen">${person}</span></a><script>try{if(localStorage.getItem('sb-${new URL(accounts.url).hostname.split('.')[0]}-auth-token')){const d=document.documentElement,c=(localStorage.getItem('esf-hue')||'').split(' ');d.classList.add('known');if(c[1]){d.style.setProperty('--mg',c[0]);d.style.setProperty('--mt',c[1])}}}catch{}</script><script type="module" src="${up}assets/js/door.js"></script>` : '');
 const fillIn = (name, html) => { home = home.replace(new RegExp(`(<!-- ${name} -->)[^]*?(<!-- /${name} -->)`), (_, x, y) => x + html + y); };
 fillIn('enter', enter(''));
 fillIn('invite', accounts.open
   ? '\n<h2 id="j">Your name goes here.</h2>\n<p>Try on a name and a colour. Create an account and we’ll keep them for you.</p>\n'
   : '\n<h2 id="j">Your name goes here.</h2>\n<p>Finish one thing people can use, and it’s signed in your name and your colour.</p>\n');
 fillIn('seat', accounts.open
-  ? `<div class="acts"><a class="btn" href="me/">${either}</a><button type="button" class="btn quiet" popovertarget="how">How it works</button></div><p class="have new">Already have one? <a href="me/">Sign in</a></p>`
+  ? `<div class="acts"><a class="btn" href="me/" data-door>${either}</a><button type="button" class="btn quiet" popovertarget="how">How it works</button></div><p class="have new">Already have one? <a href="me/" data-door>Sign in</a></p>`
   : `<div class="acts"><a class="btn" href="${ASK}">Take a seat</a><button type="button" class="btn quiet" popovertarget="how">How it works</button></div>`);
 save('index.html', home);
-// The library and its guides are written by hand; only the account button in their top bar is filled in here.
+// These are written by hand; only the account button in their top bar is filled in here.
 const GUIDES = ['pick-something-small'];
-for (const [file, up] of [['library/index.html', '../'], ...GUIDES.map((g) => [`library/${g}/index.html`, '../../'])]) save(file, readFileSync(new URL(file, root), 'utf8').replace(/(<!-- enter -->)[^]*?(<!-- \/enter -->)/, (_, x, y) => x + enter(up) + y));
+for (const file of ['library/index.html', 'lightning/index.html', ...GUIDES.map((g) => `library/${g}/index.html`)]) save(file, readFileSync(new URL(file, root), 'utf8').replace(/(<!-- enter -->)[^]*?(<!-- \/enter -->)/, (_, x, y) => x + enter('../'.repeat(file.split('/').length - 1)) + y));
 
 /* ---------- pages ---------- */
 const tools = (p) => [...new Set(p.made.map((m) => m.tool))], link = (up, u) => (/^https:/.test(u) ? esc(u) : up + u), does = (p) => `<ul class="does">${p.crafts.map((c) => `<li>${badge(key(c))}${c}</li>`).join('')}</ul>`;
-const page = (up, { title, desc, url, image, robots = '', style = '', body, script = '' }) => `<!doctype html>
+const SHARE = 'A painted scarab under a sun, beside the words: Solve it once, for everyone.';
+const page = (up, { title, desc, url, image, alt = SHARE, robots = '', data = null, style = '', body, script = '' }) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="only light dark">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">${robots}
 <link rel="canonical" href="${url}">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Egyptian Social Fabric"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${image}"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Egyptian Social Fabric"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${image}"><meta property="og:image:alt" content="${esc(alt)}"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#B8331F">
 <link rel="icon" href="${up}assets/img/favicon-512.png">
-<link rel="stylesheet" href="${up}assets/css/painted.css">${style}
+<link rel="stylesheet" href="${up}assets/css/painted.css">${style}${data ? `\n<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>` : ''}
 <noscript><style>.one h1{position:static!important;width:auto!important;height:auto!important;clip-path:none!important}.first .still{display:block!important;width:200px;height:auto;margin:20px}.first{min-height:0!important}.names,.find,.crafts,.you .state{display:none!important}</style></noscript>
 </head>
 <body>
-<header class="bar"><a href="${up}"><img src="${up}assets/img/esf-lockup-compact-white.svg" alt="Egyptian Social Fabric" width="249" height="26"></a><nav aria-label="Main"><a href="${up}library/">Library</a><a href="${up}weavers/">Weavers</a>${body.startsWith('<main class="you">') ? '' : enter(up)}</nav></header>
+<header class="bar"><a href="${up}"><img src="${up}assets/img/esf-lockup-compact-white.svg" alt="Egyptian Social Fabric" width="249" height="26"></a><nav aria-label="Main"><a href="${up}library/">Library</a><a href="${up}weavers/">Weavers</a>${enter(up)}</nav></header>
 ${body}
 <footer>
 <a class="esf" href="${up || './'}"><img src="${up}assets/img/esf-lockup-horizontal-white.svg" alt="Egyptian Social Fabric, النسيج الاجتماعي المصري" width="291" height="84"></a>
@@ -107,14 +109,14 @@ save('weavers/index.html', page('../', { title: 'The weavers, Egyptian Social Fa
 ${people.map(row).join('\n')}
 </ul>
 <p class="none" id="none" role="status" hidden>No one here yet. The first could be you.</p>
-<div class="join"><h2>Your name goes here.</h2><p>Show us one thing you’ve made, in code or not. Finish a piece people can use, and it’s signed in your name and your colour, with your LinkedIn next to it.</p><a class="btn" href="${accounts.open ? '../me/' : ASK}">${accounts.open ? either : 'Take a seat'}</a><p class="by">Questions about joining? <a href="mailto:weavers@egyptiansocialfabric.com">weavers@egyptiansocialfabric.com</a></p></div>
+<div class="join"><h2>Your name goes here.</h2><p>Show us one thing you’ve made, in code or not. Finish a piece people can use, and it’s signed in your name and your colour, with your LinkedIn next to it.</p><a class="btn" href="${accounts.open ? '../me/' : ASK}"${accounts.open ? ' data-door' : ''}>${accounts.open ? either : 'Take a seat'}</a><p class="by">Questions about joining? <a href="mailto:weavers@egyptiansocialfabric.com">weavers@egyptiansocialfabric.com</a></p></div>
 </section>
 </main>` }));
 for (const p of people) {
   const url = `${SITE}weavers/${p.slug}/`;
   const shot = (n) => (existsSync(new URL(`weavers/${p.slug}/${n}.jpg`, root)) ? n + '.jpg' : n + '.png'); // tools/pictures.cjs photographs the seal. Until it has, the name in cloth stands in
   if (shot('piece').endsWith('png')) save(`weavers/${p.slug}/piece.png`, picture(p, 1200, 630, 6)); if (shot('story').endsWith('png')) save(`weavers/${p.slug}/story.png`, picture(p, 1080, 1350, 9));
-  save(`weavers/${p.slug}/index.html`, page('../../', { title: `${p.name}, weaver at Egyptian Social Fabric`, desc: p.background || `${p.crafts.join(' and ')}${p.made.length ? ` for ${tools(p).map((t) => TOOLS[t].name).join(' and ')}: ${p.made[0].what}` : ''}.`, url, image: url + shot('piece'), script: '<script type="module" src="../../assets/js/one.js"></script>\n', body: `<main class="one" data-slug="${p.slug}" data-name="${esc(p.name)}" data-cut="${esc(p.cut || '')}" data-colour="${p.colour}" data-crafts="${p.crafts.map(key).join(' ')}">
+  save(`weavers/${p.slug}/index.html`, page('../../', { title: `${p.name}, weaver at Egyptian Social Fabric`, desc: p.background || `${p.crafts.join(' and ')}${p.made.length ? ` for ${tools(p).map((t) => TOOLS[t].name).join(' and ')}: ${p.made[0].what}` : ''}.`, url, image: url + shot('piece'), alt: `${p.name} on a painted scarab`, data: { '@context': 'https://schema.org', '@type': 'ProfilePage', url, mainEntity: { '@type': 'Person', name: p.name, url, image: url + shot('piece'), ...(p.background && { description: p.background }), sameAs: [p.linkedin, p.github && 'https://github.com/' + p.github].filter(Boolean) } }, script: '<script type="module" src="../../assets/js/one.js"></script>\n', body: `<main class="one" data-slug="${p.slug}" data-name="${esc(p.name)}" data-cut="${esc(p.cut || '')}" data-colour="${p.colour}" data-crafts="${p.crafts.map(key).join(' ')}">
 <section class="first" id="first"><img class="still" src="../../assets/img/esf-emblem-white.svg" alt="" width="966" height="1000"><div class="names"><canvas aria-hidden="true"></canvas></div><div class="panel"><h1>${esc(p.name)}</h1>${does(p)}${p.background ? `<p class="big">${esc(p.background)}</p>` : ''}
 <div class="acts"><button type="button" class="btn" id="share" hidden>Share my piece</button><a class="btn" id="post" href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}">Post on LinkedIn</a><a class="btn quiet" id="keep" href="${shot('story')}" download="${p.slug}-egyptian-social-fabric.${shot('story').slice(-3)}">Save the picture</a>${p.linkedin ? `<a class="btn quiet" href="${esc(p.linkedin)}">LinkedIn</a>` : ''}${p.github ? `<a class="btn quiet" href="https://github.com/${p.github}">GitHub</a>` : ''}</div></div></section>
 <section class="sheet">${p.words ? '<div>' : ''}${p.words ? `<blockquote><p>${esc(p.words)}</p>${p.post ? `<a href="${esc(p.post)}">Read the post on LinkedIn</a>` : ''}</blockquote>` : ''}${p.words ? '</div>' : ''}
@@ -124,7 +126,7 @@ for (const p of people) {
 save('me/index.html', page('../', { title: 'Your page, Egyptian Social Fabric', desc: 'Sign in, and keep your name and your colour.', url: SITE + 'me/', image: SITE + 'assets/img/share.jpg', robots: '\n<meta name="robots" content="noindex">', style: '\n<link rel="stylesheet" href="../assets/css/me.css">', script: '<script type="module" src="../assets/js/me.js"></script>\n', body: `<main class="you">
 <section class="first" id="first"><div class="names"><canvas aria-hidden="true"></canvas></div><div class="panel">
 <div class="state" id="soon" hidden><h1>Accounts open soon</h1><p>You’ll keep your name and your colour here. Until then, come and say hello.</p><div class="acts"><a class="btn" href="${ASK}">Talk to us on Discord</a><a class="btn quiet" href="../weavers/">See the weavers</a></div></div>
-<div class="state" id="out" hidden><h1>Take your seat.</h1><p>Make an account to keep your name and your colour. Nothing about you is public.</p><div class="acts wide"><button type="button" class="btn" data-provider="google">Continue with Google</button><button type="button" class="btn quiet" data-provider="github">Continue with GitHub</button></div></div>
+<div class="state" id="out" hidden><h1>Take your seat.</h1><p>New here or coming back, you start the same way. We keep your email, your name and your colour, and nothing about you is public.</p><div class="acts wide"><button type="button" class="btn" data-provider="google">Continue with Google</button><button type="button" class="btn quiet" data-provider="github">Continue with GitHub</button></div></div>
 <div class="state" id="in" hidden><h1 class="unseen">Your page</h1><p class="role" id="role"></p><p id="public"></p>
 <button type="button" class="switch weaver" id="listed" role="switch" aria-checked="false"><span><b>Show me on the site</b>Anyone can see your name, work and links.</span><i></i></button>
 <form id="mine"><label>Name<input name="name" minlength="2" maxlength="40" autocomplete="name" required></label>
@@ -145,7 +147,6 @@ save('me/index.html', page('../', { title: 'Your page, Egyptian Social Fabric', 
 <p class="msg" id="told" role="status" hidden></p>
 <div class="acts ends"><button type="button" class="link leave">Sign out</button><button type="button" class="link" id="self">My own page</button></div></section>
 </main>` }));
-const today = /<lastmod>(.*?)</.exec(readFileSync(new URL('sitemap.xml', root), 'utf8'))[1], pages = ['', 'library/', ...GUIDES.map((g) => `library/${g}/`), 'lightning/', 'align/', 'align/ar/', 'weavers/', ...people.map((p) => `weavers/${p.slug}/`)];
-save('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.map((p) => `<url><loc>${SITE}${p}</loc><lastmod>${today}</lastmod></url>`).join('')}</urlset>\n`);
 if (stale.length) { console.error('Out of date, run node tools/weavers.mjs:\n  ' + stale.join('\n  ')); process.exit(1); }
 console.log(`${people.length} ${people.length === 1 ? 'weaver' : 'weavers'}, ${people.reduce((n, p) => n + p.made.length, 0)} pieces`);
+await import('./search.mjs');

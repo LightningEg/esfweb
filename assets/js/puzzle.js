@@ -25,16 +25,17 @@ function outline(i, s) {
 // Seconds: when the pieces start to drift apart, and when it all begins again.
 const APART = 9.4, ALL = 11.4;
 
+// The nine pieces with the scarab on them, each cut out once for a size, ink line and all.
+export function pieces(S) {
+  const art = document.createElement('canvas'), d = min(2, devicePixelRatio || 1), c = art.getContext('2d'); art.width = art.height = Math.ceil(S * d); c.scale(d, d); box(c, 0, 0, S, S, RED);
+  const p = { x: S / 2, y: S * 0.53, size: S * 1.02 }; c.fillStyle = BLUE; c.beginPath(); c.arc(S / 2, S / 6, S * 0.31, 0, PI * 2); c.fill(); scarab(c, { ...p, open: 1, disc: false, feathers: [GOLD, TEAL, CREAM, BLUE] }); sun(c, S / 2, S / 6 + S * 0.005, S * 0.125, 0.2);
+  const s = S / N, wide = s * 1.7;
+  return Array.from({ length: N * N }, (_, i) => { const q = shape(i, s), e = document.createElement('canvas'), g = e.getContext('2d'); e.width = e.height = Math.ceil(wide * d); g.scale(d, d); g.translate(wide / 2, wide / 2); g.save(); g.clip(q); g.drawImage(art, -(i % N + 0.5) * s, -(((i / N) | 0) + 0.5) * s, S, S); g.restore(); g.lineWidth = 2.5; g.lineJoin = 'round'; g.strokeStyle = INK; g.stroke(q); return e; });
+}
+
 export function puzzle(calm) {
-  const lamp = light(), keep = kept(); let gap = null, where = ''; let t = 0, size = 0, shapes = [], cut = [], fit = 0, want = 0; const art = document.createElement('canvas');
-  // The picture on the pieces, painted once for each size.
-  function print(S) {
-    size = S; const d = min(2, devicePixelRatio || 1), c = art.getContext('2d'); art.width = art.height = Math.ceil(S * d); c.scale(d, d); box(c, 0, 0, S, S, RED);
-    const p = { x: S / 2, y: S * 0.53, size: S * 1.02 }; c.fillStyle = BLUE; c.beginPath(); c.arc(S / 2, S / 6, S * 0.31, 0, PI * 2); c.fill(); scarab(c, { ...p, open: 1, disc: false, feathers: [GOLD, TEAL, CREAM, BLUE] }); sun(c, S / 2, S / 6 + S * 0.005, S * 0.125, 0.2);
-    shapes = Array.from({ length: N * N }, (_, i) => shape(i, S / N)); const s = S / N, wide = s * 1.7;
-    // Each piece is cut out once, ink line and all.
-    cut = shapes.map((q, i) => { const e = document.createElement('canvas'), g = e.getContext('2d'); e.width = e.height = Math.ceil(wide * d); g.scale(d, d); g.translate(wide / 2, wide / 2); g.save(); g.clip(q); g.drawImage(art, -(i % N + 0.5) * s, -(((i / N) | 0) + 0.5) * s, S, S); g.restore(); g.lineWidth = 2.5; g.lineJoin = 'round'; g.strokeStyle = INK; g.stroke(q); return e; });
-  }
+  const lamp = light(), keep = kept(); let gap = null, where = ''; let t = 0, size = 0, cut = [], fit = 0, want = 0;
+  const print = (S) => { size = S; cut = pieces(S); };
   return {
     tell() {}, rest() { t = calm ? 7 : 0; }, begin() { this.rest(); }, jump(at) { t = at; },
     // Every piece is in its place, ready for the last one.
@@ -43,7 +44,7 @@ export function puzzle(calm) {
     touch(on) { want = on ? 1 : 0; }, get moving() { return abs(want - fit) > 0.004; },
     move(dt) { if (!calm && !want) t = (t + dt) % ALL; fit = calm ? want : fit + (want - fit) * (1 - Math.exp(-dt * 10)); },
     draw(c, W, H, R) {
-      const S = min(R.w * 0.84, R.h * 0.84), s = S / N, x0 = R.x + (R.w - S) / 2, y0 = R.y + (R.h - S) / 2; if (S !== size) print(S);
+      const S = min(R.w * 0.93, R.h * 0.9), s = S / N, x0 = R.x + (R.w - S) / 2, y0 = R.y + (R.h - S) / 2; if (S !== size) print(S);
       const put = (c, i, x, y, turn) => { const z = s * 0.85; c.save(); c.translate(x, y); c.rotate(turn); c.drawImage(cut[i], -z, -z, z * 2, z * 2); c.restore(); };
       keep(c, W, H, t > 2.6 && t < APART ? [W, H, x0, y0, S].join() : null, (c) => {
         c.fillStyle = INK; c.fillRect(0, 0, W, H);
