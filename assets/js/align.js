@@ -11,13 +11,13 @@ const len2=(x,y)=>Math.sqrt(x*x+y*y),len3=(x,y,z)=>Math.sqrt(x*x+y*y+z*z); // Ma
 const ss=x=>{x=cl(x);return x*x*x*(x*(x*6-15)+10)}; // starts and lands without a jerk; everything that travels uses it
 const ar=document.documentElement.dir==='rtl';const L=w=>ar?W2[w]??w:w;
 /* words the script writes itself, in Arabic; the pages' own words are in align/ and align/ar/ */
-const W2={Health:'الصحة',Ambition:'الطموح',Curiosity:'الفضول','My body and mind come first':'جسمي وعقلي الأول','I go after what matters':'بروح ورا المهم','I keep learning':'دايمًا بتعلم',
+const W2={Health:'الصحة',Ambition:'الطموح',Curiosity:'الفضول','I will be unbreakable':'مفيش حاجة هتكسرني','I will conquer the impossible':'هقهر المستحيل','I will always be learning':'هفضل أتعلم طول عمري',
 Stress:'الضغط',Energy:'الطاقة',Discipline:'الالتزام',Focus:'التركيز',Growth:'التطور',Learning:'التعلم',Meditate:'تأمّل',Exercise:'تمرين',Read:'قراءة','After you wake up':'بعد ما تصحى','you already do this':'بتعملها أصلًا',min:'دقيقة','45 minutes, one start':'45 دقيقة، وبداية واحدة','weighs ':'وزنه ',
 'Play the story':'شغّل القصة',Pause:'وقّف','The question':'السؤال',Tenets:'المبادئ',Vitals:'المؤشرات',Habits:'العادات','Habit stack':'سلسلة العادات',Affirmations:'التوكيدات',Ratings:'التقييم','Weighted average':'المتوسط المرجّح',Aligned:'النهاية'};
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 
 /* ---- the example ---- */
-const TENETS=[['Health','My body and mind come first'],['Ambition','I go after what matters'],['Curiosity','I keep learning']];
+const TENETS=[['Health','I will be unbreakable'],['Ambition','I will conquer the impossible'],['Curiosity','I will always be learning']];
 const VITALS=[['Stress',[0]],['Energy',[0,1]],['Discipline',[1]],['Focus',[1]],['Growth',[1,2]],['Learning',[2]]];
 const HABITS=[['Meditate',10,[0],[0]],['Exercise',20,[0,1],[1]],['Read',15,[0,1,2],[0,3,5]]]; // name, minutes, colours, vitals fed
 const rating=[3,4,4,3,5,4];
@@ -30,14 +30,14 @@ let W8=weigh();
 
 /* ---- colours: ground, ink, then the three tenets and plain dots, per chapter ---- */
 const P={
-  ask:['#0c0d15','#ffffff','#ffffff','#bcc6ff','#ffe2a6','#ffffff'],
-  tenets:['#ffcabd','#17131f','#ec2f14','#2a35e0','#e68a00','#17131f'],
-  stack:['#9fd8ff','#101a3a','#ec2f14','#2a35e0','#ffc21a','#101a3a'],
-  a0:['#220a1a','#ffffff','#ffd9c9','#ff8a6b','#ff5f8f','#ffffff'],
-  a1:['#0a1038','#ffffff','#d3e2ff','#6f9bff','#b07bff','#ffffff'],
-  a2:['#1f1206','#ffffff','#fff0c4','#ffc14a','#ff8038','#ffffff'],
-  night:['#17112e','#ffffff','#ff6a50','#7f97ff','#ffc93c','#ffffff'],
-  end:['#ffcabd','#17131f','#ec2f14','#2a35e0','#e68a00','#17131f']};
+  ask:['#0a0a0a','#f2e9d8','#f2e9d8','#aebfff','#ffcb66','#f2e9d8'],
+  tenets:['#0a0a0a','#f2e9d8','#ff8a78','#8fa5ff','#ffcb66','#f2e9d8'],
+  stack:['#0a0a0a','#f2e9d8','#ff8a78','#8fa5ff','#ffcb66','#f2e9d8'],
+  a0:['#0a0a0a','#f2e9d8','#ffd9c9','#ff8a6b','#ff5f8f','#f2e9d8'],
+  a1:['#0a0a0a','#f2e9d8','#d3e2ff','#6f9bff','#b07bff','#f2e9d8'],
+  a2:['#0a0a0a','#f2e9d8','#fff0c4','#ffc14a','#ff8038','#f2e9d8'],
+  night:['#0a0a0a','#f2e9d8','#ff8a78','#8fa5ff','#ffcb66','#f2e9d8'],
+  end:['#0a0a0a','#f2e9d8','#ff8a78','#8fa5ff','#ffcb66','#f2e9d8']};
 for(const k in P)P[k]=P[k].map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255));
 const pal=Array.from({length:6},()=>[0,0,0]);
 const blend=(A,B,k)=>{for(let i=0;i<6;i++)for(let j=0;j<3;j++)pal[i][j]=mix(A[i][j],B[i][j],k)};
@@ -233,7 +233,7 @@ function measure(){W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,2);
 const cv=$('#dots');cv.before(gv);let gl=cv.getContext('webgl',{alpha:true,antialias:false,premultipliedAlpha:true}),c2=null,buf;
 if(gl){const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o},pg=gl.createProgram();
   gl.attachShader(pg,sh(gl.VERTEX_SHADER,'attribute vec2 p;attribute float r;attribute vec3 c;uniform vec4 s;varying vec3 k;varying float q;void main(){k=c;q=r*s.z;gl_Position=vec4(p.x/s.x*2.-1.,1.-(p.y+s.w)/s.y*2.,0,r>.02?1.:0.);gl_PointSize=q*2.+2.;}'));
-  gl.attachShader(pg,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec3 k;varying float q;void main(){float d=length(gl_PointCoord-.5)*(q*2.+2.);float a=clamp(q+.5-d,0.,1.)*min(1.,q*1.6);gl_FragColor=vec4(k*a,a);}'));
+  gl.attachShader(pg,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec3 k;varying float q;void main(){vec2 e=abs(gl_PointCoord-.5);float d=max(e.x,e.y)*(q*2.+2.);float a=clamp(q*.86+.5-d,0.,1.)*min(1.,q*1.6);gl_FragColor=vec4(k*a,a);}'));
   gl.linkProgram(pg);gl.useProgram(pg);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   buf=[['p',2,px],['r',1,pr],['c',3,pc]].map(([n,k,a])=>{const b=gl.createBuffer(),l=gl.getAttribLocation(pg,n);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,a.byteLength,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,k,gl.FLOAT,false,0,0);return[b,a]});
   buf.u=gl.getUniformLocation(pg,'s')}
@@ -241,7 +241,7 @@ else c2=cv.getContext('2d');
 function paint(){
   if(gl){gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform4f(buf.u,W,H,D,0);
     for(const[b,a]of buf){gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferSubData(gl.ARRAY_BUFFER,0,a)}gl.drawArrays(gl.POINTS,0,N)}
-  else if(c2){c2.setTransform(D,0,0,D,0,0);c2.clearRect(0,0,W,H);for(let i=0;i<N;i++)if(pr[i]>.1){c2.fillStyle=css([pc[i*3],pc[i*3+1],pc[i*3+2]]);c2.beginPath();c2.arc(px[i*2],px[i*2+1],pr[i],0,TAU);c2.fill()}}}
+  else if(c2){c2.setTransform(D,0,0,D,0,0);c2.clearRect(0,0,W,H);for(let i=0;i<N;i++)if(pr[i]>.1){c2.fillStyle=css([pc[i*3],pc[i*3+1],pc[i*3+2]]);const r=pr[i]*.86;c2.fillRect(px[i*2]-r,px[i*2+1]-r,r*2,r*2)}}}
 
 /* ---- labels that ride on the drawing ---- */
 const stub=()=>{const e=document.createElement('div');e.innerHTML='<i></i><span></span>';return e},labels=$('#labels')||stub(),tags=[];
