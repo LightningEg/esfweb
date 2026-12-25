@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-25
+- "How a tool gets made" is five steps one person can take alone: observe a routine, find the system, architect it, design it, develop it. One building's maintenance money runs through all five. Under them, one test for what is worth building yourself, with a link to the library's article, which links back.
 - The footer is plain now: our name under a strip of cloth, Lightning, Align, Discord, one address, Privacy and Terms. No icons. The feedback address is on each tool's page.
 - Weavers are presented properly: each person fills the page in their own two colours, with their scarab, their words, icons for LinkedIn and GitHub, and the tools they worked on. The Weavers page is a wall of them, and looks right with one person or with twelve.
 - Everyone picks a main colour and an accent, from twelve ready pairs or as hex codes. A pair that is hard to read gets a warning and a nearer shade to use instead.
