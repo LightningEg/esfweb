@@ -29,7 +29,7 @@ Then open http://localhost:8000. Opening the files directly will not work, becau
 | `assets/js/stage.js` | Runs a drawing only while it can be seen |
 | `assets/js/letters.js` | Builds a name out of tiles, for a shared picture that has not been painted yet |
 | `assets/js/colours.js` | The twelve colours a person can pick for their scarab |
-| `assets/js/crafts.js` | The six kinds of work, with their badges |
+| `assets/js/crafts.js` | The twelve categories people pick from, with the other words that find them |
 | `assets/js/me.js` | The account page |
 | `tools/weavers.mjs` | Writes the homepage's answers, the people's pages and the sitemap |
 | `tools/pictures.cjs` | Paints each person's scarab for sharing, and `assets/img/share.jpg`. Needs Playwright |
@@ -39,7 +39,7 @@ Then open http://localhost:8000. Opening the files directly will not work, becau
 
 This is for young builders who care about their careers. The owner decides who joins, and what they make is there for everyone to use. Only the owner adds people. Never add someone, or their LinkedIn, background or words, unless they gave it themselves.
 
-1. Add them to `data/weavers.json`. `crafts` come from Code, Design, Arabic, Testing, Money and Writing, and `colour` is the one they picked, from `assets/js/colours.js`. Each thing in `made` has the `problem`, `how` it is answered in a sentence, and the `code` file that does it. `cut` says where a long name may break, like `elfeki|muhammed`.
+1. Add them to `data/weavers.json`. `crafts` come from the twelve categories in `assets/js/crafts.js`, and `colour` is the one they picked, from `assets/js/colours.js`. Each thing in `made` has the `problem`, `how` it is answered in a sentence, and the `code` file that does it. `cut` says where a long name may break, like `elfeki|muhammed`.
 2. Run `node tools/weavers.mjs` (Node 20 or newer, nothing to install). Add `--check` to see whether the pages are current.
 3. Run `node tools/pictures.cjs their-slug` for the pictures they share, then `node tools/weavers.mjs` again. Without it, the shared picture is their name in plain tiles.
 4. Commit what both wrote.

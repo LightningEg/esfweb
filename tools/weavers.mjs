@@ -5,7 +5,7 @@ import { deflateSync } from 'node:zlib';
 import { TOOLS } from '../assets/js/weave.js';
 import { block, spells } from '../assets/js/letters.js';
 import { COLOURS, pair, swatches } from '../assets/js/colours.js';
-import { CRAFTS, badge } from '../assets/js/crafts.js';
+import { CRAFTS, FIRST, badge } from '../assets/js/crafts.js';
 const root = new URL('../', import.meta.url), SITE = 'https://egyptiansocialfabric.com/', ASK = 'https://discord.gg/fukkUs263W', NAMES = Object.values(CRAFTS).map((c) => c.name);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`), check = process.argv.includes('--check'), stale = [];
 const save = (path, body) => { const url = new URL(path, root), next = Buffer.from(body); if (existsSync(url) && readFileSync(url).equals(next)) return; if (check) return stale.push(path); mkdirSync(new URL('.', url), { recursive: true }); writeFileSync(url, next); console.log('wrote', path); };
@@ -49,7 +49,7 @@ for (const tool of Object.keys(REPOS)) {
 save('index.html', home);
 
 /* ---------- pages ---------- */
-const tools = (p) => [...new Set(p.made.map((m) => m.tool))], link = (up, u) => (/^https:/.test(u) ? esc(u) : up + u), does = (p) => `<ul class="does">${p.crafts.map((c) => `<li>${badge(key(c))}${c}</li>`).join('')}${p.openToWork ? '<li class="work">Open to work</li>' : ''}</ul>`;
+const tools = (p) => [...new Set(p.made.map((m) => m.tool))], link = (up, u) => (/^https:/.test(u) ? esc(u) : up + u), does = (p) => `<ul class="does">${p.crafts.map((c) => `<li>${badge(key(c))}${c}</li>`).join('')}</ul>`;
 const page = (up, { title, desc, url, image, robots = '', body, script = '' }) => `<!doctype html>
 <html lang="en">
 <head>
@@ -84,9 +84,9 @@ ${p.linkedin ? `<a class="btn" href="${esc(p.linkedin)}">LinkedIn</a>` : `<a cla
 save('weavers/index.html', page('../', { title: 'The weavers, Egyptian Social Fabric', desc: 'Everyone who finished something people can use, each with a painted scarab holding their name. Find yourself, or find someone by what they do.', url: SITE + 'weavers/', image: SITE + 'assets/img/share.jpg', script: '<script type="module" src="../assets/js/weavers.js"></script>\n', body: `<main class="people">
 <section class="first" id="first"><div class="names"><canvas aria-hidden="true"></canvas></div><div class="panel">
 <h1>The weavers <span lang="ar" dir="rtl">النسّاجين</span></h1>
-<div class="find"><label for="me">Find yourself</label><input id="me" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Your name"></div>
-<div class="found" id="found" role="status" hidden><p></p><div id="pick" hidden></div><div class="acts"></div></div>
-<div class="crafts" role="group" aria-label="Show people by what they do">${NAMES.map((c) => `<button type="button" data-craft="${key(c)}" aria-pressed="false">${badge(key(c))}${c}</button>`).join('')}</div>
+<div class="find"><label for="me">Find a weaver</label><input id="me" type="search" maxlength="40" autocomplete="off" spellcheck="false" placeholder="A name, or what they do"></div>
+<div class="crafts" role="group" aria-label="Show people by what they do">${NAMES.map((c, i) => `<button type="button" data-craft="${key(c)}" aria-pressed="false"${i < FIRST ? '' : ' hidden'}>${badge(key(c))}${c}</button>`).join('')}<button type="button" class="more" id="more" aria-expanded="false">More</button></div>
+<div class="found" id="found" role="status" hidden><p></p><div class="acts"></div></div>
 </div></section>
 <section class="all" aria-labelledby="ph"><h2 id="ph">Who made what</h2>
 <ul class="list" id="list">
@@ -119,7 +119,7 @@ save('me/index.html', page('../', { title: 'Your page, Egyptian Social Fabric', 
 <div><p><b>Your colour</b></p>${swatches('Your colour', 'gold')}</div>
 <div><p><b>What you do</b>, up to three.</p><div class="crafts" role="group" aria-label="What you do">${NAMES.map((c) => `<button type="button" data-craft="${c}" aria-pressed="false">${badge(key(c))}${c}</button>`).join('')}</div></div>
 <label>Your LinkedIn, shown next to everything you solve<input name="linkedin" type="url" maxlength="200" placeholder="https://www.linkedin.com/in/your-name"></label><label>Your background, in one line<input name="background" maxlength="160" placeholder="Accountant for eight years, now learning Python"></label><label>Your GitHub user name<input name="github" maxlength="39" autocapitalize="off"></label><label>Your words about what you made<textarea name="words" rows="3" maxlength="400"></textarea></label>
-<label class="check"><input type="checkbox" name="work">I’m open to work</label><label class="check"><input type="checkbox" name="shown">Show me on the cloth, where anyone can see it</label><button class="btn">Save</button></form><button type="button" class="link leave">Sign out</button></div>
+<label class="check"><input type="checkbox" name="shown">Show me on the cloth, where anyone can see it</label><button class="btn">Save</button></form><button type="button" class="link leave">Sign out</button></div>
 <p class="msg" id="msg" role="status" hidden></p><noscript><h1>Your place on the cloth</h1><p>This page needs JavaScript to sign you in.</p></noscript>
 </div></section>
 <section class="all" id="owner" hidden><h2>People asking to join</h2><form id="code"><label>Your authenticator code<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" required></label><button class="btn">Unlock</button></form><ul class="asks" id="asks"></ul></section>

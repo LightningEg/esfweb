@@ -7,6 +7,7 @@
 - Lightning tells a quick story in one place: a bank message logs itself, lands in the month's spending, and opens to your investments by risk. Step through it with three buttons.
 - Align opens on a line you'd write about yourself, like "I will conquer the impossible." Tap a habit and its picture shows what feeds that line. Nothing pulses.
 - Try your own name on a painted scarab, in your colour, in English or Arabic. Weavers' pages and the pictures they share use the same scarab.
+- Find a weaver by name or by what they do. There are twelve categories, and everyday words work too, in English and Arabic: "doctor" finds Health. "Open to work" is gone.
 - The library and "How a tool gets made" open as cards from any screen.
 - The homepage, Lightning's demo and the weavers' pages end with a way to reach us: hello@egyptiansocialfabric.com and Discord.
 - Accounts have their own database, separate from Lightning's, still switched off. Anyone can join as a member, only the owner makes a weaver, and a weaver chooses whether to be listed. It replaces asking for a place.
