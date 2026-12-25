@@ -41,9 +41,9 @@ for (const tool of Object.keys(REPOS)) {
   home = home.replace(new RegExp(`(<!-- ${tool} -->)[^]*?(<!-- /${tool} -->)`), (_, x, y) => x + '\n' + list + '\n' + y);
 }
 // While accounts are closed the homepage asks people to come and talk. Once they open, it asks them to make an account.
-// Someone already signed in on this phone sees "Your page" instead: Supabase keeps their session under this name.
+// Someone already signed in on this phone sees the person in their own colour, without the plus: Supabase keeps their session under this name.
 const either = '<span class="new">Create account</span><span class="mine">Your page</span>';
-const enter = (up) => (accounts.open ? `<a class="in new" href="${up}me/">Sign in</a><a class="enter" href="${up}me/">${either}</a><script>try{if(localStorage.getItem('sb-${new URL(accounts.url).hostname.split('.')[0]}-auth-token'))document.documentElement.classList.add('known')}catch{}</script>` : '');
+const enter = (up) => (accounts.open ? `<a class="enter" href="${up}me/" title="Your account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="7.5" r="4.5"/><path d="M1.5 22c0-5 3.5-8 8.5-8s8.5 3 8.5 8z"/><path class="new" d="M17.5 8h6M20.5 5v6"/></svg><span class="unseen">${either}</span></a><script>try{if(localStorage.getItem('sb-${new URL(accounts.url).hostname.split('.')[0]}-auth-token')){const d=document.documentElement,c=(localStorage.getItem('esf-hue')||'').split(' ');d.classList.add('known');if(c[1]){d.style.setProperty('--mg',c[0]);d.style.setProperty('--mt',c[1])}}}catch{}</script>` : '');
 const fillIn = (name, html) => { home = home.replace(new RegExp(`(<!-- ${name} -->)[^]*?(<!-- /${name} -->)`), (_, x, y) => x + html + y); };
 fillIn('enter', enter(''));
 fillIn('invite', accounts.open
