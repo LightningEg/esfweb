@@ -72,7 +72,7 @@ export function wall(c) {
     RISK.forEach(([name, own, was, now, fill, ink], i) => { const share = lerp(was, now, m), h = all * share / 100, k = back(span(g, 0.36 + (2 - i) * 0.14, 0.72 + (2 - i) * 0.14)), Y = y + (1 - k) * 420; y += h; if (k <= 0) return; box(c, -4, Y, cardX + 8, h + 1, INK); box(c, 0, Y + 2, cardX, h - 2, fill);
       const mid = Y + h / 2; if (i) { words(c, name, 16, mid - 2, { size: 17, weight: 600, fill: ink }); words(c, own, 16, mid + 17, { size: 14, fill: ink }); } else { const long = words(c, name, 16, Y + 32, { size: 17, weight: 600, fill: ink }); words(c, own, 26 + long, Y + 32, { size: 14, fill: ink }); } words(c, round(share) + '%', cardX - 16, mid + 12, { size: 35, face: HEAD, weight: 400, fill: ink, align: 'right' }); });
     // the share they said they wanted, and how far it has moved from it
-    if (m > 0 || t > 0.7) { const a = span(t, 0.7, 1.1), ty = top + all * RISK[0][2] / 100; c.save(); c.globalAlpha = a; c.strokeStyle = CREAM; c.lineWidth = 3; c.setLineDash([9, 7]); c.beginPath(); c.moveTo(-12, ty); c.lineTo(cardX + 12, ty); c.stroke(); c.restore(); words(c, 'Your target for high risk: 20%', 0, 14, { size: 14.5, weight: 600, fill: CREAM, alpha: a }); words(c, 'Stocks went up. You’re 6% over.', 0, 34, { size: 14.5, fill: GOLD, weight: 600, alpha: span(m, 0.7, 1) }); }
+    if (m > 0 || t > 0.7) { const a = span(t, 0.7, 1.1), ty = top + all * RISK[0][2] / 100; c.save(); c.globalAlpha = a; c.strokeStyle = CREAM; c.lineWidth = 3; c.setLineDash([9, 7]); c.beginPath(); c.moveTo(-12, ty); c.lineTo(cardX + 12, ty); c.stroke(); c.restore(); words(c, 'Your target for high risk: 20%', 0, 14, { size: 14.5, weight: 600, fill: CREAM, alpha: a }); words(c, 'Stocks went up. You’re 6 points over.', 0, 34, { size: 14.5, fill: GOLD, weight: 600, alpha: span(m, 0.7, 1) }); }
   }
   function lightning(W, H, R, beat, t, struck = 1) {
     const i = min(2, floor(beat)), g = beat - i; ground(W, H, grounds[i]);
@@ -88,7 +88,7 @@ export function wall(c) {
   }
 
   /* Align: one picture at a time, on plain paper */
-  const align = (W, H, R, glow, k = 1, clear = true) => { if (clear) ground(W, H, CREAM); glow.draw(c, R.x + R.w / 2, R.y + R.h / 2, min(R.w * 0.42, R.h * 0.47, 330), k); };
+  const align = (W, H, R, glow, k = 1, clear = true) => { if (clear) ground(W, H, CREAM); glow.draw(c, R.x + R.w / 2, R.y + R.h / 2, min(R.w * 0.42, R.h * 0.44, 330), k); };
   function toAlign(W, H, R, under, glow, f) {
     under(); const n = 3, r = H / n / 2, k = io(span(f, 0, 0.84)) , tips = [RED, BLUE, TEAL], h = H / n + 1, go = (fn) => rows(n, k, W, r + 12, (i, p, x) => fn(i, p, x));
     go((i, p, x) => { swept(c, i, x, i * H / n, h, W, r); c.strokeStyle = INK; c.lineWidth = 12; c.stroke(); }); go((i, p, x) => { swept(c, i, x, i * H / n, h, W, r); c.fillStyle = CREAM; c.fill(); });

@@ -5,7 +5,7 @@
 - The homepage is five screens. Scroll, and each picture turns into the next: the scarab opens a feather at a time, its sun rolls across to paint the promises, a bolt splits the cloth open for Lightning, Align's paper unrolls, and the cloth closes over to leave a place for your name.
 - Four promises replace three: Effective, Efficient, Localized and Accessible, all on one screen, in English and Arabic.
 - Lightning tells a quick story in one place: a bank message logs itself, lands in the month's spending, and opens to your investments by risk. Step through it with three buttons.
-- Align's pictures are painted. Nothing pulses.
+- Align opens on a line you'd write about yourself, like "I will conquer the impossible." Tap a habit and its picture shows what feeds that line. Nothing pulses.
 - Try your own name on a painted scarab, in your colour, in English or Arabic. Weavers' pages and the pictures they share use the same scarab.
 - The library and "How a tool gets made" open as cards from any screen.
 - The homepage, Lightning's demo and the weavers' pages end with a way to reach us: hello@egyptiansocialfabric.com and Discord.

@@ -78,7 +78,7 @@ ${script}</body>
 `;
 const row = (p) => `<li class="who" data-slug="${p.slug}" data-crafts="${p.crafts.map(key).join(' ')}" style="--p:${pair(p.colour).ground};--q:${pair(p.colour).thread}">
 <div><h3><a href="${p.slug}/">${esc(p.name)}</a></h3>${does(p)}${p.background ? `<p>${esc(p.background)}</p>` : ''}</div>
-<p class="for">${p.made.length} ${p.made.length === 1 ? 'piece' : 'pieces'}, in ${tools(p).map((t) => TOOLS[t].name).join(' and ')}</p>
+<p class="for">${p.made.length ? `${p.made.length} ${p.made.length === 1 ? 'piece' : 'pieces'}, in ${tools(p).map((t) => TOOLS[t].name).join(' and ')}` : 'Working on a first piece'}</p>
 ${p.linkedin ? `<a class="btn" href="${esc(p.linkedin)}">LinkedIn</a>` : `<a class="btn quiet" href="${p.slug}/">See the work</a>`}
 </li>`;
 save('weavers/index.html', page('../', { title: 'The weavers, Egyptian Social Fabric', desc: 'Everyone who finished something people can use, each with a painted scarab holding their name. Find yourself, or find someone by what they do.', url: SITE + 'weavers/', image: SITE + 'assets/img/share.jpg', script: '<script type="module" src="../assets/js/weavers.js"></script>\n', body: `<main class="people">
