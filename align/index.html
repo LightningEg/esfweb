@@ -59,9 +59,19 @@
   </section>
   <section id="get" data-s="end" style="--h:1.5">
     <div class="cap"><h2>Same dots. Now they line up.</h2><p>Tenets, vitals, habits and one honest number a night. That is the whole of Align.</p>
-      <p class="go"><a class="btn" href="../#align">Back to the library</a><a class="lnk" href="../weavers/">Who made it</a></p></div>
+      <p class="go"><a class="btn" href="../library/">Back to the library</a><button type="button" class="lnk" popovertarget="answers">What it answers</button><a class="lnk" href="../weavers/">Who made it</a></p></div>
   </section>
 </main>
+<div id="answers" popover role="dialog" aria-labelledby="ah"><button type="button" class="shut" popovertarget="answers" popovertargetaction="hide">Close</button><h2 id="ah">What it answers</h2>
+<!-- align -->
+<ul class="solved">
+<li><details><summary>What’s left to do today?</summary><p>Shows only what’s left. One tap marks it done, and it moves out of the way.</p><p class="by">Solved by <a href="../weavers/elfekimuhammed/">elfekimuhammed</a><a class="file" href="https://github.com/LightningEg/align/blob/main/model.js">model.js</a></p></details></li>
+<li><details><summary>When do I have to start, to finish tonight?</summary><p>Adds up how long the rest will take, and counts back from when your day ends.</p><p class="by">Solved by <a href="../weavers/elfekimuhammed/">elfekimuhammed</a><a class="file" href="https://github.com/LightningEg/align/blob/main/main.jsx">main.jsx</a></p></details></li>
+<li><details><summary>Who did I say I wanted to be?</summary><p>Turns each thing you stand for into a poster to read.</p><p class="by">Solved by <a href="../weavers/elfekimuhammed/">elfekimuhammed</a><a class="file" href="https://github.com/LightningEg/align/blob/main/Affirm.jsx">Affirm.jsx</a></p></details></li>
+<li><details><summary>How did I really do this month?</summary><p>Averages how you rated your days, and shows how much each thing you stand for added.</p><p class="by">Solved by <a href="../weavers/elfekimuhammed/">elfekimuhammed</a><a class="file" href="https://github.com/LightningEg/align/blob/main/breakdown.js">breakdown.js</a></p></details></li>
+</ul>
+<!-- /align -->
+<p><a href="https://github.com/LightningEg/align">All of Align’s code</a></p></div>
 <div id="labels"></div>
 <nav id="rail" aria-label="Chapters"></nav>
 <script src="../assets/js/align.js"></script>
