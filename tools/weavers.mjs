@@ -110,6 +110,7 @@ save('weavers/index.html', page('../', { title: 'The weavers, Egyptian Social Fa
 <div class="crafts" role="group" aria-label="Show people by what they do">${NAMES.map((c, i) => `<button type="button" data-craft="${key(c)}" aria-pressed="false"${i < FIRST ? '' : ' hidden'}>${badge(key(c))}${c}</button>`).join('')}<button type="button" class="more" id="more" aria-expanded="false">More</button></div>
 <div class="found" id="found" role="status" hidden><p></p><div class="acts"></div></div>
 </div></section>
+<div class="tape" aria-hidden="true"><i></i></div>
 <section class="all" aria-labelledby="ph"><h2 id="ph">Who made what</h2>
 <ul class="list" id="list">
 ${people.map(row).join('\n')}

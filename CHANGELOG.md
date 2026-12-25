@@ -1,6 +1,9 @@
 # Changelog
 
 ## 2026-12-25
+- A painted border of lotus flowers and blocks unrolls from papyrus where a new part begins, on the homepage and the weavers' page.
+- The opening has no buttons, so it leads straight into the story. Each tool's card has a button of its own: Lightning's leaf, Align's light, and a puzzle piece.
+- The promises' colours leave the page with the sun. They used to stop at the edge, still round, and jump to square.
 - A new footer: every place to go is a picture and its name, in three short lists, with Privacy and Terms among them.
 - A privacy notice and terms, in plain words, with the short version first. Every page links to them, and so does the sign-in card.
 - A new article in the library, "Pick something small enough to finish", on choosing a tool to build, with a five-question test for your own idea.
