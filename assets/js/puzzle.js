@@ -26,9 +26,10 @@ export function puzzle(calm) {
   return {
     ground: INK, dark: false, tell() {}, get done() { return t > 5 && abs(want - fit) < 0.01; },
     rest() { t = calm ? 99 : 0; }, begin() { t = calm ? 99 : 0; }, jump(at) { t = at; },
+    finish() { t = Math.max(t, 5.1); },
     // A finger or a mouse on the card puts the last piece in.
     touch(on) { want = on ? 1 : 0; }, get moving() { return abs(want - fit) > 0.004; },
-    move(dt, only) { if (!only) t += dt; fit = calm ? want : fit + (want - fit) * (1 - Math.exp(-dt * 8)); },
+    move(dt, only) { if (!only) t += dt; fit = calm ? want : fit + (want - fit) * (1 - Math.exp(-dt * 10)); },
     draw(c, W, H, R) {
       const S = min(R.w * 0.84, R.h * 0.84), s = S / N, x0 = R.x + (R.w - S) / 2, y0 = R.y + (R.h - S) / 2; if (S !== size) print(S);
       c.fillStyle = INK; c.fillRect(0, 0, W, H);

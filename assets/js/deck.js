@@ -29,6 +29,8 @@ export function deck(list, nav, calm) {
   // The card under the mouse goes first.
   for (const k of cards) { k.box.addEventListener('pointerenter', () => { k.over = true; }); k.box.addEventListener('pointerleave', () => { k.over = false; }); }
   for (const k of cards) if (k.show.touch) { k.box.addEventListener('pointerenter', () => k.show.touch(true)); k.box.addEventListener('pointerleave', () => k.show.touch(false)); k.box.addEventListener('focusin', () => k.show.touch(true)); k.box.addEventListener('focusout', () => k.show.touch(false)); }
+  // Pressing the puzzle puts its last piece in first, so a phone sees it too, and then opens what it leads to.
+  for (const k of cards) if (k.show.touch) $('.btn', k.box).addEventListener('click', (e) => { const next = e.currentTarget.popoverTargetElement; if (calm || !next) return; e.preventDefault(); k.show.finish(); k.show.touch(true); setTimeout(() => { if (!next.matches(':popover-open')) next.showPopover({ source: e.target }); k.show.touch(false); }, 850); });
   return { cards, measure, to, frame };
 }
 
