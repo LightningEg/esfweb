@@ -145,7 +145,7 @@ save('me/index.html', page('../', { title: 'Your page, Egyptian Social Fabric', 
 <p class="msg" id="told" role="status" hidden></p>
 <div class="acts ends"><button type="button" class="link leave">Sign out</button><button type="button" class="link" id="self">My own page</button></div></section>
 </main>` }));
-const today = /<lastmod>(.*?)</.exec(readFileSync(new URL('sitemap.xml', root), 'utf8'))[1], pages = ['', 'lightning/', 'align/', 'align/ar/', 'weavers/', ...people.map((p) => `weavers/${p.slug}/`)];
+const today = /<lastmod>(.*?)</.exec(readFileSync(new URL('sitemap.xml', root), 'utf8'))[1], pages = ['', 'library/', ...GUIDES.map((g) => `library/${g}/`), 'lightning/', 'align/', 'align/ar/', 'weavers/', ...people.map((p) => `weavers/${p.slug}/`)];
 save('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.map((p) => `<url><loc>${SITE}${p}</loc><lastmod>${today}</lastmod></url>`).join('')}</urlset>\n`);
 if (stale.length) { console.error('Out of date, run node tools/weavers.mjs:\n  ' + stale.join('\n  ')); process.exit(1); }
 console.log(`${people.length} ${people.length === 1 ? 'weaver' : 'weavers'}, ${people.reduce((n, p) => n + p.made.length, 0)} pieces`);
