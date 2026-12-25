@@ -1,0 +1,26 @@
+[
+  {
+    "slug": "elfekimuhammed",
+    "name": "elfekimuhammed",
+    "cut": "elfeki|muhammed",
+    "github": "elfekimuhammed",
+    "linkedin": "",
+    "crafts": ["Money", "Code", "Design"],
+    "background": "Works in finance. Started Lightning, Align and this fabric.",
+    "words": "",
+    "post": "",
+    "openToWork": false,
+    "made": [
+      { "tool": "lightning", "craft": "Money", "what": "Safe to spend", "problem": "How much can I spend before payday?", "url": "lightning/" },
+      { "tool": "align", "craft": "Design", "what": "Today", "problem": "What’s left to do today?", "url": "align/" },
+      { "tool": "lightning", "craft": "Money", "what": "Purchase advice", "problem": "Can I buy this and still be fine?", "url": "lightning/" },
+      { "tool": "align", "craft": "Code", "what": "Planned time", "problem": "When do I have to start, to finish tonight?", "url": "align/" },
+      { "tool": "lightning", "craft": "Code", "what": "Reimbursements", "problem": "What does work still owe me?", "url": "lightning/" },
+      { "tool": "lightning", "craft": "Money", "what": "Gam’eya", "problem": "Is my gam’eya covered this month?", "url": "lightning/" },
+      { "tool": "align", "craft": "Design", "what": "Affirmations", "problem": "Who did I say I wanted to be?", "url": "align/" },
+      { "tool": "lightning", "craft": "Money", "what": "Zakat", "problem": "How much zakat do I owe?", "url": "lightning/" },
+      { "tool": "align", "craft": "Code", "what": "Analysis", "problem": "How did I really do this month?", "url": "align/" },
+      { "tool": "lightning", "craft": "Money", "what": "Gold", "problem": "What is my gold worth today?", "url": "lightning/" }
+    ]
+  }
+]
