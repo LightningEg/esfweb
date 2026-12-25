@@ -6,6 +6,7 @@ import { TOOLS } from '../assets/js/weave.js';
 import { block, spells } from '../assets/js/letters.js';
 import { COLOURS, pair, swatches } from '../assets/js/colours.js';
 import { CRAFTS, FIRST, badge } from '../assets/js/crafts.js';
+import { privacy, terms, UPDATED } from './legal.mjs';
 const root = new URL('../', import.meta.url), SITE = 'https://egyptiansocialfabric.com/', ASK = 'https://discord.gg/fukkUs263W', NAMES = Object.values(CRAFTS).map((c) => c.name);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`), check = process.argv.includes('--check'), stale = [];
 const save = (path, body) => { const url = new URL(path, root), next = Buffer.from(body); if (existsSync(url) && readFileSync(url).equals(next)) return; if (check) return stale.push(path); mkdirSync(new URL('.', url), { recursive: true }); writeFileSync(url, next); console.log('wrote', path); };
@@ -40,6 +41,20 @@ for (const tool of Object.keys(REPOS)) {
   const rows = people.flatMap((p) => p.made.filter((m) => m.tool === tool && m.problem).map((m) => ({ ...m, p }))), list = `<ul class="solved">\n${rows.map((m) => `<li><details><summary>${esc(m.problem)}</summary><p>${esc(m.how || m.what)}</p><p class="by">Solved by <a href="../weavers/${m.p.slug}/">${esc(m.p.name)}</a>${m.p.linkedin ? `<a class="in" href="${esc(m.p.linkedin)}">LinkedIn</a>` : ''}${m.code ? `<a class="file" href="https://github.com/LightningEg/${REPOS[tool]}/blob/main/${esc(m.code)}">${esc(m.code.split('/').pop())}</a>` : ''}</p></details></li>`).join('\n')}\n</ul>`;
   const file = `${tool}/index.html`; save(file, readFileSync(new URL(file, root), 'utf8').replace(new RegExp(`(<!-- ${tool} -->)[^]*?(<!-- /${tool} -->)`), (_, x, y) => x + '\n' + list + '\n' + y));
 }
+/* ---------- the bottom of every page: a picture and a link for each place to go ---------- */
+const DISCORD = '<path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/>';
+const FOOT = (up) => [
+  ['Made here', [['Lightning', `${up}lightning/`, 'cream', `<img src="${up}assets/img/lightning-mark.svg" alt="" width="24" height="24">`], ['Align', `${up}align/`, 'full', `<img src="${up}assets/img/align-logo.svg" alt="" width="44" height="44">`], ['Library', `${up}library/`, 'blue', '<path d="M3 4h5v16H3zM8 4h5v16H8z"/><path d="m14 5 4.6-1.2 4 15-4.6 1.2z"/>']]],
+  ['Talk to us', [['Discord', ASK, 'teal', DISCORD], ['Email', 'mailto:hello@egyptiansocialfabric.com', 'red', '<path d="M2 4h20v16H2z"/><path d="m2 6 10 8L22 6" class="l"/>'], ['Feedback', 'mailto:feedback@egyptiansocialfabric.com', 'gold', '<path d="M2 3h20v14H11l-6 5v-5H2z"/><path d="M12 6v5M12 13v2" class="l"/>']]],
+  ['Good to know', [['Weavers', `${up}weavers/`, 'gold', '<circle cx="12" cy="7.5" r="4.5"/><path d="M3.5 22c0-5 3.5-8 8.5-8s8.5 3 8.5 8z"/>'], ['Privacy', `${up}privacy/`, 'teal', '<path d="M4 10h16v12H4z"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3" class="o"/><path d="M12 14v4" class="l"/>'], ['Terms', `${up}terms/`, 'cream', '<path d="M4 2h16v20H4z"/><path d="M8 7h8M8 11h8M8 17c2-3 3 2 5-1l3 1" class="l"/>']]]
+];
+const foot = (up) => `<footer>
+<a class="esf" href="${up || './'}"><img src="${up}assets/img/esf-lockup-horizontal-white.svg" alt="Egyptian Social Fabric, النسيج الاجتماعي المصري" width="291" height="84"></a>
+<nav aria-label="Footer">${FOOT(up).map(([name, links]) => `
+<div><h2>${name}</h2><ul>${links.map(([t, href, dye, art]) => `<li><a href="${href}"${href.startsWith('mailto:') ? ` title="${href.slice(7)}"` : ''}><i class="${dye}">${art[1] === 'i' ? art : `<svg viewBox="0 0 24 24" aria-hidden="true">${art}</svg>`}</i>${t}</a></li>`).join('')}</ul></div>`).join('')}
+</nav>
+</footer>`;
+
 let home = readFileSync(new URL('index.html', root), 'utf8');
 // While accounts are closed the homepage asks people to come and talk. Once they open, it asks them to make an account.
 // Someone already signed in on this phone sees the person in their own colour, without the plus: Supabase keeps their session under this name.
@@ -53,12 +68,12 @@ fillIn('invite', accounts.open
 fillIn('seat', accounts.open
   ? `<div class="acts"><a class="btn" href="me/" data-door>${either}</a><button type="button" class="btn quiet" popovertarget="how">How it works</button></div><p class="have new">Already have one? <a href="me/" data-door>Sign in</a></p>`
   : `<div class="acts"><a class="btn" href="${ASK}">Take a seat</a><button type="button" class="btn quiet" popovertarget="how">How it works</button></div>`);
-save('index.html', home);
+const under = (html, up) => html.replace(/<footer>[^]*?<\/footer>/, () => foot(up));
+save('index.html', under(home, ''));
 // These are written by hand; only the account button in their top bar is filled in here.
 const GUIDES = ['pick-something-small'];
-for (const file of ['library/index.html', 'lightning/index.html', ...GUIDES.map((g) => `library/${g}/index.html`)]) save(file, readFileSync(new URL(file, root), 'utf8').replace(/(<!-- enter -->)[^]*?(<!-- \/enter -->)/, (_, x, y) => x + enter('../'.repeat(file.split('/').length - 1)) + y));
+for (const file of ['library/index.html', 'lightning/index.html', ...GUIDES.map((g) => `library/${g}/index.html`)]) { const up = '../'.repeat(file.split('/').length - 1); save(file, under(readFileSync(new URL(file, root), 'utf8').replace(/(<!-- enter -->)[^]*?(<!-- \/enter -->)/, (_, x, y) => x + enter(up) + y), up)); }
 
-/* ---------- pages ---------- */
 const tools = (p) => [...new Set(p.made.map((m) => m.tool))], link = (up, u) => (/^https:/.test(u) ? esc(u) : up + u), does = (p) => `<ul class="does">${p.crafts.map((c) => `<li>${badge(key(c))}${c}</li>`).join('')}</ul>`;
 const SHARE = 'A painted scarab under a sun, beside the words: Solve it once, for everyone.';
 const page = (up, { title, desc, url, image, alt = SHARE, robots = '', data = null, style = '', body, script = '' }) => `<!doctype html>
@@ -79,16 +94,7 @@ const page = (up, { title, desc, url, image, alt = SHARE, robots = '', data = nu
 <body>
 <header class="bar"><a href="${up}"><img src="${up}assets/img/esf-lockup-compact-white.svg" alt="Egyptian Social Fabric" width="249" height="26"></a><nav aria-label="Main"><a href="${up}library/">Library</a><a href="${up}weavers/">Weavers</a>${enter(up)}</nav></header>
 ${body}
-<footer>
-<a class="esf" href="${up || './'}"><img src="${up}assets/img/esf-lockup-horizontal-white.svg" alt="Egyptian Social Fabric, النسيج الاجتماعي المصري" width="291" height="84"></a>
-<nav aria-label="Footer"><ul class="icons">
-<li><a href="${up}lightning/"><i><img src="${up}assets/img/lightning-mark.svg" alt="" width="26" height="26"></i>Lightning</a></li>
-<li><a href="${up}align/"><i class="full"><img src="${up}assets/img/align-logo.svg" alt="" width="52" height="52"></i>Align</a></li>
-<li><a href="mailto:hello@egyptiansocialfabric.com" title="hello@egyptiansocialfabric.com"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20v16H2z"/><path d="m2 6 10 8L22 6" class="l"/></svg></i>Email</a></li>
-<li><a href="mailto:feedback@egyptiansocialfabric.com" title="feedback@egyptiansocialfabric.com"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h20v14H11l-6 5v-5H2z"/><path d="M12 6v5M12 13v2" class="l"/></svg></i>Feedback</a></li>
-<li><a href="https://discord.gg/fukkUs263W"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></i>Discord</a></li>
-</ul></nav>
-</footer>
+${foot(up)}
 ${script}</body>
 </html>
 `;
@@ -123,10 +129,19 @@ for (const p of people) {
 <div>${p.made.length ? `<h2>Signed by ${esc(p.name)}</h2><ul class="pieces">${p.made.map((m) => `<li><a href="${link('../../', m.url)}">${badge(key(m.craft))}<span><b>${esc(m.problem || m.what)}</b>${esc(m.what)}, in ${TOOLS[m.tool].name}</span></a></li>`).join('')}</ul>` : ''}<div class="acts" style="margin-top:26px"><a class="btn quiet" href="../">Meet the weavers</a></div></div></section>
 </main>` }));
 }
+for (const [slug, p] of Object.entries({ privacy, terms })) save(`${slug}/index.html`, page('../', { title: `${p.title}, Egyptian Social Fabric`, desc: p.desc, url: `${SITE}${slug}/`, image: SITE + 'assets/img/share.jpg', body: `<main class="legal">
+<header><h1>${p.title} <span lang="ar" dir="rtl">${p.arabic}</span></h1><p>Last updated <time datetime="${UPDATED}">${UPDATED}</time>. The short version:</p></header>
+<ul class="four">
+${p.short.map(([a, b, c]) => `<li><b>${a}</b> <b lang="ar" dir="rtl">${b}</b><p>${c}</p></li>`).join('\n')}
+</ul>
+<div class="sheet">
+${p.text.map(([h, all]) => `<section><h2>${h}</h2>${all.map((t) => `<p>${t}</p>`).join('')}</section>`).join('\n')}
+</div>
+</main>` }));
 save('me/index.html', page('../', { title: 'Your page, Egyptian Social Fabric', desc: 'Sign in, and keep your name and your colour.', url: SITE + 'me/', image: SITE + 'assets/img/share.jpg', robots: '\n<meta name="robots" content="noindex">', style: '\n<link rel="stylesheet" href="../assets/css/me.css">', script: '<script type="module" src="../assets/js/me.js"></script>\n', body: `<main class="you">
 <section class="first" id="first"><div class="names"><canvas aria-hidden="true"></canvas></div><div class="panel">
 <div class="state" id="soon" hidden><h1>Accounts open soon</h1><p>You’ll keep your name and your colour here. Until then, come and say hello.</p><div class="acts"><a class="btn" href="${ASK}">Talk to us on Discord</a><a class="btn quiet" href="../weavers/">See the weavers</a></div></div>
-<div class="state" id="out" hidden><h1>Take your seat.</h1><p>New here or coming back, you start the same way. We keep your email, your name and your colour, and nothing about you is public.</p><div class="acts wide"><button type="button" class="btn" data-provider="google">Continue with Google</button><button type="button" class="btn quiet" data-provider="github">Continue with GitHub</button></div></div>
+<div class="state" id="out" hidden><h1>Take your seat.</h1><p>New here or coming back, you start the same way. Nothing about you is public.</p><div class="acts wide"><button type="button" class="btn" data-provider="google">Continue with Google</button><button type="button" class="btn quiet" data-provider="github">Continue with GitHub</button></div><p class="agree">By continuing, you agree to the <a href="../terms/">terms</a> and the <a href="../privacy/">privacy notice</a>.</p></div>
 <div class="state" id="in" hidden><h1 class="unseen">Your page</h1><p class="role" id="role"></p><p id="public"></p>
 <button type="button" class="switch weaver" id="listed" role="switch" aria-checked="false"><span><b>Show me on the site</b>Anyone can see your name, work and links.</span><i></i></button>
 <form id="mine"><label>Name<input name="name" minlength="2" maxlength="40" autocomplete="name" required></label>
