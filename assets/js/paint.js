@@ -1,7 +1,7 @@
 // The paint box: flat colour, an ink line around it, and the shapes the whole site is painted with.
 // Everything draws on an ordinary 2D canvas, so it looks the same on every phone.
 import { SHAPES } from './emblem.js';
-export const RED = '#B8331F', BLUE = '#14307F', TEAL = '#1C9C93', GOLD = '#F3B43F', CREAM = '#FBF0DA', INK = '#1A0F0C', GREEN = '#0F7F6C';
+export const RED = '#B8331F', BLUE = '#14307F', TEAL = '#1C9C93', GOLD = '#F3B43F', CREAM = '#FBF0DA', INK = '#1A0F0C';
 const { PI, sin, cos, min, max, ceil } = Math, TAU = PI * 2;
 export const clamp = (v, a = 0, b = 1) => min(b, max(a, v)), lerp = (a, b, k) => a + (b - a) * k;
 export const io = (k) => (k < 0.5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2), out = (k) => 1 - (1 - k) ** 3, back = (k) => 1 + 2.4 * (k - 1) ** 3 + 1.4 * (k - 1) ** 2;
@@ -54,14 +54,17 @@ export function ring(c, { x, y, w, h, name, fill = BLUE, edge = GOLD, text = CRE
   c.restore();
 }
 
-/* ---------- the bolt ---------- */
-const BOLT = [[0.134, 0], [-0.231, 0.509], [-0.045, 0.509], [-0.18, 1], [0.227, 0.367], [0.027, 0.367], [0.231, 0]];
-export const CRACK = [[0.182, -0.2], [0.182, 0], [-0.075, 0.438], [0.071, 0.438], [-0.18, 1], [-0.26, 1.2]];
-export function bolt(c, x, y, h, fill = GOLD, line = 0, stretch = 1) { c.beginPath(); BOLT.forEach(([a, b], i) => c[i ? 'lineTo' : 'moveTo'](x + a * h * stretch, y + b * h)); c.closePath(); if (line) { c.lineJoin = 'round'; c.lineWidth = line * 2; c.strokeStyle = INK; c.stroke(); } c.fillStyle = fill; c.fill(); }
-// Colour that arrives behind a bolt-shaped edge, from the left. k 0 to 1.
-export function wipe(c, W, H, k, fill, edge = GOLD) {
-  if (k <= 0) return false; const a = W * 0.16 + 40, x = lerp(-a * 1.6, W + a, k), go = (d) => { c.beginPath(); c.moveTo(-10, -10); c.lineTo(x + a + d, -10); c.lineTo(x + a * 0.1 + d, H * 0.44); c.lineTo(x + a * 0.6 + d, H * 0.44); c.lineTo(x - a * 0.4 + d, H + 10); c.lineTo(-10, H + 10); c.closePath(); };
-  if (k < 1) { go(a * 0.42); c.fillStyle = INK; c.fill(); go(a * 0.42 - 5); c.fillStyle = edge; c.fill(); go(5); c.fillStyle = INK; c.fill(); } go(0); c.fillStyle = fill; c.fill(); return true;
+/* ---------- Lightning's mark ---------- */
+// The two leaves of its logo, from the supplied files, in the supplied colours. Never redrawn, recoloured or stretched. `gap` is how far apart they still are.
+const LEAF = ['M100 10 C100 3 94 -1 88 2.5 L50 22 C19 37.5 0 66 0 105 L0 196 C0 221 20 231 41 219 L100 190 Z', 'M0 138.5 L100 90 L100 190 L41 219 C20 231 0 221 0 196 Z']; let leaf = null;
+export const NILE = '#0A2442', AZURE = '#3D8FF0', MEADOW = '#22B985', ROSE = '#E68CA8';
+export function mark(c, x, y, h, gap = [0, 0], night = true) {
+  leaf ||= LEAF.map((d) => new Path2D(d)); const s = h / 280; [night ? [AZURE, '#5AA9FF'] : ['#0B6DD6', '#3A93EB'], night ? [MEADOW, '#3FCB93'] : ['#14A874', '#4CC593']].forEach((dyes, side) => { const d = side ? 1 : -1; c.save(); c.translate(x + d * gap[0], y + d * gap[1]); c.scale(s, s); if (side) c.rotate(PI); c.translate(-100, -140); leaf.forEach((p, i) => { c.fillStyle = dyes[i]; c.fill(p); }); c.restore(); });
+}
+// Colour that rises from the bottom on the angle of the leaves, with one band of each leaf ahead of it. k 0 to 1.
+export function wipe(c, W, H, k, fill) {
+  if (k <= 0) return; const tilt = W * 0.485, band = max(16, H * 0.035), y = lerp(H + tilt, -band * 2.2, k), go = (up, dye) => { c.beginPath(); c.moveTo(-2, y - up); c.lineTo(W + 2, y - up - tilt); c.lineTo(W + 2, H + 2); c.lineTo(-2, H + 2); c.closePath(); c.fillStyle = dye; c.fill(); };
+  if (k < 1) { go(band * 2, MEADOW); go(band, AZURE); } go(0, fill);
 }
 
 /* ---------- cloth ---------- */

@@ -39,7 +39,7 @@
 </div></section>
 
 <section class="scene" id="lightning" aria-labelledby="l"><div class="in">
-<div class="say"><h2 id="l">Lightning</h2>
+<div class="say"><h2 id="l" class="logo"><img src="assets/img/lightning-lockup-white.svg" alt="Lightning" width="565" height="140"><img src="assets/img/lightning-lockup-flat.svg" alt="" width="565" height="140" class="day"></h2>
 <ol class="beats" id="beats"><li>Your bank texts. Lightning logs it.</li><li>You see where it all goes.</li><li>And your investments, by risk.</li></ol></div>
 <div class="room"></div>
 <div class="do"><div class="steps need" id="steps" role="group" aria-label="Lightning, step by step"><button type="button">Log</button><button type="button">Analyse</button><button type="button">Invest</button></div>
@@ -47,11 +47,10 @@
 </div></section>
 
 <section class="scene" id="align" aria-labelledby="a"><div class="in">
-<div class="say"><h2 id="a">Align</h2><p class="lead">You write who you want to be.</p><p class="ask" id="word" role="status">I will be unbreakable.</p></div>
+<div class="say"><h2 id="a" class="logo"><img src="assets/img/align-logo.svg" alt="" width="34" height="34">Align</h2><p class="lead">Have the answer before the excuse.</p><p class="ask" id="word" role="status">I will be unbreakable.</p></div>
 <div class="room"></div>
-<div class="do"><p class="word" id="why"></p>
-<div class="steps habits need" id="habits" role="group" aria-label="What did you do today?"></div>
-<div class="acts"><a class="btn" href="align/">See how</a></div></div>
+<div class="do"><p class="word" id="why" role="status"></p>
+<div class="acts"><button type="button" class="btn need" id="tap">See how</button><a class="btn quiet" href="align/">Watch the whole story</a></div></div>
 </div></section>
 
 <section class="scene" id="join" aria-labelledby="j"><div class="in">
@@ -75,6 +74,7 @@
 </ol>
 <h3>Three seats</h3>
 <dl><div><dt>Guest</dt><dd>Works on a first piece, with a weaver beside them. Show us one thing you’ve made, in code or not.</dd></div><div><dt>Weaver <span lang="ar" dir="rtl">نسّاج</span></dt><dd>Sits at the Table, helps choose what gets built, and brings guests. Finish one piece.</dd></div><div><dt>Keeper</dt><dd>Looks after one tool and decides what goes into it. Say you’ll do it.</dd></div></dl>
+<p class="by">Questions about joining? <a href="mailto:weavers@egyptiansocialfabric.com">weavers@egyptiansocialfabric.com</a></p>
 <div class="acts"><a class="btn" href="https://discord.gg/fukkUs263W">Take a seat</a></div>
 </div>
 
@@ -109,9 +109,10 @@
 </div>
 
 <footer>
-<section aria-labelledby="ct"><h2 id="ct">Talk to us</h2><p>Questions, ideas or something not working? Write to us.</p>
-<ul><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20v16H2z"/><path d="m2 6 10 8L22 6" class="l"/></svg><span>Email</span><a href="mailto:hello@egyptiansocialfabric.com">hello@egyptiansocialfabric.com</a></li>
-<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h20v14H11l-6 5v-5H2z"/><path d="M7 8h10M7 12h6" class="l"/></svg><span>Chat</span><a href="https://discord.gg/fukkUs263W">Discord</a></li></ul></section>
+<section aria-labelledby="ct"><h2 id="ct">Talk to us</h2>
+<ul><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20v16H2z"/><path d="m2 6 10 8L22 6" class="l"/></svg><span>Say hello</span><a href="mailto:hello@egyptiansocialfabric.com">hello@egyptiansocialfabric.com</a></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2h16v20H4z"/><path d="M8 8h8M8 12h8M8 16h4" class="l"/></svg><span>Tell us what to fix</span><a href="mailto:feedback@egyptiansocialfabric.com">feedback@egyptiansocialfabric.com</a></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h20v14H11l-6 5v-5H2z"/><path d="M7 8h10M7 12h6" class="l"/></svg><span>Talk with everyone</span><a href="https://discord.gg/fukkUs263W">Discord</a></li></ul></section>
 <div><img src="assets/img/esf-lockup-horizontal-white.svg" alt="Egyptian Social Fabric, النسيج الاجتماعي المصري" width="291" height="84"><nav aria-label="Footer"><a href="lightning/">Lightning</a><a href="align/">Align</a><a href="weavers/">Weavers</a></nav></div>
 </footer>
 <script type="module" src="assets/js/home.js"></script>

@@ -1,18 +1,15 @@
-// The categories people pick from, up to three each, and how others find them. The first five always show; the rest wait behind More.
+// The kinds of work people did, up to three each, and how others ask for them. The first five always show; the rest wait behind More.
 // `also` holds other words someone may search with. Each has a badge drawn on seven by seven tiles, the same everywhere. Colour belongs to the person, not to the work.
 export const CRAFTS = {
-  code: { name: 'Code', icon: '......./..#.#../.#...#./#.....#/.#...#./..#.#../.......', also: 'developer programming software app web برمجة كود مبرمج' },
-  design: { name: 'Design', icon: '#####../#...#../#.#####/#.#.#.#/#####.#/..#...#/..#####', also: 'designer ui ux drawing brand تصميم مصمم' },
-  money: { name: 'Money', icon: '..###../.#...#./#..#..#/#.###.#/#..#..#/.#...#./..###..', also: 'finance accounting accountant banking investing فلوس محاسبة مالية' },
-  arabic: { name: 'Arabic', icon: '..####./.#...../..###../.#...../#....../#.....#/.#####.', also: 'translation language عربي ترجمة' },
-  data: { name: 'Data', icon: '......#/......#/...#..#/...#..#/#..#..#/#..#..#/#######', also: 'analysis analyst statistics charts بيانات تحليل' },
-  ai: { name: 'AI', icon: '...#.../...#.../..###../#######/..###../...#.../...#...', also: 'artificial intelligence machine learning ذكاء اصطناعي' },
-  testing: { name: 'Testing', icon: '......./......#/.....##/#...##./##.##../.###.../..#....', also: 'tester quality bugs اختبار تجربة' },
-  writing: { name: 'Writing', icon: '#######/......./#####../......./#######/......./###....', also: 'writer copy editor كتابة كاتب' },
-  marketing: { name: 'Marketing', icon: '.....##/..#####/#######/#######/..#####/.#...##/.#.....', also: 'sales growth social media تسويق' },
-  law: { name: 'Law', icon: '...#.../#######/.#.#.#./#.###.#/###.###/...#.../.#####.', also: 'lawyer legal contracts قانون محامي' },
-  health: { name: 'Health', icon: '..###../..###../#######/#######/#######/..###../..###..', also: 'doctor medicine nurse pharmacist صحة طب دكتور' },
-  teaching: { name: 'Teaching', icon: '...#.../.#####./#######/.#####./.#...#./.#####./.......', also: 'teacher education school تعليم مدرس' }
+  product: { name: 'Product', icon: '...#.../..###../.#####./#######/.#####./..###../...#...', also: 'idea ideas feature features plan planning owner manager founder runs started decides فكرة أفكار منتج ميزة صاحب' },
+  design: { name: 'Design', icon: '#####../#...#../#.#####/#.#.#.#/#####.#/..#...#/..#####', also: 'designer designed ui ux ui/ux interface screen screens look logo icon icons brand drawing animation تصميم مصمم صمم شكل شاشات لوجو' },
+  code: { name: 'Code', icon: '......./..#.#../.#...#./#.....#/.#...#./..#.#../.......', also: 'coder coded coding developer dev developed engineer programmer programming software built android windows web website برمجة برمج كود مبرمج مطور' },
+  writing: { name: 'Writing', icon: '#######/......./#####../......./#######/......./###....', also: 'writer wrote words text copy arabic translation translator translated language docs كتابة كاتب كتب عربي ترجمة ترجم كلام' },
+  testing: { name: 'Testing', icon: '......./......#/.....##/#...##./##.##../.###.../..#....', also: 'tester tested tests bugs bug quality qa اختبار تجربة جرب مشاكل' },
+  research: { name: 'Research', icon: '.####../#....#./#....#./#....#./.####../....##./.....##', also: 'researcher researched interviews users rules sources بحث باحث' },
+  data: { name: 'Data', icon: '......#/......#/...#..#/...#..#/#..#..#/#..#..#/#######', also: 'prices analysis analyst numbers charts statistics بيانات أرقام أسعار تحليل' },
+  marketing: { name: 'Marketing', icon: '.....##/..#####/#######/#######/..#####/.#...##/.#.....', also: 'marketer promotion ads launch social media growth تسويق إعلانات' },
+  community: { name: 'Community', icon: '.##.##./.##.##./......./#######/#######/#.###.#/..###..', also: 'discord events support help answers مجتمع دعم مساعدة' }
 };
 export const FIRST = 5;
 export const icon = (key) => CRAFTS[key].icon.split('/');

@@ -20,16 +20,17 @@ Then open http://localhost:8000. Opening the files directly will not work, becau
 | `data/accounts.json` | Whether accounts are open, and the public address of the database |
 | `supabase/migrations/` | The rules for accounts: who can see, change and approve what |
 | `assets/css/painted.css` | The look: flat colour, ink lines, and how the scenes stack |
-| `assets/js/paint.js` | The paint box: the colours, the scarab with its feathers, the sun, the name ring, the bolt and the cloth |
+| `assets/js/paint.js` | The paint box: the colours, the scarab with its feathers, the sun, the name ring, Lightning's mark and the cloth |
 | `assets/js/wall.js` | The five scenes, and how each one turns into the next |
-| `assets/js/home.js` | Picks the scene from the scroll, runs Lightning's three steps and Align's habits, and the library's search |
-| `assets/js/light.js` | Align's pictures, and which habit turns into what |
+| `assets/js/home.js` | Picks the scene from the scroll, runs Lightning's three steps and Align's button, and the library's search |
+| `assets/js/poster.js` | Align's scene: each excuse, the line it becomes, and the habit behind it, all from one swarm of dots |
+| `assets/js/bust.js` | The person the dots line up into, the same one as in Align's story |
 | `assets/js/emblem.js` | The emblem's shapes, one by one |
 | `assets/js/portrait.js` | One person's scarab on the weavers', person and account pages |
 | `assets/js/stage.js` | Runs a drawing only while it can be seen |
 | `assets/js/letters.js` | Builds a name out of tiles, for a shared picture that has not been painted yet |
 | `assets/js/colours.js` | The twelve colours a person can pick for their scarab |
-| `assets/js/crafts.js` | The twelve categories people pick from, with the other words that find them |
+| `assets/js/crafts.js` | The nine kinds of work people pick from, with the other words that find them |
 | `assets/js/me.js` | The account page |
 | `tools/weavers.mjs` | Writes the homepage's answers, the people's pages and the sitemap |
 | `tools/pictures.cjs` | Paints each person's scarab for sharing, and `assets/img/share.jpg`. Needs Playwright |
@@ -39,7 +40,7 @@ Then open http://localhost:8000. Opening the files directly will not work, becau
 
 This is for young builders who care about their careers. The owner decides who joins, and what they make is there for everyone to use. Only the owner adds people. Never add someone, or their LinkedIn, background or words, unless they gave it themselves.
 
-1. Add them to `data/weavers.json`. `crafts` come from the twelve categories in `assets/js/crafts.js`, and `colour` is the one they picked, from `assets/js/colours.js`. Each thing in `made` has the `problem`, `how` it is answered in a sentence, and the `code` file that does it. `cut` says where a long name may break, like `elfeki|muhammed`.
+1. Add them to `data/weavers.json`. `crafts` come from the nine kinds of work in `assets/js/crafts.js`, and `colour` is the one they picked, from `assets/js/colours.js`. Each thing in `made` has the `problem`, `how` it is answered in a sentence, and the `code` file that does it. `cut` says where a long name may break, like `elfeki|muhammed`.
 2. Run `node tools/weavers.mjs` (Node 20 or newer, nothing to install). Add `--check` to see whether the pages are current.
 3. Run `node tools/pictures.cjs their-slug` for the pictures they share, then `node tools/weavers.mjs` again. Without it, the shared picture is their name in plain tiles.
 4. Commit what both wrote.

@@ -68,9 +68,10 @@ const page = (up, { title, desc, url, image, robots = '', body, script = '' }) =
 <header class="bar"><a href="${up}"><img src="${up}assets/img/esf-lockup-compact-white.svg" alt="Egyptian Social Fabric" width="249" height="26"></a><nav aria-label="Main"><a href="${up}#library">Library</a><a href="${up}weavers/">Weavers</a>${accounts.open ? `<a href="${up}me/">You</a>` : ''}</nav></header>
 ${body}
 <footer>
-<section aria-labelledby="ct"><h2 id="ct">Talk to us</h2><p>Questions, ideas or something not working? Write to us.</p>
-<ul><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20v16H2z"/><path d="m2 6 10 8L22 6" class="l"/></svg><span>Email</span><a href="mailto:hello@egyptiansocialfabric.com">hello@egyptiansocialfabric.com</a></li>
-<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h20v14H11l-6 5v-5H2z"/><path d="M7 8h10M7 12h6" class="l"/></svg><span>Chat</span><a href="https://discord.gg/fukkUs263W">Discord</a></li></ul></section>
+<section aria-labelledby="ct"><h2 id="ct">Talk to us</h2>
+<ul><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20v16H2z"/><path d="m2 6 10 8L22 6" class="l"/></svg><span>Say hello</span><a href="mailto:hello@egyptiansocialfabric.com">hello@egyptiansocialfabric.com</a></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2h16v20H4z"/><path d="M8 8h8M8 12h8M8 16h4" class="l"/></svg><span>Tell us what to fix</span><a href="mailto:feedback@egyptiansocialfabric.com">feedback@egyptiansocialfabric.com</a></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h20v14H11l-6 5v-5H2z"/><path d="M7 8h10M7 12h6" class="l"/></svg><span>Talk with everyone</span><a href="https://discord.gg/fukkUs263W">Discord</a></li></ul></section>
 <div><img src="${up}assets/img/esf-lockup-horizontal-white.svg" alt="Egyptian Social Fabric, النسيج الاجتماعي المصري" width="291" height="84"><nav aria-label="Footer"><a href="${up}lightning/">Lightning</a><a href="${up}align/">Align</a><a href="${up}weavers/">Weavers</a></nav></div>
 </footer>
 ${script}</body>
@@ -84,7 +85,7 @@ ${p.linkedin ? `<a class="btn" href="${esc(p.linkedin)}">LinkedIn</a>` : `<a cla
 save('weavers/index.html', page('../', { title: 'The weavers, Egyptian Social Fabric', desc: 'Everyone who finished something people can use, each with a painted scarab holding their name. Find yourself, or find someone by what they do.', url: SITE + 'weavers/', image: SITE + 'assets/img/share.jpg', script: '<script type="module" src="../assets/js/weavers.js"></script>\n', body: `<main class="people">
 <section class="first" id="first"><div class="names"><canvas aria-hidden="true"></canvas></div><div class="panel">
 <h1>The weavers <span lang="ar" dir="rtl">النسّاجين</span></h1>
-<div class="find"><label for="me">Find a weaver</label><input id="me" type="search" maxlength="40" autocomplete="off" spellcheck="false" placeholder="A name, or what they do"></div>
+<div class="find"><label for="me">Find a weaver</label><input id="me" type="search" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Who designed Lightning?"></div>
 <div class="crafts" role="group" aria-label="Show people by what they do">${NAMES.map((c, i) => `<button type="button" data-craft="${key(c)}" aria-pressed="false"${i < FIRST ? '' : ' hidden'}>${badge(key(c))}${c}</button>`).join('')}<button type="button" class="more" id="more" aria-expanded="false">More</button></div>
 <div class="found" id="found" role="status" hidden><p></p><div class="acts"></div></div>
 </div></section>
@@ -93,7 +94,7 @@ save('weavers/index.html', page('../', { title: 'The weavers, Egyptian Social Fa
 ${people.map(row).join('\n')}
 </ul>
 <p class="none" id="none" role="status" hidden>No one here yet. The first could be you.</p>
-<div class="join"><h2>Your name goes here.</h2><p>Show us one thing you’ve made, in code or not. Finish a piece people can use, and it’s signed in your name and your colour, with your LinkedIn next to it.</p><a class="btn" href="${accounts.open ? '../me/' : ASK}">Take a seat</a></div>
+<div class="join"><h2>Your name goes here.</h2><p>Show us one thing you’ve made, in code or not. Finish a piece people can use, and it’s signed in your name and your colour, with your LinkedIn next to it.</p><a class="btn" href="${accounts.open ? '../me/' : ASK}">Take a seat</a><p class="by">Questions about joining? <a href="mailto:weavers@egyptiansocialfabric.com">weavers@egyptiansocialfabric.com</a></p></div>
 </section>
 </main>` }));
 for (const p of people) {
@@ -120,6 +121,7 @@ save('me/index.html', page('../', { title: 'Your page, Egyptian Social Fabric', 
 <div><p><b>What you do</b>, up to three.</p><div class="crafts" role="group" aria-label="What you do">${NAMES.map((c) => `<button type="button" data-craft="${c}" aria-pressed="false">${badge(key(c))}${c}</button>`).join('')}</div></div>
 <label>Your LinkedIn, shown next to everything you solve<input name="linkedin" type="url" maxlength="200" placeholder="https://www.linkedin.com/in/your-name"></label><label>Your background, in one line<input name="background" maxlength="160" placeholder="Accountant for eight years, now learning Python"></label><label>Your GitHub user name<input name="github" maxlength="39" autocapitalize="off"></label><label>Your words about what you made<textarea name="words" rows="3" maxlength="400"></textarea></label>
 <label class="check"><input type="checkbox" name="shown">Show me on the cloth, where anyone can see it</label><button class="btn">Save</button></form><button type="button" class="link leave">Sign out</button></div>
+<p class="by">Questions about joining? <a href="mailto:weavers@egyptiansocialfabric.com">weavers@egyptiansocialfabric.com</a></p>
 <p class="msg" id="msg" role="status" hidden></p><noscript><h1>Your place on the cloth</h1><p>This page needs JavaScript to sign you in.</p></noscript>
 </div></section>
 <section class="all" id="owner" hidden><h2>People asking to join</h2><form id="code"><label>Your authenticator code<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" required></label><button class="btn">Unlock</button></form><ul class="asks" id="asks"></ul></section>
