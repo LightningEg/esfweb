@@ -110,7 +110,7 @@ To test the rules, on an empty local Postgres: `psql -v ON_ERROR_STOP=1 -f supab
 ## Rules
 
 - Everything is painted: flat colour with an ink line, like a tomb wall. No 3D and no gradients. The tools are the exception: a tool's card and its opened view keep that tool's own look (its colours, type, drawings and logo), and never borrow another tool's.
-- The page is one cloth: flat bands of colour that touch, edge to edge. Only the sun crosses them. Over the tools it stops and opens its wings on the line between red and teal. Where another new part begins, the painted border (`.tape`, `assets/js/tape.js`) unrolls from papyrus. Use it only there, never inside a part.
+- The page is one cloth: flat bands of colour that touch, edge to edge. Only the sun crosses them. Over the tools it stops and opens its wings on the line between red and teal. Where another new part begins, the painted border (`.tape`, `assets/js/tape.js`) unrolls from papyrus. It has two colours, cream and red. Use it only there, never inside a part.
 - One screen, one thought, one ground colour. Anything that can be one screen or one card is.
 - Scrolling is the browser's own: nothing is pinned, snapped or slowed. Pictures follow the page a short way and are finished by the time their scene fills the screen. Nothing pulses.
 - Pictures of Lightning's screens come from its current version, with its sample person's money. Retake them when the app's look changes.

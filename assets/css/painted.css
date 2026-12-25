@@ -135,9 +135,9 @@ body:has(.lit){background:#0A2442}body:has(.lit) .bar{background:#0A2442}.lit{--
 #next .btn{padding:0 25px 0 35px;border:0;background:radial-gradient(circle at 5px 50%,var(--g) 0 11px,var(--t) 11.6px);color:var(--g)}#next .btn::before{order:2;width:24px;height:24px;border-radius:50%;background:var(--t);margin:0 -44px 0 20px}
 .tool .btn:active{translate:3px 0}@media(hover:hover){#lightning:hover .btn::before{translate:3px 0}#align:hover .btn{--lit:240px;color:var(--g)}#next:hover .btn{translate:6px 0}}
 
-/* A painted border where something new begins, unrolled from papyrus. The roll is <i>: its rod behind, its paper in front. */
+/* A border where something new begins, unrolled from papyrus: our winged sun, in two colours only, cream and red. The roll is <i>: its rod behind, its paper in front. */
 .tape{--h:52px;position:relative;height:calc(var(--h) + 24px);padding:12px 0;background:var(--red);overflow:clip}.tape::before{content:"";display:block;height:100%;background:url(../img/frieze.svg) center/auto 100% repeat-x}
-.tape i{position:absolute;inset:0;visibility:hidden}.tape i::before,.tape i::after{content:"";position:absolute;border:3px solid var(--ink)}.tape i::before{left:-6px;width:12px;inset-block:1px;background:var(--gold)}.tape i::after{left:-19px;width:38px;inset-block:8px;border-radius:5px;background:repeating-linear-gradient(90deg,var(--cream) 0 9px,var(--ink) 0 11px) 0 0/22px}
+.tape i{position:absolute;inset:0;visibility:hidden}.tape i::before,.tape i::after{content:"";position:absolute;border:3px solid var(--red)}.tape i::before{left:-6px;width:12px;inset-block:0;background:var(--cream)}.tape i::after{left:-19px;width:38px;inset-block:8px;border-radius:5px;background:repeating-linear-gradient(90deg,var(--cream) 0 9px,var(--red) 0 11px) 0 0/22px}
 .rolled::before{clip-path:inset(0 100% 0 0)}.unroll::before{animation:lay 1.5s cubic-bezier(.45,.05,.3,1) both}.unroll i{animation:roll 1.5s cubic-bezier(.45,.05,.3,1) both}.unroll i::after{animation:thin 1.5s cubic-bezier(.45,.05,.3,1) both}
 .tape.back::before{animation-name:lay-back}.tape.back.rolled::before{clip-path:inset(0 0 0 100%)}.tape.back i{left:100%;width:100%;animation-name:roll-back}
 @keyframes lay{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 -30px 0 0)}}@keyframes lay-back{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 -30px)}}
