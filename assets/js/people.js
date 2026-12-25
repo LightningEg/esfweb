@@ -1,4 +1,4 @@
-// The people on the cloth, and who you are among them. Being "me" lives only in this browser until the site has accounts.
+// The people on the cloth, and who you are among them. Being "me" lives only in this browser, once you list yourself.
 export const ME = { get: () => { try { return localStorage.getItem('esf-me') || ''; } catch { return ''; } }, set: (slug) => { try { if (slug) localStorage.setItem('esf-me', slug); else localStorage.removeItem('esf-me'); } catch { /* private window */ } } };
 // The name and colour someone tried on the cloth, so their account page can start from them.
 export const TRY = { get: () => { try { return JSON.parse(localStorage.getItem('esf-try') || 'null') || {}; } catch { return {}; } }, set: (v) => { try { localStorage.setItem('esf-try', JSON.stringify(v)); } catch { /* private window */ } } };
