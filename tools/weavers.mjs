@@ -54,7 +54,9 @@ fillIn('seat', accounts.open
   ? `<div class="acts"><a class="btn" href="me/">${either}</a><button type="button" class="btn quiet" popovertarget="how">How it works</button></div><p class="have new">Already have one? <a href="me/">Sign in</a></p>`
   : `<div class="acts"><a class="btn" href="${ASK}">Take a seat</a><button type="button" class="btn quiet" popovertarget="how">How it works</button></div>`);
 save('index.html', home);
-save('library/index.html', readFileSync(new URL('library/index.html', root), 'utf8').replace(/(<!-- enter -->)[^]*?(<!-- \/enter -->)/, (_, x, y) => x + enter('../') + y));
+// The library and its guides are written by hand; only the account button in their top bar is filled in here.
+const GUIDES = ['pick-something-small'];
+for (const [file, up] of [['library/index.html', '../'], ...GUIDES.map((g) => [`library/${g}/index.html`, '../../'])]) save(file, readFileSync(new URL(file, root), 'utf8').replace(/(<!-- enter -->)[^]*?(<!-- \/enter -->)/, (_, x, y) => x + enter(up) + y));
 
 /* ---------- pages ---------- */
 const tools = (p) => [...new Set(p.made.map((m) => m.tool))], link = (up, u) => (/^https:/.test(u) ? esc(u) : up + u), does = (p) => `<ul class="does">${p.crafts.map((c) => `<li>${badge(key(c))}${c}</li>`).join('')}</ul>`;
@@ -143,7 +145,7 @@ save('me/index.html', page('../', { title: 'Your page, Egyptian Social Fabric', 
 <p class="msg" id="told" role="status" hidden></p>
 <div class="acts ends"><button type="button" class="link leave">Sign out</button><button type="button" class="link" id="self">My own page</button></div></section>
 </main>` }));
-const today = /<lastmod>(.*?)</.exec(readFileSync(new URL('sitemap.xml', root), 'utf8'))[1], pages = ['', 'lightning/', 'align/', 'align/ar/', 'weavers/', ...people.map((p) => `weavers/${p.slug}/`)];
+const today = /<lastmod>(.*?)</.exec(readFileSync(new URL('sitemap.xml', root), 'utf8'))[1], pages = ['', 'library/', ...GUIDES.map((g) => `library/${g}/`), 'lightning/', 'align/', 'align/ar/', 'weavers/', ...people.map((p) => `weavers/${p.slug}/`)];
 save('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.map((p) => `<url><loc>${SITE}${p}</loc><lastmod>${today}</lastmod></url>`).join('')}</urlset>\n`);
 if (stale.length) { console.error('Out of date, run node tools/weavers.mjs:\n  ' + stale.join('\n  ')); process.exit(1); }
 console.log(`${people.length} ${people.length === 1 ? 'weaver' : 'weavers'}, ${people.reduce((n, p) => n + p.made.length, 0)} pieces`);
