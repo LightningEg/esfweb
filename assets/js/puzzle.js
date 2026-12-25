@@ -43,7 +43,7 @@ export function puzzle(calm) {
     touch(on) { want = on ? 1 : 0; }, get moving() { return abs(want - fit) > 0.004; },
     move(dt) { if (!calm && !want) t = (t + dt) % ALL; fit = calm ? want : fit + (want - fit) * (1 - Math.exp(-dt * 10)); },
     draw(c, W, H, R) {
-      const S = min(R.w * 0.84, R.h * 0.84), s = S / N, x0 = R.x + (R.w - S) / 2, y0 = R.y + (R.h - S) / 2; if (S !== size) print(S);
+      const S = min(R.w * 0.93, R.h * 0.9), s = S / N, x0 = R.x + (R.w - S) / 2, y0 = R.y + (R.h - S) / 2; if (S !== size) print(S);
       const put = (c, i, x, y, turn) => { const z = s * 0.85; c.save(); c.translate(x, y); c.rotate(turn); c.drawImage(cut[i], -z, -z, z * 2, z * 2); c.restore(); };
       keep(c, W, H, t > 2.6 && t < APART ? [W, H, x0, y0, S].join() : null, (c) => {
         c.fillStyle = INK; c.fillRect(0, 0, W, H);

@@ -43,18 +43,18 @@ for (const tool of Object.keys(REPOS)) {
 let home = readFileSync(new URL('index.html', root), 'utf8');
 // While accounts are closed the homepage asks people to come and talk. Once they open, it asks them to make an account.
 // Someone already signed in on this phone sees the person in their own colour, without the plus: Supabase keeps their session under this name.
-const either = '<span class="new">Create account</span><span class="mine">Your page</span>';
-const enter = (up) => (accounts.open ? `<a class="enter" href="${up}me/" title="Your account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="7.5" r="4.5"/><path d="M1.5 22c0-5 3.5-8 8.5-8s8.5 3 8.5 8z"/><path class="new" d="M17.5 8h6M20.5 5v6"/></svg><span class="unseen">${either}</span></a><script>try{if(localStorage.getItem('sb-${new URL(accounts.url).hostname.split('.')[0]}-auth-token')){const d=document.documentElement,c=(localStorage.getItem('esf-hue')||'').split(' ');d.classList.add('known');if(c[1]){d.style.setProperty('--mg',c[0]);d.style.setProperty('--mt',c[1])}}}catch{}</script>` : '');
+const either = '<span class="new">Create account</span><span class="mine">Your page</span>', person = '<span class="new">Sign in or create an account</span><span class="mine">Your account</span>';
+const enter = (up) => (accounts.open ? `<a class="enter" href="${up}me/" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="7.5" r="4.5"/><path d="M1.5 22c0-5 3.5-8 8.5-8s8.5 3 8.5 8z"/><path class="new" d="M17.5 8h6M20.5 5v6"/></svg><span class="unseen">${person}</span></a><script>try{if(localStorage.getItem('sb-${new URL(accounts.url).hostname.split('.')[0]}-auth-token')){const d=document.documentElement,c=(localStorage.getItem('esf-hue')||'').split(' ');d.classList.add('known');if(c[1]){d.style.setProperty('--mg',c[0]);d.style.setProperty('--mt',c[1])}}}catch{}</script><script type="module" src="${up}assets/js/door.js"></script>` : '');
 const fillIn = (name, html) => { home = home.replace(new RegExp(`(<!-- ${name} -->)[^]*?(<!-- /${name} -->)`), (_, x, y) => x + html + y); };
 fillIn('enter', enter(''));
 fillIn('invite', accounts.open
   ? '\n<h2 id="j">Your name goes here.</h2>\n<p>Try on a name and a colour. Create an account and we’ll keep them for you.</p>\n'
   : '\n<h2 id="j">Your name goes here.</h2>\n<p>Finish one thing people can use, and it’s signed in your name and your colour.</p>\n');
 fillIn('seat', accounts.open
-  ? `<div class="acts"><a class="btn" href="me/">${either}</a><button type="button" class="btn quiet" popovertarget="how">How it works</button></div><p class="have new">Already have one? <a href="me/">Sign in</a></p>`
+  ? `<div class="acts"><a class="btn" href="me/" data-door>${either}</a><button type="button" class="btn quiet" popovertarget="how">How it works</button></div><p class="have new">Already have one? <a href="me/" data-door>Sign in</a></p>`
   : `<div class="acts"><a class="btn" href="${ASK}">Take a seat</a><button type="button" class="btn quiet" popovertarget="how">How it works</button></div>`);
 save('index.html', home);
-save('library/index.html', readFileSync(new URL('library/index.html', root), 'utf8').replace(/(<!-- enter -->)[^]*?(<!-- \/enter -->)/, (_, x, y) => x + enter('../') + y));
+for (const file of ['library/index.html', 'lightning/index.html']) save(file, readFileSync(new URL(file, root), 'utf8').replace(/(<!-- enter -->)[^]*?(<!-- \/enter -->)/, (_, x, y) => x + enter('../') + y));
 
 /* ---------- pages ---------- */
 const tools = (p) => [...new Set(p.made.map((m) => m.tool))], link = (up, u) => (/^https:/.test(u) ? esc(u) : up + u), does = (p) => `<ul class="does">${p.crafts.map((c) => `<li>${badge(key(c))}${c}</li>`).join('')}</ul>`;
@@ -73,7 +73,7 @@ const page = (up, { title, desc, url, image, robots = '', style = '', body, scri
 <noscript><style>.one h1{position:static!important;width:auto!important;height:auto!important;clip-path:none!important}.first .still{display:block!important;width:200px;height:auto;margin:20px}.first{min-height:0!important}.names,.find,.crafts,.you .state{display:none!important}</style></noscript>
 </head>
 <body>
-<header class="bar"><a href="${up}"><img src="${up}assets/img/esf-lockup-compact-white.svg" alt="Egyptian Social Fabric" width="249" height="26"></a><nav aria-label="Main"><a href="${up}library/">Library</a><a href="${up}weavers/">Weavers</a>${body.startsWith('<main class="you">') ? '' : enter(up)}</nav></header>
+<header class="bar"><a href="${up}"><img src="${up}assets/img/esf-lockup-compact-white.svg" alt="Egyptian Social Fabric" width="249" height="26"></a><nav aria-label="Main"><a href="${up}library/">Library</a><a href="${up}weavers/">Weavers</a>${enter(up)}</nav></header>
 ${body}
 <footer>
 <a class="esf" href="${up || './'}"><img src="${up}assets/img/esf-lockup-horizontal-white.svg" alt="Egyptian Social Fabric, النسيج الاجتماعي المصري" width="291" height="84"></a>
@@ -105,7 +105,7 @@ save('weavers/index.html', page('../', { title: 'The weavers, Egyptian Social Fa
 ${people.map(row).join('\n')}
 </ul>
 <p class="none" id="none" role="status" hidden>No one here yet. The first could be you.</p>
-<div class="join"><h2>Your name goes here.</h2><p>Show us one thing you’ve made, in code or not. Finish a piece people can use, and it’s signed in your name and your colour, with your LinkedIn next to it.</p><a class="btn" href="${accounts.open ? '../me/' : ASK}">${accounts.open ? either : 'Take a seat'}</a><p class="by">Questions about joining? <a href="mailto:weavers@egyptiansocialfabric.com">weavers@egyptiansocialfabric.com</a></p></div>
+<div class="join"><h2>Your name goes here.</h2><p>Show us one thing you’ve made, in code or not. Finish a piece people can use, and it’s signed in your name and your colour, with your LinkedIn next to it.</p><a class="btn" href="${accounts.open ? '../me/' : ASK}"${accounts.open ? ' data-door' : ''}>${accounts.open ? either : 'Take a seat'}</a><p class="by">Questions about joining? <a href="mailto:weavers@egyptiansocialfabric.com">weavers@egyptiansocialfabric.com</a></p></div>
 </section>
 </main>` }));
 for (const p of people) {
@@ -122,7 +122,7 @@ for (const p of people) {
 save('me/index.html', page('../', { title: 'Your page, Egyptian Social Fabric', desc: 'Sign in, and keep your name and your colour.', url: SITE + 'me/', image: SITE + 'assets/img/share.jpg', robots: '\n<meta name="robots" content="noindex">', style: '\n<link rel="stylesheet" href="../assets/css/me.css">', script: '<script type="module" src="../assets/js/me.js"></script>\n', body: `<main class="you">
 <section class="first" id="first"><div class="names"><canvas aria-hidden="true"></canvas></div><div class="panel">
 <div class="state" id="soon" hidden><h1>Accounts open soon</h1><p>You’ll keep your name and your colour here. Until then, come and say hello.</p><div class="acts"><a class="btn" href="${ASK}">Talk to us on Discord</a><a class="btn quiet" href="../weavers/">See the weavers</a></div></div>
-<div class="state" id="out" hidden><h1>Take your seat.</h1><p>Make an account to keep your name and your colour. Nothing about you is public.</p><div class="acts wide"><button type="button" class="btn" data-provider="google">Continue with Google</button><button type="button" class="btn quiet" data-provider="github">Continue with GitHub</button></div></div>
+<div class="state" id="out" hidden><h1>Take your seat.</h1><p>New here or coming back, you start the same way. We keep your email, your name and your colour, and nothing about you is public.</p><div class="acts wide"><button type="button" class="btn" data-provider="google">Continue with Google</button><button type="button" class="btn quiet" data-provider="github">Continue with GitHub</button></div></div>
 <div class="state" id="in" hidden><h1 class="unseen">Your page</h1><p class="role" id="role"></p><p id="public"></p>
 <button type="button" class="switch weaver" id="listed" role="switch" aria-checked="false"><span><b>Show me on the site</b>Anyone can see your name, work and links.</span><i></i></button>
 <form id="mine"><label>Name<input name="name" minlength="2" maxlength="40" autocomplete="name" required></label>

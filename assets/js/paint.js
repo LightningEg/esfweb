@@ -69,23 +69,6 @@ export function wipe(c, W, H, k, fill) {
   if (k < 1) { go(band * 2, MEADOW); go(band, AZURE); } go(0, fill);
 }
 
-/* ---------- cloth ---------- */
-// Strips slide in from every side and go over and under each other. q 0 to 1. `to` and `z` turn the finished cloth into one colour.
-export function cloth(c, x, y, w, h, cell, q, colours, { to = null, z = 0, from = 0 } = {}) {
-  if (q <= 0) return; const cols = ceil(w / cell), rows = ceil(h / cell), n = colours.length, thick = lerp(0.86, 1.04, z), pad = cell * (1 - thick) / 2, wide = cell * thick; c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
-  const dye = (i, at) => { const own = colours[((i % n) + n) % n]; return to ? blend(own, to, io(clamp(z * 1.8 - at * 0.8))) : own; };
-  const down = (i) => io(clamp(q * 2 - (((i * 5) % cols) / cols) * 0.7 - from)), over = (r) => io(clamp(q * 2 - 0.55 - (((r * 3) % rows) / rows) * 0.45));
-  c.fillStyle = INK; const drop = max(...Array.from({ length: cols }, (_, i) => down(i))); c.globalAlpha = 1; if (drop > 0) c.fillRect(x, y, w, h * min(1, drop));
-  for (let i = 0; i < cols; i++) { const k = down(i); if (k > 0) { c.fillStyle = dye(i, i / cols); c.fillRect(x + i * cell + pad, i % 2 && from ? y + h * (1 - k) : y, wide, h * k); } }
-  for (let r = 0; r < rows; r++) { const k = over(r); if (k <= 0) continue; const len = (w + 4) * k; c.fillStyle = dye(r + 1, r / rows); c.fillRect(r % 2 ? x + w - len : x, y + r * cell + pad, len, wide);
-    c.save(); c.beginPath(); c.rect(r % 2 ? x + w - len : x, y + r * cell - 1, len, cell + 2); c.clip(); for (let i = r % 2; i < cols; i += 2) if (down(i) >= 1) { c.fillStyle = INK; if (z < 0.98) c.fillRect(x + i * cell, y + r * cell, cell, cell); c.fillStyle = dye(i, i / cols); c.fillRect(x + i * cell + pad, y + r * cell - pad - 1, wide, cell + pad * 2 + 2); } c.restore(); }
-  c.restore();
-}
-
-// Paint laid down in rows, there and back, the way Egyptian writing could run. Calls each(row, how much of it, x of the brush).
-export function rows(n, k, W, r, each) { for (let i = 0; i < n; i++) { const p = clamp(k * n - i); if (p <= 0) return; const far = lerp(-r, W + r, p); each(i, p, i % 2 ? W - far : far); } }
-export const swept = (c, i, x, y, h, W, r) => { c.beginPath(); if (i % 2) { c.rect(x, y, W - x + r, h); } else c.rect(-r, y, x + r, h); c.moveTo(x + r, y + h / 2); c.arc(x, y + h / 2, h / 2, 0, TAU); };
-
 // A 2D canvas kept at the size it is shown, sharp but never heavier than it needs to be. A phone that can't keep up gets fewer dots.
 export const fine = { most: 2 };
 export function sheet(canvas) { const c = canvas.getContext('2d', { alpha: true }); let W = 0, H = 0, d = 1; return { c, size() { const w = canvas.clientWidth, h = canvas.clientHeight, n = min(fine.most, devicePixelRatio || 1); if (w !== W || h !== H || n !== d) { W = w; H = h; d = n; canvas.width = Math.round(w * n); canvas.height = Math.round(h * n); } c.setTransform(d, 0, 0, d, 0, 0); return [W, H]; } }; }

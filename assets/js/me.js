@@ -2,6 +2,7 @@
 // The rules live in the database (supabase/migrations); this page only asks, and nothing here can get around them.
 import { portrait } from './portrait.js';
 import { ME, TRY } from './people.js';
+import { client, signIn, signOut, remember, forget, marks } from './door.js';
 import { COLOURS, pair } from './colours.js';
 import { FIRST } from './crafts.js';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], main = $('.you'), form = $('#mine'), f = form.elements, listed = $('#listed'), code = $('#code'), search = $('#search');
@@ -26,13 +27,11 @@ function pickers(all, on) {
   more.onclick = () => { const open = more.getAttribute('aria-expanded') !== 'true'; more.setAttribute('aria-expanded', String(open)); more.textContent = open ? 'Fewer' : 'More'; each.forEach((b, i) => { b.hidden = !open && i >= FIRST && b.getAttribute('aria-pressed') !== 'true'; }); };
   $('#crafts').replaceChildren(...each, ...(all.length > FIRST ? [more] : []));
 }
-// The account button in the bar wears this colour on every page.
-const hueKept = (c) => { try { if (c) localStorage.setItem('esf-hue', c.ground + ' ' + c.thread); else localStorage.removeItem('esf-hue'); } catch { /* private window */ } };
 function fill() {
   const weaver = me.role === 'weaver', tried = TRY.get(), fresh = !me.name; main.classList.toggle('weaves', weaver);
   $('#role').textContent = weaver ? 'Weaver' : 'Member'; $('#public').textContent = !weaver ? 'Nothing here is public.' : me.listed ? 'People can see you on the Weavers page.' : 'You choose whether people can see you.'; listed.setAttribute('aria-checked', String(me.listed));
   f.name.value = me.name || tried.name || ''; for (const k of ['linkedin', 'background', 'words', 'github']) f[k].value = me[k]; dye(fresh && COLOURS[tried.colour] ? tried.colour : me.colour); pickers(kinds, me.crafts.filter((c) => kinds.includes(c)));
-  $('#gone').hidden = me.owner; $('#people').hidden = !me.owner; $('#sure').hidden = true; ME.set(me.listed ? me.slug : ''); show('in'); draw(); hueKept(pair(me.colour));
+  $('#gone').hidden = me.owner; $('#people').hidden = !me.owner; $('#sure').hidden = true; ME.set(me.listed ? me.slug : ''); show('in'); draw(); remember(me.name, me.colour);
 }
 // People paste whole addresses, with tracking on the end.
 const linkedin = (v) => { const m = /linkedin\.com\/in\/([^/?#\s]+)/i.exec(v); return m ? 'https://www.linkedin.com/in/' + m[1] : v.trim(); }, github = (v) => v.trim().replace(/^(https?:\/\/)?(www\.)?github\.com\//i, '').replace(/^@|\/.*$/g, '');
@@ -42,7 +41,7 @@ form.addEventListener('submit', busy(async () => { me = await ask('save_profile'
 listed.addEventListener('click', busy(async () => { const on = !me.listed; if (on && !form.reportValidity()) return; if (on) { me = await ask('save_profile', { ...details(), p_listed: true }); fill(); } else { me = await ask('save_profile', { p_listed: false }); listed.setAttribute('aria-checked', 'false'); $('#public').textContent = 'You choose whether people can see you.'; ME.set(''); } note(on ? 'You’re on the Weavers page.' : 'You’re off the site.'); }));
 f.name.addEventListener('input', draw); $$('[data-colour]', form).forEach((b) => b.addEventListener('click', () => { dye(b.dataset.colour); draw(); }));
 $('#gone').addEventListener('click', () => { note(); $('#sure').hidden = false; $('#no').focus(); }); $('#no').addEventListener('click', () => { $('#sure').hidden = true; $('#gone').focus(); });
-$('#yes').addEventListener('click', busy(async () => { await ask('leave'); await sb.auth.signOut({ scope: 'local' }); ME.set(''); hueKept(); out(); note('Your account is gone.'); }));
+$('#yes').addEventListener('click', busy(async () => { await ask('leave'); await signOut(); out(); note('Your account is gone.'); }));
 
 /* ---------- the owner's page ---------- */
 let factor = null, turn = 0;
@@ -70,10 +69,11 @@ let wait = 0; search.addEventListener('input', () => { clearTimeout(wait); wait 
 $('#self').addEventListener('click', () => { note(); fill(); scrollTo(0, 0); }); $('#people').addEventListener('click', busy(async () => { await owner(); scrollTo(0, 0); }));
 
 /* ---------- signing in ---------- */
+marks(main);
 const out = () => { main.classList.remove('weaves'); show('out'); const t = TRY.get(); sign(t.name || 'Your name', COLOURS[t.colour] ? t.colour : 'faience'); };
-async function load(session) { if (!session) { ME.set(''); hueKept(); me = null; return out(); } kinds ||= await ask('categories'); me = await ask('me'); if (me.owner) await owner(); else fill(); }
-$$('[data-provider]').forEach((b) => b.addEventListener('click', busy(async () => { const { error } = await sb.auth.signInWithOAuth({ provider: b.dataset.provider, options: { redirectTo: location.origin + location.pathname } }); if (error) throw error; })));
-$$('.leave').forEach((b) => b.addEventListener('click', busy(async () => { await sb.auth.signOut({ scope: 'local' }); })));
+async function load(session) { if (!session) { forget(); me = null; return out(); } kinds ||= await ask('categories'); me = await ask('me'); if (me.owner) { remember(me.name, me.colour); await owner(); } else fill(); }
+$$('[data-provider]').forEach((b) => b.addEventListener('click', busy(() => signIn(b.dataset.provider))));
+$$('.leave').forEach((b) => b.addEventListener('click', busy(signOut)));
 
 const paint = portrait({ item: { name: 'Your name' }, colour: 'faience' }).then((s) => { scarab = s; }).catch((e) => { console.warn('The scarab could not be drawn.', e); document.body.classList.add('still-page'); });
 // While accounts are closed, /me/?try opens this page in that one tab, to test a real sign-in.
@@ -81,8 +81,7 @@ let trying = location.search === '?try'; try { if (trying) sessionStorage.setIte
 if (!cfg.open && !trying) show('soon'); else {
   const failed = /[?#&]error=/.test(location.search + location.hash); if (failed) history.replaceState(null, '', location.pathname);
   try {
-    const s = el('script', { src: new URL('vendor/supabase-2.118.0.js', import.meta.url).href }); await new Promise((ok, no) => { s.onload = ok; s.onerror = () => no(new Error('network')); document.head.append(s); }); await paint;
-    sb = window.supabase.createClient(cfg.url, cfg.key, { auth: { flowType: 'pkce' } }); let who;
+    [sb] = await Promise.all([client(), paint]); let who;
     // Supabase waits for this to return, so the work starts just after it.
     sb.auth.onAuthStateChange((_, now) => { const id = now ? now.user.id : ''; if (id === who) return; who = id; setTimeout(() => load(now).then(() => { if (failed && !now) note('That sign-in didn’t finish. Try again.'); }).catch((e) => { if (!me) show(''); note(plain(e)); }), 0); });
   } catch (e) { note(plain(e)); }

@@ -1,6 +1,6 @@
 // The homepage: an ordinary page of four scenes. Nothing is pinned and the scroll is never touched. The pictures are worked out from
 // how far the page has gone, so they follow the finger both ways, and a sun rolls down through all of them.
-import { first, firstSun, rise, hem, person, seatSun, ripple } from './wall.js';
+import { first, firstSun, rise, person, seatSun, ripple } from './wall.js';
 import { sheet, fine, sun, type, clamp, lerp, span } from './paint.js';
 import { deck, opened } from './deck.js';
 import { TRY } from './people.js';
@@ -11,15 +11,15 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, REPO = 'Lig
 /* ---------- the pictures ---------- */
 const BAR = 56, { min, max, abs, floor, PI } = Math, [top, promises, tools, join] = ['#top', '#promises', '#tools', '#join'].map((q) => $(q)), rows = $$('.four li');
 const me = { name: 'Your name', colour: 'faience', open: 1, long: 0 }, table = deck($('#deck'), $('#dots'), calm), ball = $('#sun');
-const leaf = (box) => { const canvas = $(':scope>canvas', box) || $('.hem', box); return { canvas, paper: sheet(canvas), was: null }; }, L = { top: leaf(top), hem: leaf(promises), join: leaf(join), hem2: leaf(tools) };
+const leaf = (box) => { const canvas = $(':scope>canvas', box); return { canvas, paper: sheet(canvas), was: null }; }, L = { top: leaf(top), join: leaf(join) };
 let G = null, s = 0, t = 0, born = 0, last = 0, pace = 0.016, odd = false;
 // Where everything is on the page. Measured once, and again when the page changes size.
 function measure() {
   const at = (e) => { const b = e.getBoundingClientRect(); return { x: b.left, y: b.top + scrollY, w: b.width, h: b.height }; }, inside = (e, o) => { const r = at($('.room', e)); return { ...r, y: r.y - o.y }; };
-  const T = at(top), P = at(promises), J = at(join), F = rows.map(at), W = T.w, H = T.h + BAR, end = max(1, root.scrollHeight - innerHeight), Rt = inside(top, T), Rj = inside(join, J), a = firstSun(Rt), z = seatSun(Rj), h1 = at(L.hem.canvas), h2 = at(L.hem2.canvas);
+  const T = at(top), P = at(promises), J = at(join), F = rows.map(at), W = T.w, H = T.h + BAR, end = max(1, root.scrollHeight - innerHeight), Rt = inside(top, T), Rj = inside(join, J), a = firstSun(Rt), z = seatSun(Rj);
   // Every promise is painted by the time its scene fills the screen, one after another, and the last picture by the time its own does.
   const full = min(P.y - BAR, end), tall = (i) => F.slice(i).reduce((n, g) => n + g.h, 0), lead = max(full - tall(0), min(full * 0.3, H * 0.2)), start = F.map((f, i) => full - (full - lead) * tall(i) / tall(0)), done = min(J.y - BAR - H * 0.08, end), r = F[0].h * 0.47, big = max(a.r, z.r, r);
-  G = { W, H, Rt, Rj, F, T, J, h1, h2, full, start, done, r, big, a: { ...a, y: a.y + T.y }, z: { ...z, y: z.y + J.y } };
+  G = { W, H, Rt, Rj, F, T, J, full, start, done, r, big, a: { ...a, y: a.y + T.y }, z: { ...z, y: z.y + J.y } };
   const side = big * 2.2, d = min(2, devicePixelRatio || 1), c = ball.getContext('2d'); ball.width = ball.height = Math.ceil(side * d); ball.style.width = ball.style.height = side + 'px'; c.scale(d, d); sun(c, side / 2, side / 2, big);
   for (const l of Object.values(L)) l.was = null; table.measure();
 }
@@ -31,19 +31,17 @@ const n3 = (v) => Math.round(v * 1000) / 1000;
 // The sun leaves the first scarab, lays the four promises down there and back, and comes in again at the end to sit on yours.
 let swept = [];
 function roll() {
-  const { a, z, r, F, W, start, full, done, h2, H } = G; let x = -r * 3, y = 0, q = r, spin = 0; F.forEach((f, i) => {
+  const { a, z, r, F, W, start, full, done, J, H } = G; let x = -r * 3, y = 0, q = r, spin = 0; F.forEach((f, i) => {
     const p = calm ? 1 : span(s, start[i], start[i + 1] ?? full), left = i % 2 === 0, far = lerp(-f.h / 2, W + f.h / 2, p), key = p >= 1 ? '' : p <= 0 ? 'inset(0 100% 0 0)' : left ? `inset(0 ${max(0, W - far - f.h / 2)}px 0 0 round 0 ${f.h}px ${f.h}px 0)` : `inset(0 0 0 ${max(0, W - far - f.h / 2)}px round ${f.h}px 0 0 ${f.h}px)`;
     if (swept[i] !== key) { swept[i] = key; rows[i].style.clipPath = key; } if (p > 0 && p < 1) { x = left ? far : W - far; y = f.y + f.h / 2; spin = (left ? far : -far) / r; }
   });
   if (s <= start[0]) { const k = soft(s / max(1, start[0])); x = lerp(a.x, -F[0].h / 2, k); y = lerp(a.y + (1 - rise(t)) * H * 0.7, F[0].y + F[0].h / 2, k * k); q = lerp(a.r, r, k); spin = (x - a.x) / r - (1 - rise(t)) * 3; }
-  const from = done - H * 0.8; if (s > from) { const k = soft((s - from) / (done - from)), u = 1 - k, y0 = h2.y + h2.h / 2; q = lerp(r * 0.7, z.r, k); x = u * u * -r * 2 + 2 * u * k * z.x * 1.1 + k * k * z.x; y = u * u * y0 + 2 * u * k * (y0 - r) + k * k * z.y; spin = (x - z.x) / r; }
+  const from = done - H * 0.8; if (s > from) { const k = soft((s - from) / (done - from)), u = 1 - k, y0 = J.y + r * 0.95; q = lerp(r * 0.7, z.r, k); x = u * u * -r * 2 + 2 * u * k * z.x * 1.1 + k * k * z.x; y = u * u * y0 + 2 * u * k * (y0 - r * 0.2) + k * k * z.y; spin = (x - z.x) / r; }
   const side = G.big * 1.1; ball.style.transform = `translate3d(${x - side}px,${y - side - BAR}px,0) rotate(${spin}rad) scale(${q / G.big})`;
 }
 function paint(dt, busy) {
-  const { T, J, Rt, Rj, H, h1, h2, full, done } = G; roll(); odd = !odd; if (busy && odd) return;
+  const { T, J, Rt, Rj, H, done } = G; roll(); odd = !odd; if (busy && odd) return;
   if (seen(T)) { const fold = calm ? 0 : span(s, H * 0.06, H * 0.62), wave = !fold && ripple(t); put(L.top, calm ? 1 : t < 2.4 || wave ? t : 'f' + n3(fold), (c) => first(c, Rt, H, calm ? 3 : t, fold, calm)); }
-  if (seen(h1)) { const q = calm ? 1 : span(s, full - H * 0.34, full + H * 0.04); put(L.hem, n3(q), (c, W, h) => hem(c, W, h, q)); }
-  if (seen(h2)) { const y = h2.y - s, q = calm ? 1 : span(H - y, 0, h2.h * 1.3); put(L.hem2, n3(q), (c, W, h) => hem(c, W, h, q)); }
   if (!seen(J)) return; const k = calm ? 1 : span(s, done - H * 0.55, done); if (k < 1) born = t;
   // A name being typed stretches the ring, and a new colour closes the wings and opens them again.
   const h = clamp(Rj.h * 0.24, 46, 120), want = (max(5, me.name.length) * 0.44 + 1.5) * h; me.long = me.long && !calm && abs(want - me.long) > 0.3 ? me.long + (want - me.long) * (1 - Math.exp(-dt * 9)) : want;
@@ -56,9 +54,9 @@ function frame(now) {
   // The pictures arrive a breath after the finger, which rounds off the steps of a mouse wheel.
   const d = scrollY - s; s = calm || abs(d) < 0.3 || abs(d) > G.H * 2.5 ? scrollY : s + d * (1 - Math.exp(-dt * 20)); 
   // On a slow phone the sun keeps up with the finger on every frame, and the heavier pictures on every other one.
-  pace += (dt - pace) * 0.08; if (pace > 0.025 && fine.most > 1.25 && t > 1) { fine.most = 1.25; for (const l of Object.values(L)) l.was = null; } const busy = pace > 0.021 && abs(d) > 0.3; paint(dt, busy);
+  pace += (dt - pace) * 0.08; if (pace > 0.025 && fine.most > 1.6 && t > 1) { fine.most = 1.6; for (const l of Object.values(L)) l.was = null; } const busy = pace > 0.021 && abs(d) > 0.3; paint(dt, busy);
   const b = tools.getBoundingClientRect(), here = b.top < BAR + 40 && b.bottom > BAR; if (document.body.classList.contains('ink') !== here) { document.body.classList.toggle('ink', here); $('meta[name=theme-color]').content = here ? '#1C9C93' : '#B8331F'; }
-  table.frame(dt, b.top < innerHeight && b.bottom > 0, busy);
+  table.frame(dt, b.top < innerHeight && b.bottom > 0, abs(d) > 0.3, pace > 0.024 && t > 1);
 }
 
 /* ---------- a tool, opened ---------- */
@@ -91,9 +89,9 @@ const hash = () => {
 }; addEventListener('hashchange', hash);
 
 /* ---------- begin ---------- */
-measure(); await type('560 40px Handjet', '600 16px Manrope', '700 16px Manrope', '700 20px Bricolage', '800 20px Bricolage'); measure(); hash(); s = scrollY; const sized = new ResizeObserver(measure); sized.observe($('main')); $$('.room').forEach((r) => sized.observe(r));
+measure(); await type('560 40px Handjet', '600 16px Manrope', '700 16px Manrope', '700 20px Bricolage', '800 20px Bricolage'); measure(); hash(); s = scrollY; table.warm(); const sized = new ResizeObserver(measure); sized.observe($('main')); $$('.room').forEach((r) => sized.observe(r));
 // The cards are dealt once, when they come into view.
-const hand = $('#deck'); if (!calm && hand.getBoundingClientRect().top > innerHeight * 0.8) { hand.classList.add('wait'); new IntersectionObserver((e, o) => { if (e.some((v) => v.isIntersecting)) { hand.classList.add('dealt'); hand.classList.remove('wait'); o.disconnect(); } }, { threshold: 0.2 }).observe(hand); }
+const hand = $('#deck'); if (!calm && hand.getBoundingClientRect().top > innerHeight * 0.8) { hand.classList.add('wait'); new IntersectionObserver((e, o) => { if (e.some((v) => v.isIntersecting)) { hand.classList.add('dealt'); hand.classList.remove('wait'); o.disconnect(); setTimeout(() => hand.classList.remove('dealt'), 1100); } }, { threshold: 0.2 }).observe(hand); }
 if (calm) ball.hidden = true;
 // For tests and share pictures: esf.table.cards[0].show.jump(1) holds a card at one moment.
 window.esf = { table }; requestAnimationFrame(frame);
