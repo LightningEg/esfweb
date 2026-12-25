@@ -1,0 +1,82 @@
+/* Egyptian Social Fabric. The parent is black and bone; every tool brings its own colours. */
+@font-face{font-family:Handjet;src:url(../fonts/handjet-latin.woff2) format("woff2");font-weight:100 900;font-display:block;unicode-range:U+0-2FF,U+2000-206F}
+@font-face{font-family:Handjet;src:url(../fonts/handjet-arabic.woff2) format("woff2");font-weight:100 900;font-display:block;unicode-range:U+600-6FF,U+FB50-FEFF}
+@font-face{font-family:Alexandria;src:url(../fonts/alexandria-latin.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0-2FF,U+2000-206F}
+@font-face{font-family:Alexandria;src:url(../fonts/alexandria-arabic.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+600-6FF,U+FB50-FEFF}
+@font-face{font-family:Bricolage;src:url(../fonts/bricolage-latin.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@view-transition{navigation:auto}
+:root{color-scheme:dark;--ink:#0A0A0A;--bone:#F2E9D8;--gut:max(3vw,20px)}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scrollbar-color:#6A645A #0A0A0A}
+body{margin:0;background:var(--ink);color:var(--bone);font:400 17px/1.65 Alexandria,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}img,canvas{display:block}a{color:inherit}
+a:focus-visible{outline:3px solid currentColor;outline-offset:5px}
+.skip{position:fixed;left:12px;top:-80px;z-index:9;background:var(--bone);color:var(--ink);padding:12px 18px}.skip:focus{top:12px}
+.px{font-family:Handjet,monospace}
+#cloth{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;z-index:0;pointer-events:none}#cloth[hidden]{display:block;visibility:hidden}
+
+/* header */
+.top{position:relative;z-index:1;padding:24px var(--gut) max(4vw,40px)}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 32px;padding-bottom:20px;font-size:16px}.nav img{height:26px}.nav a{padding:10px 0;text-decoration:none}.nav a:first-child{margin-right:auto}.nav a:hover{opacity:.7}
+.frame{display:grid;border:3px solid var(--bone)}
+.say{background:var(--ink);display:flex;flex-direction:column;justify-content:space-between;gap:44px;padding:max(3vw,24px)}
+.say h1{font-weight:800;font-size:clamp(84px,13.4vw,260px);line-height:.8;letter-spacing:-.01em}
+.say .sub{margin-top:max(1.6vw,14px);font-weight:600;font-size:clamp(34px,4.4vw,84px);line-height:.95}
+.say .ar{font-weight:800;font-size:clamp(104px,16vw,300px);line-height:.95;text-align:right}
+.say .lead{max-width:29em;font-size:clamp(17px,1.4vw,22px)}
+.see{display:flex;flex-direction:column;border-top:3px solid var(--bone)}
+#panel{aspect-ratio:1;position:relative}#panel img{position:absolute;inset:7%;width:86%;height:86%}.woven #panel img{visibility:hidden}
+.card{border-top:3px solid var(--bone);background:var(--bone);color:var(--ink);padding:14px 18px;font-size:14px}.card canvas{width:100%;height:74px;margin-bottom:8px}
+@media(min-width:760px){.frame{grid-template-columns:1fr 1fr}.see{border-top:0;border-left:3px solid var(--bone)}}
+@media(prefers-reduced-motion:no-preference){.js .say h1,.js .say .sub,.js .say .ar{animation:stitch 1.1s steps(14,end) backwards}.js .say .sub{animation-delay:.5s}.js .say .ar{animation-delay:.9s;animation-name:stitch-ar}}
+@keyframes stitch{from{clip-path:inset(-20% 100% -40% 0)}to{clip-path:inset(-20% -5% -40% 0)}}
+@keyframes stitch-ar{from{clip-path:inset(-20% 0 -40% 100%)}to{clip-path:inset(-20% 0 -40% -5%)}}
+
+/* the story: copy lives on a woven label sewn to the cloth */
+.story{position:relative;z-index:1}
+.stage{padding:24px var(--gut);display:grid;gap:24px}
+.tag{position:relative;background:var(--bone);color:var(--ink);padding:clamp(26px,2.8vw,44px)}
+.tag::before{content:"";position:absolute;inset:9px;border:2px dashed #0A0A0A;opacity:.42;pointer-events:none}
+.step{display:grid;gap:14px;align-content:center;padding-block:12px}
+.step .ar{direction:rtl;font-weight:700;font-size:clamp(38px,4.7vw,80px);line-height:1.3}
+.step .word{font-size:clamp(64px,8.6vw,150px);line-height:1.15}
+.step h2{font-weight:600;font-size:clamp(28px,3vw,50px);line-height:1.1;letter-spacing:-.045em}
+.step p:not(.ar){font-size:clamp(16px,1.25vw,20px);max-width:26em}.step p.ar-s{direction:rtl;max-width:none}
+.ticks{display:none}
+.js .story{height:760vh}
+.js .stage{position:sticky;top:0;height:100vh;height:100svh;display:flex;align-items:center;padding:0 var(--gut)}
+.js .tag{width:min(520px,38vw);transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .3s;transform:translateY(60px) rotate(-1.6deg);opacity:0}
+.js .open .tag{transform:rotate(-.6deg);opacity:1}
+.js .steps{display:grid}.js .step{grid-area:1/1;visibility:hidden;opacity:0;clip-path:inset(0 0 100% 0);transition:clip-path .5s steps(16,end),opacity .1s,visibility 0s .2s}
+.js .step.on{visibility:visible;opacity:1;clip-path:inset(0 0 -10% 0);transition:clip-path .55s steps(18,end) .16s,opacity .1s .16s,visibility 0s .16s}
+.js .ticks{display:flex;gap:6px;margin-top:20px}.ticks i{width:14px;height:14px;border:2px solid var(--ink)}.ticks i.on{background:var(--ink)}
+@media(max-width:860px){.js .stage{align-items:flex-end;padding-bottom:20px}.js .tag{width:100%;padding:24px 26px}.step{gap:8px}.step .ar{font-size:clamp(30px,9vw,46px)}.step .word{font-size:clamp(54px,17vw,84px)}.step h2{font-size:clamp(23px,6.4vw,34px)}.js .ticks{margin-top:12px}}
+
+/* what we want */
+.want{position:relative;z-index:1;background:var(--bone);color:var(--ink)}#band{width:100%;height:120px}
+.in{padding:max(8vw,72px) var(--gut)}
+.two{display:grid;gap:40px 6vw}.two>*{margin:0}.big{font-weight:600;font-size:clamp(28px,3.2vw,54px);line-height:1.16;letter-spacing:-.04em;text-wrap:balance}.big[lang=ar]{letter-spacing:0;line-height:1.45}
+.three{display:grid;gap:32px 4vw;margin-top:max(5vw,52px)}.three>div{border-top:2px solid var(--ink);padding-top:16px}.three h3{display:flex;justify-content:space-between;font-weight:600;font-size:26px;line-height:1.3;letter-spacing:-.03em}.three h3 span{letter-spacing:0}.three p{margin-top:8px}
+@media(min-width:760px){.two{grid-template-columns:1fr 1fr}.three{grid-template-columns:repeat(3,1fr)}}
+
+/* library */
+.lib{position:relative;z-index:1;background:var(--ink);padding:max(7vw,64px) var(--gut) 0;overflow:clip}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 40px}.head *{font-weight:600;font-size:clamp(38px,5vw,88px);line-height:1.15}.head h2{letter-spacing:-.045em}
+.lib>.lead{margin-top:18px;max-width:32em;font-size:clamp(17px,1.4vw,21px)}
+.shelf{display:grid;gap:24px;padding-top:max(4vw,44px);perspective:1400px}
+.cart{--rx:0deg;--ry:0deg;display:flex;flex-direction:column;gap:20px;padding:20px 24px 28px;text-decoration:none;clip-path:polygon(28px 0,calc(100% - 28px) 0,100% 28px,100% 100%,0 100%,0 28px);transform:rotateX(var(--rx)) rotateY(var(--ry));transform-origin:50% 100%;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.cart:hover,.cart:focus-visible{transform:translateY(-18px) rotateX(var(--rx)) rotateY(var(--ry))}
+.cart::before{content:"";height:30px;background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 14px)}
+.cart canvas{width:100%;aspect-ratio:4/3}.cart .mark{display:flex;align-items:center;gap:14px}.cart .mark img{height:54px}
+.cart h3{font-size:clamp(46px,4.8vw,84px);line-height:1;letter-spacing:-.05em}.cart p{flex:1}.cart .st{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding-top:16px;border-top:2px solid;font-weight:600}
+.c1{background:#0C6038;color:#E7F5EA}.c1 h3{font-family:Bricolage,sans-serif;font-weight:700}.c1 canvas{background:#E7F5EA;border-radius:14px;view-transition-name:lightning}
+.c2{background:#FFC9BE;color:#17131F}.c2 h3{font-weight:600}.c2 canvas{background:#FFE1DA}
+.c3{background:#2A2822;color:var(--bone)}.c3 canvas{background:#1A1916;touch-action:pan-y}.c3 h3{font-weight:600}
+.edge{height:22px;margin:0 calc(-1*var(--gut));background:var(--bone);position:relative}
+@media(min-width:900px){.shelf{grid-template-columns:repeat(3,1fr)}}
+
+.closing{position:relative;z-index:1;height:110vh;display:flex;align-items:flex-end;justify-content:center;padding:0 var(--gut) max(5vw,48px)}
+.closing p{background:var(--bone);color:var(--ink);padding:14px 24px;font-weight:600;font-size:clamp(18px,1.7vw,26px)}
+.closing::before{content:"معًا";font:700 34vw/1 Alexandria;position:absolute;inset:0;display:grid;place-items:center}.woven .closing::before{content:none}
+footer{position:relative;z-index:1;background:var(--ink);padding:40px var(--gut);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:24px 32px}footer img{height:84px;max-width:100%}footer nav{display:flex;flex-wrap:wrap;gap:4px 28px}footer nav a{padding:10px 0}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cart,.js .tag,.js .step{transition:none!important}@view-transition{navigation:none}}
+@media print{#cloth{display:none}}
