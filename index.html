@@ -4,45 +4,54 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Egyptian Social Fabric</title>
-<meta name="description" content="Egyptian Social Fabric makes open tools that help society thrive, and gives them away. Home of Lightning and Align.">
+<meta name="description" content="Small everyday problems, solved once, for everyone. A community of weavers in Egypt making free tools like Lightning and Align.">
 <link rel="canonical" href="https://egyptiansocialfabric.com/">
-<meta property="og:type" content="website"><meta property="og:title" content="Egyptian Social Fabric"><meta property="og:description" content="Together. For a better outcome."><meta property="og:url" content="https://egyptiansocialfabric.com/"><meta property="og:image" content="https://egyptiansocialfabric.com/assets/img/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:title" content="Egyptian Social Fabric"><meta property="og:description" content="Solve it once, for everyone."><meta property="og:url" content="https://egyptiansocialfabric.com/"><meta property="og:image" content="https://egyptiansocialfabric.com/assets/img/share.jpg"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0A0A0A">
 <link rel="icon" href="assets/img/favicon-512.png">
 <link rel="preload" href="assets/fonts/handjet-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/home.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Egyptian Social Fabric","alternateName":"النسيج الاجتماعي المصري","url":"https://egyptiansocialfabric.com/","logo":"https://egyptiansocialfabric.com/assets/img/favicon-512.png"}</script>
-<noscript><style>.js .story{height:auto}.js .stage{position:static;height:auto;display:grid;padding:24px 20px}.js .tag{width:auto;opacity:1;transform:none}.js .step{grid-area:auto;visibility:visible;opacity:1;clip-path:none}</style></noscript>
+<noscript><style>.still{visibility:visible!important}.lib h2,.lib .t div{opacity:1!important}.slot{background:#4C463C}.slot[data-slot=lightning]{background:#0C6038 url(assets/img/lightning-mark.svg) center/auto 60% no-repeat}.slot[data-slot=align]{background:#FFC9BE}#f,.more label,.more input{display:none}</style></noscript>
 </head>
-<body>
-<a class="skip" href="#want">Skip to what we want</a>
-<canvas id="cloth" aria-hidden="true"></canvas>
+<body class="home">
+<a class="skip" href="#library">Skip to the library</a>
+<canvas id="grid" aria-hidden="true"></canvas>
 
-<header class="top" id="top">
-<nav class="nav" aria-label="Main"><a href="#top"><img src="assets/img/esf-lockup-compact-white.svg" alt="Egyptian Social Fabric" width="249" height="26"></a><a href="#want">What we want</a><a href="#library">Library</a></nav>
-<div class="frame">
+<header class="hero" id="top">
+<div class="bar"><a href="#top"><img src="assets/img/esf-lockup-compact-white.svg" alt="Egyptian Social Fabric" width="249" height="26"></a><nav aria-label="Main"><a href="#library">Library</a><a href="weavers/">Weavers</a></nav></div>
+<img class="still" src="assets/img/esf-emblem-white.svg" alt="" width="966" height="1000">
 <div class="say">
-<div><h1 class="px">Together.</h1><p class="px sub">For a better outcome.</p></div>
-<p class="px ar" lang="ar" dir="rtl">معا.</p>
-<p class="lead">Egyptian Social Fabric makes open tools that help society thrive, and gives them away.</p>
-</div>
-<div class="see">
-<div id="panel"><img src="assets/img/esf-emblem-white.svg" alt="A winged scarab lifting the sun"></div>
-<div class="card"><canvas id="card" role="img" aria-label="A loom card punched with the name Egyptian Social Fabric"></canvas><p>Our name, punched the way a loom would read it.</p></div>
+<h1>Solve it once, for everyone.</h1>
+<div class="r">
+<div id="ask"><p>Small everyday problems went unsolved because software cost too much to make. Now it doesn’t. Each of us takes one, and all of us keep the answer.</p>
+<form id="f"><input id="q" maxlength="70" autocomplete="off" aria-label="A problem you have" placeholder="A problem you have"><button class="btn">Add it</button></form></div>
+<div id="send" hidden tabindex="-1"><p>That’s your piece, waiting for someone. Send it to us and it goes on everyone’s grid. <button type="button" class="link" id="again">Add another</button></p>
+<div class="acts"><a class="btn" id="gh" href="https://github.com/LightningEg/esfweb/issues/new?template=problem.yml">Send on GitHub</a><a class="btn quiet" href="https://discord.gg/fukkUs263W">Or on Discord</a></div></div>
 </div>
 </div>
 </header>
+<div id="tag" role="status"></div>
 
 <main>
-<section class="story" id="story" aria-label="Who the fabric is">
-<div class="stage"><div class="tag"><div class="steps">
-<div class="step"><p class="ar" lang="ar">فوق ولا تحت. واحد ولا صفر.</p><h2>Over or under. One or zero.</h2><p>Cloth was always code. Every crossing here is a choice, and the picture is only what the choices add up to.</p></div>
-<div class="step"><p class="ar" lang="ar">بس الخيط هو الناس.</p><h2>But the thread is people.</h2><p>Six of them, six weaves, one cloth. That is the fabric we named ourselves after.</p></div>
-<div class="step"><p class="ar word" lang="ar">جدعنة</p><h2>Courage</h2><p>To give the work away, and let anyone look inside it.</p></div>
-<div class="step"><p class="ar word" lang="ar">ابتكار</p><h2>Invention</h2><p>To turn money and time into something you can finally see.</p></div>
-<div class="step"><p class="ar word" lang="ar">شطارة</p><h2>Skill</h2><p>To count every stitch, even the ones nobody will check.</p></div>
-<div class="step"><p class="ar word" lang="ar">طيبة</p><h2>Kindness</h2><p>No price at the door, and room for the days you miss.</p></div>
-</div><div class="ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+<section class="lib" id="library" aria-labelledby="lh">
+<h2 id="lh">What we’ve solved so far</h2>
+<div class="shelf">
+<a class="t" href="lightning/"><div class="slot" data-slot="lightning"></div><div><h3>Lightning</h3><p>Your money, all of it, in one clear picture.</p><u>Step inside</u></div></a>
+<a class="t" href="https://lightningeg.com/align"><div class="slot" data-slot="align"></div><div><h3>Align</h3><p>Become the person you want to be, one habit at a time.</p><u>Step inside</u></div></a>
+<a class="t" href="https://lightningeg.com/forgeeks"><div class="slot" data-slot="next"></div><div><h3 id="nt">Yours</h3><p id="np">This piece is still missing. Bring the problem, or build the answer.</p><u>Come and build</u></div></a>
+</div>
+</section>
+
+<section class="names" id="weavers" aria-labelledby="wh">
+<div class="tell"><h2 id="wh">Every piece has a name on it.</h2>
+<p>We call them weavers, <span lang="ar" dir="rtl">نسّاجين</span>. Solve one piece and you get a page to show for it: what you made, your background, your words and your LinkedIn.</p>
+</div>
+<div class="hang"><canvas id="loom" role="img" aria-label="A cloth woven from your name"></canvas><div class="plate"><b id="mine" dir="auto">Your name</b><span>Weaver at Egyptian Social Fabric</span></div></div>
+<div class="more"><label for="me">Type your name, and see your pattern</label><input id="me" maxlength="24" autocomplete="off" placeholder="Your name">
+<div class="acts"><a class="btn" href="https://lightningeg.com/forgeeks">Pick your first piece</a><a class="btn quiet" id="join" href="https://github.com/LightningEg/esfweb/issues/new?template=weaver.yml">I’ve made one, add me</a></div>
+<p class="by">Find a weaver by what they do</p>
+<nav class="chips" aria-label="Weavers by what they do"><!--crafts--><a href="weavers/#code">Code <span>4</span></a><a href="weavers/#design">Design <span>1</span></a><a href="weavers/#arabic">Arabic <span>1</span></a><a href="weavers/#testing">Testing <span>1</span></a><a href="weavers/#money">Money <span>1</span></a><a href="weavers/#writing">Writing <span>0</span></a><!--/crafts--></nav></div>
 </section>
 
 <section class="want" id="want">
@@ -61,21 +70,9 @@
 </div>
 </section>
 
-<section class="lib" id="library">
-<div class="head"><h2>The library</h2><p lang="ar" dir="rtl">المكتبة</p></div>
-<p class="lead">Every tool we make sits on this shelf. Each one is its own world, so take one down and step inside.</p>
-<div class="shelf">
-<a class="cart c1" href="lightning/"><canvas data-art="lightning" aria-hidden="true"></canvas><span class="mark"><h3>Lightning</h3></span><p>Your money, all of it, in one clear picture.</p><span class="st"><span>Free</span><span>Step inside</span></span></a>
-<a class="cart c2" href="https://lightningeg.com/align"><canvas data-art="align" aria-hidden="true"></canvas><span class="mark"><h3>Align</h3></span><p>Become the person you want to be, one habit at a time.</p><span class="st"><span>Free</span><span>Step inside</span></span></a>
-<a class="cart c3" href="https://lightningeg.com/forgeeks"><canvas data-art="turn" aria-hidden="true"></canvas><span class="mark"><h3>Your turn</h3></span><p>The next tool isn’t made yet. Come and build it with us.</p><span class="st"><span>Unwoven</span><span>ForGeeks</span></span></a>
-</div>
-<div class="edge" aria-hidden="true"></div>
-</section>
-
-<section class="closing" id="closing" aria-label="Together"><p>Together. For a better outcome.</p></section>
 </main>
 
-<footer><img src="assets/img/esf-lockup-horizontal-white.svg" alt="Egyptian Social Fabric, النسيج الاجتماعي المصري" width="291" height="84"><nav aria-label="Footer"><a href="lightning/">Lightning</a><a href="https://lightningeg.com/align">Align</a><a href="https://lightningeg.com/forgeeks">ForGeeks</a><a href="#top">Back to top</a></nav></footer>
+<footer><img src="assets/img/esf-lockup-horizontal-white.svg" alt="Egyptian Social Fabric, النسيج الاجتماعي المصري" width="291" height="84"><nav aria-label="Footer"><a href="lightning/">Lightning</a><a href="https://lightningeg.com/align">Align</a><a href="weavers/">Weavers</a><a href="https://discord.gg/fukkUs263W">Discord</a><a href="#top">Back to top</a></nav></footer>
 <script type="module" src="assets/js/home.js"></script>
 </body>
 </html>

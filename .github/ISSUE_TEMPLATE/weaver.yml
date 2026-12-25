@@ -1,0 +1,58 @@
+name: Add me as a weaver
+description: You solved a piece. Put your name, your background and your LinkedIn on it.
+title: "Weaver: "
+body:
+  - type: markdown
+    attributes:
+      value: Everything here will be public on egyptiansocialfabric.com. You can change it or take it down whenever you ask.
+  - type: input
+    id: name
+    attributes:
+      label: Your name, as you want it shown
+    validations:
+      required: true
+  - type: input
+    id: linkedin
+    attributes:
+      label: Your LinkedIn
+      placeholder: https://www.linkedin.com/in/...
+    validations:
+      required: false
+  - type: checkboxes
+    id: crafts
+    attributes:
+      label: What you do
+      options:
+        - label: Code
+        - label: Design
+        - label: Arabic
+        - label: Testing
+        - label: Money
+        - label: Writing
+  - type: input
+    id: background
+    attributes:
+      label: Your background, in one line
+      placeholder: Accountant for eight years, now learning Python
+    validations:
+      required: false
+  - type: textarea
+    id: made
+    attributes:
+      label: What you made
+      description: A link to your pull request, or tell us what you did if it wasn’t code.
+    validations:
+      required: true
+  - type: textarea
+    id: words
+    attributes:
+      label: Your words about it
+      description: What was it like? If you posted about it on LinkedIn, paste the link to the post here too.
+    validations:
+      required: false
+  - type: checkboxes
+    id: work
+    attributes:
+      label: Work
+      options:
+        - label: I’m open to work, so say it on my page

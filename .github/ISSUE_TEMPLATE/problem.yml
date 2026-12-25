@@ -1,0 +1,14 @@
+name: A problem for the grid
+description: A small everyday problem nobody has fixed for you yet
+title: ""
+body:
+  - type: markdown
+    attributes:
+      value: Put the problem in the title, in your own words. Arabic or English. Once we approve it, it shows on the grid for everyone, and someone can take it.
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything that helps us understand it
+      description: How do you get by today? Please leave out private details, because this page is public.
+    validations:
+      required: false
