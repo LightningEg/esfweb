@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-25
+- Search engines get every public page: the library was missing from the sitemap, which now builds itself from the pages that exist. The titles of the homepage and Lightning's page say what they are, Lightning, Align and the weavers are described for search engines, and shared pictures have words for people who can't see them. A check on every pull request fails when a page lacks any of this.
 - The library is its own page now: tools and guides as painted covers on shelves, with an Arabic link on the ones that have one. The questions each tool answers moved to that tool's page, and problems nobody has solved moved into "I've got a piece".
 - Ready for when accounts open: an account button in the top bar, and an invitation to create an account where people try on their name.
 - The account page is built and still switched off: sign in with Google or GitHub, keep your name and colour, and for weavers a switch to be shown. The owner makes weavers from a phone, after an authenticator code. Weavers who list themselves appear on the weavers' page.
