@@ -1,10 +1,10 @@
-name: A problem for the grid
+name: A problem for the wall
 description: A small everyday problem nobody has fixed for you yet
 title: ""
 body:
   - type: markdown
     attributes:
-      value: Put the problem in the title, in your own words. Arabic or English. Once we approve it, it shows on the grid for everyone, and someone can take it.
+      value: Put the problem in the title, in your own words. Arabic or English. Once we approve it, it shows on the wall for everyone, and someone can take it.
   - type: textarea
     id: more
     attributes:

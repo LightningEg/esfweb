@@ -1,0 +1,20 @@
+# Brings the people the owner has opened onto the wall. It does nothing until "open" is true in data/accounts.json.
+name: Update the wall
+on:
+  workflow_dispatch:
+  # Take the # off the next two lines when accounts open.
+  # schedule:
+  #   - cron: "17 * * * *"
+permissions:
+  contents: write
+jobs:
+  wall:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: node tools/weavers.mjs --pull
+      - run: |
+          git add -A data weavers me sitemap.xml
+          git diff --cached --quiet && exit 0
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Update the wall"
+          git push

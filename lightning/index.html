@@ -3,26 +3,24 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lightning · Egyptian Social Fabric</title>
-<meta name="description" content="Lightning is a free personal finance app built for Egypt. Every account, dollar, certificate and gram of gold, on your phone and PC, never on a server.">
-<link rel="canonical" href="https://egyptiansocialfabric.com/lightning/"><meta property="og:title" content="Lightning"><meta property="og:description" content="Study your patterns, control your future."><meta property="og:image" content="https://egyptiansocialfabric.com/assets/img/share.jpg">
-<meta name="theme-color" content="#E7F5EA"><link rel="icon" href="../assets/img/lightning-mark.svg"><link rel="stylesheet" href="../assets/css/lightning.css">
+<meta name="description" content="Your bank shows one number. Lightning shows how much of it is really yours. Try it on a sample salary.">
+<link rel="canonical" href="https://egyptiansocialfabric.com/lightning/"><meta property="og:type" content="website"><meta property="og:title" content="How much of it is really yours?"><meta property="og:description" content="Your bank shows one number. Lightning shows how much of it is really yours."><meta property="og:url" content="https://egyptiansocialfabric.com/lightning/"><meta property="og:image" content="https://egyptiansocialfabric.com/assets/img/lightning-share.jpg">
+<meta name="theme-color" content="#E7F5EA"><link rel="icon" href="../assets/img/lightning-mark.svg"><link rel="stylesheet" href="../assets/css/lightning.css"><noscript><style>#tiles,.takes{display:none!important}.demo{min-height:0!important}</style></noscript>
 </head>
 <body>
-<nav aria-label="Main"><a href="../#library">Back to the library</a><a class="btn" href="https://lightningeg.com">Download free</a></nav>
+<nav aria-label="Main"><a class="brand" href="../#library" aria-label="Lightning, back to the library"><i aria-hidden="true"></i><img src="../assets/img/lightning-mark.svg" alt="" width="29" height="40">Lightning</a><a class="btn" href="https://lightningeg.com">Open its website</a></nav>
 <main>
-<header><p class="brand"><img src="../assets/img/lightning-mark.svg" alt="" width="39" height="54">Lightning</p><h1>Study your patterns, control your future.</h1><p class="lead">A free personal finance app built for Egypt. Every account, dollar, certificate and gram of gold, on your phone and PC, never on a server.</p></header>
-<canvas id="flow" role="img" aria-label="One income dividing into five streams"></canvas>
-<section><div class="month"><div class="row"><div><p id="label">Spent this month</p><p class="num" aria-live="polite"><span id="total">15,750</span> <small>EGP</small></p><p id="note">Pick a category to find its pattern.</p></div><div class="chips" id="chips"></div></div><div class="bars" id="bars" aria-hidden="true"></div><p class="small">A sample month, day by day.</p></div></section>
-<section class="app"><div><h2>Your balance is not your wealth.</h2><p class="lead" style="margin-top:20px">Some of what sits in your account is someone else’s, and some is already owed. Lightning keeps them apart, so the number you see is really yours.</p></div><div class="shots"><img src="../assets/img/lightning-phone-overview.webp" alt="Lightning on a phone, the overview screen" width="720" height="1520" loading="lazy"><img src="../assets/img/lightning-phone-plan.webp" alt="Lightning on a phone, the cash plan" width="720" height="1520" loading="lazy"></div></section>
-<section><h2>Less time logging. More time deciding.</h2><div class="cards">
-<div style="background:#D2EDD9"><h3>Log in seconds</h3><p>Bank SMS, statement imports and smart rules do most of the typing.</p></div>
-<div style="background:#D9E8FB"><h3>Reach payday</h3><p>Every bill, loan payment and salary ahead, and the lowest point before it comes.</p></div>
-<div style="background:#EAF3CF"><h3>Budget from your salary</h3><p>Spending by category, against the plan you set.</p></div>
-<div style="background:#D9E8FB"><h3>What you own</h3><p>EGX and US shares, funds, gold by the gram, certificates and dollars.</p></div>
-<div style="background:#EAF3CF"><h3>What isn’t yours</h3><p>Money you hold for others stays apart from your own.</p></div>
-<div style="background:#D2EDD9"><h3>Made for here</h3><p>Vodafone Cash, a gam’eya, gold at home, in Arabic and in English.</p></div>
-</div></section>
-<section class="end"><h2>Your money stays on your devices.</h2><div><p>No account and no server. Your phone holds the ledger, and your PC borrows it over your own Wi-Fi.</p><a class="btn" href="https://lightningeg.com">Get Lightning, free</a></div></section>
+<section class="demo" aria-labelledby="h">
+<h1 id="h">How much of it is really yours?</h1>
+<div class="pile"><p class="num"><span id="label">Your bank says</span><b id="sum">40,000</b><small>EGP</small></p><canvas id="tiles" aria-hidden="true"></canvas></div>
+<div class="takes"><p id="hint">Tap what’s already promised.</p><div id="takes"></div><button type="button" id="again" class="btn soft" hidden>Start again</button></div>
+</section>
+<section class="then">
+<div class="why"><h2>Lightning works this out for you, every day.</h2>
+<ul><li>Bank SMS and statements do most of the typing.</li><li>Dollars, gold, certificates and shares, all in one place.</li><li>No account and no server. It stays on your own devices.</li></ul>
+<a class="btn" href="https://lightningeg.com">Open its website</a></div>
+<div class="shots"><img src="../assets/img/lightning-phone-overview.webp" alt="Lightning on a phone, the overview screen" width="720" height="1520" loading="lazy"><img src="../assets/img/lightning-phone-plan.webp" alt="Lightning on a phone, the cash plan" width="720" height="1520" loading="lazy"></div>
+</section>
 </main>
 <script type="module" src="../assets/js/lightning.js"></script>
 </body>

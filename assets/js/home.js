@@ -1,16 +1,12 @@
-import { startGrid } from './grid.js';
-import { weave } from './weave.js';
+import { startWall, LANES } from './wall.js';
+import { ME, piecesOf, labeller } from './people.js';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, REPO = 'LightningEg/esfweb';
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = (t) => t * t * (3 - 2 * t);
 
-/* ---------- the grid ---------- */
-const root = document.documentElement, tag = $('#tag'), say = $('.say'), lib = $('#library'), picture = async (src) => { const i = new Image(); i.src = new URL(src, import.meta.url); await i.decode(); return i; };
-function label(item, at) {
-  const name = item.open ? Object.assign(document.createElement('b'), { textContent: item.mine ? 'Yours. Who’s got this one?' : 'Open. Who’s got this one?' }) : Object.assign(document.createElement('a'), { textContent: 'Solved by ' + item.by, href: `weavers/${item.slug}/` });
-  if (item.open && item.url) { const a = Object.assign(document.createElement('a'), { textContent: 'Open. Take this one', href: item.url }); tag.replaceChildren(item.text, a); } else tag.replaceChildren(item.text, name);
-  const w = tag.offsetWidth, h = tag.offsetHeight, phone = innerWidth < 800, x = clamp(phone ? at.x - w / 2 : at.x < innerWidth / 2 ? at.x - at.half - w : at.x + at.half, 12, innerWidth - w - 12), y = phone ? say.getBoundingClientRect().top - h - 8 : clamp(at.y - h / 2, 64, innerHeight - h - 12); tag.style.transform = `translate(${x}px,${y}px)`; tag.classList.add('v');
-}
+/* ---------- the wall ---------- */
+const root = document.documentElement, tag = $('#tag'), say = $('.say'), picture = async (src) => { const i = new Image(); i.src = new URL(src, import.meta.url); await i.decode(); return i; };
+const label = labeller(tag, 'weavers/', () => say.getBoundingClientRect().top);
 // Problems people sent in. One appears here once we give its issue the "help wanted" label.
 async function openProblems() {
   try { const k = 'esf-open', old = JSON.parse(localStorage.getItem(k) || 'null'); if (old && Date.now() - old.at < 6e5) return old.items;
@@ -18,19 +14,19 @@ async function openProblems() {
     const items = (await r.json()).filter((i) => !i.pull_request).map((i) => ({ text: String(i.title).slice(0, 70), url: `https://github.com/${REPO}/issues/${Number(i.number)}` })); localStorage.setItem(k, JSON.stringify({ at: Date.now(), items })); return items;
   } catch { return []; }
 }
-let grid = null;
+let wall = null;
 async function begin() {
-  const people = await (await fetch(new URL('../../data/weavers.json', import.meta.url))).json(), made = people.map((p) => p.made.filter((m) => m.problem).map((m) => ({ text: m.problem, tool: m.tool, by: p.name, slug: p.slug })));
-  // The founder's first four fill in quietly, then everyone gets their moment in turn.
-  const [first, ...rest] = made, pieces = [...first.slice(0, 4), ...rest.flat(), ...first.slice(4)], [emblem, mark] = await Promise.all([picture('../img/esf-emblem-white.svg'), picture('../img/lightning-mark.svg')]); await Promise.race([document.fonts.load('700 60px Handjet'), new Promise((r) => setTimeout(r, 1500))]);
-  grid = await startGrid({ canvas: $('#grid'), emblem, mark, header: $('.hero'), say, library: lib, slots: $$('.slot'), pieces, calm, onSay: label, onHush: () => tag.classList.remove('v'), onShelf: (on) => lib.classList.toggle('on', on) });
-  window.esf = grid; openProblems().then((items) => items.length && grid.open(items));
+  const people = await (await fetch(new URL('../../data/weavers.json', import.meta.url))).json(), [emblem] = await Promise.all([picture('../img/esf-emblem-white.svg'), Promise.race([document.fonts.load('700 60px Handjet'), new Promise((r) => setTimeout(r, 1500))])]), scenes = $$('.scene'), lanes = $('.lanes'), web = $('.web');
+  wall = await startWall({ canvas: $('#wall'), host: $('.hero'), emblem, say, stops: scenes, pieces: piecesOf(people), calm, me: ME.get(), onSay: label, onHush: () => tag.classList.remove('v'), onScene: (n) => scenes.forEach((s, i) => s.classList.toggle('on', i === n - 1)),
+    onLanes: (xs, y) => { lanes.replaceChildren(...LANES.map(([n], i) => Object.assign(document.createElement('span'), { textContent: n, style: `left:${xs[i].toFixed(1)}px;top:${y.toFixed(1)}px` }))); },
+    onWeb: (names) => web.replaceChildren(...names.map((n) => Object.assign(document.createElement('span'), { textContent: n.text, className: n.kind, style: `left:${n.x.toFixed(1)}px;top:${(n.y + (n.r || 0)).toFixed(1)}px` }))) });
+  window.esf = wall; openProblems().then((items) => items.length && wall.open(items));
 }
-const plain = (e) => { console.warn('The grid could not be drawn, showing the still page.', e); root.classList.remove('js'); document.body.classList.add('still-page'); $('#grid').hidden = true; };
-begin().catch(plain); $('#grid').addEventListener('webglcontextlost', (e) => { e.preventDefault(); plain(e); });
+const plain = (e) => { console.warn('The wall could not be drawn, showing the still page.', e); root.classList.remove('js'); document.body.classList.add('still-page'); $('#wall').hidden = true; };
+begin().catch(plain); $('#wall').addEventListener('webglcontextlost', (e) => { e.preventDefault(); plain(e); });
 $('#f').addEventListener('submit', (e) => {
   e.preventDefault(); const text = $('#q').value.trim(); if (!text) return $('#q').focus(); $('#q').blur();
-  $('#nt').textContent = text; $('#np').textContent = 'This piece is still missing. Someone here can build it, and it might be you.'; $('#gh').href = `https://github.com/${REPO}/issues/new?template=problem.yml&title=${encodeURIComponent(text)}`; $('#ask').hidden = true; $('#send').hidden = false; $('#send').focus({ preventScroll: true }); if (grid) grid.add({ text });
+  $('#gh').href = `https://github.com/${REPO}/issues/new?template=problem.yml&title=${encodeURIComponent(text)}`; $('#ask').hidden = true; $('#send').hidden = false; $('#send').focus({ preventScroll: true }); if (wall) wall.add({ text });
 });
 $('#again').addEventListener('click', () => { $('#send').hidden = true; $('#ask').hidden = false; $('#q').value = ''; $('#q').focus(); });
 
@@ -42,16 +38,6 @@ function fit(c) {
 }
 const INK = '#0A0A0A', BONE = '#F2E9D8';
 
-
-/* ---------- your name, on the loom ---------- */
-const loom = $('#loom'), me = $('#me'); let from = weave('Your name'), to = from, since = -1e9, loomOn = false, drawn = '';
-function drawLoom(now) {
-  const { x, w, h } = fit(loom), g = clamp(w / 46, 9, 15), W = Math.ceil(w / g), H = Math.ceil(h / g), k = calm ? 1 : clamp((now - since) / 1100), done = k * (H + 6), ox = Math.floor(W / 2), oy = Math.floor(H / 2);
-  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const lead = done - (H - j) - (j % 2 ? i : W - i) / W * 2, f = clamp(lead), on = f > 0.5 ? to(i - ox, j - oy) : from(i - ox, j - oy), s = Math.max(0.08, Math.abs(1 - 2 * f)), z = g - 1; const y = j * g + z * (1 - s) / 2; x.fillStyle = on ? BONE : '#2A2620'; x.fillRect(i * g, y, z, z * s); x.fillStyle = on ? '#FFFFFF88' : '#FFFFFF14'; x.fillRect(i * g, y, z, 1); x.fillStyle = on ? '#0A0A0A33' : '#0A0A0A88'; x.fillRect(i * g, y + z * s - 1.5, z, 1.5); }
-  return k < 1;
-}
-me.addEventListener('input', () => { const n = me.value.trim(); from = to; to = weave(n || 'Your name'); since = performance.now(); drawn = ''; $('#mine').textContent = n || 'Your name'; $('#join').href = `https://github.com/${REPO}/issues/new?template=weaver.yml` + (n ? '&name=' + encodeURIComponent(n) : ''); kick(); });
-new IntersectionObserver(([e]) => { if (e.isIntersecting && !loomOn) { loomOn = true; from = () => 0; since = performance.now(); drawn = ''; kick(); } }, { threshold: 0.25 }).observe(loom);
 
 function motif(i, j) { const a = Math.abs(i), b = Math.abs(j), s = a + b, m = Math.max(a, b), n = Math.min(a, b); return s === 0 || (s < 6 && (n === 0 || a === b) && s > 1) || s === 7 || (s === 9 && n > 1) || (m === 9 && n % 3 === 0) || (a === b && a > 5); }
 function drawBand(c, shift) {
@@ -97,7 +83,6 @@ function drawBeam(c, k) {
 const temple = $('#temple'), beam = $('.beam'), pillars = $$('.pillar canvas'), strip = $('#band'); let raised = 0, builtAt = '', stripAt = null, raf = 0;
 function frame(now) {
   raf = 0; const vh = innerHeight, near = (e) => { const r = e.getBoundingClientRect(); return r.top < vh && r.bottom > 0 ? r : null; }; let busy = false;
-  if (loomOn && near(loom)) { const key = loom.offsetWidth + ':' + loom.offsetHeight; if (key !== drawn) { if (drawLoom(now)) busy = true; else drawn = key; } }
   const b = near(strip); if (b) { const at = calm ? 0 : (vh - b.top) / 14; if (stripAt !== at) { stripAt = at; drawBand(strip, at); } }
   const te = temple.getBoundingClientRect();
   if (te.top < vh * 0.82 && te.bottom > 0) {
@@ -108,5 +93,5 @@ function frame(now) {
   if (busy) kick();
 }
 function kick() { if (!raf) raf = requestAnimationFrame(frame); }
-addEventListener('scroll', kick, { passive: true }); addEventListener('resize', () => { stripAt = null; builtAt = drawn = ''; kick(); });
+addEventListener('scroll', kick, { passive: true }); addEventListener('resize', () => { stripAt = null; builtAt = ''; kick(); });
 drawBand(strip, 0); pillars.forEach((c) => drawPillar(c, c.dataset.order, calm ? 1 : 0)); drawBeam(beam, calm ? 1 : 0); kick();
