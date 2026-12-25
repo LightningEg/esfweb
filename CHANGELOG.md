@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-25
+- The account page is built and still switched off: sign in with Google or GitHub, keep your name and colour, and for weavers a switch to be shown. The owner makes weavers from a phone, after an authenticator code. Weavers who list themselves appear on the weavers' page.
 - The site is painted now, in flat colour with ink lines. It replaces the black cloth, the tiles and the drawings in light on every page except Align's story.
 - The homepage is five screens. Scroll, and each picture turns into the next: the scarab opens a feather at a time, its sun rolls across to paint the promises, Lightning's two leaves close into its logo, Align's paper unrolls, and the cloth closes over to leave a place for your name.
 - Four promises replace three: Effective, Efficient, Localized and Accessible, all on one screen, in English and Arabic.

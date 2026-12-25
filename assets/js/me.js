@@ -1,51 +1,85 @@
-// Your own page. Someone signs in and asks, the owner opens them, and only then can they fill in what the cloth shows.
-// The rules live in the database (supabase/weavers.sql); this page only asks.
+// The account page. Anyone signs in and is a member; the owner makes weavers; a weaver chooses whether to be shown.
+// The rules live in the database (supabase/migrations); this page only asks, and nothing here can get around them.
 import { portrait } from './portrait.js';
 import { ME, TRY } from './people.js';
-import { COLOURS } from './colours.js';
-import { CRAFTS } from './crafts.js';
-const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], states = $$('.state'), msg = $('#msg'), form = $('#mine');
-const show = (id) => { states.forEach((s) => { s.hidden = s.id !== id; }); }, note = (t = '') => { msg.textContent = t; msg.hidden = !t; };
-const picked = (r = form) => $$('[data-craft][aria-pressed=true]', r).map((b) => b.dataset.craft), key = (c) => c.toLowerCase(), hue = () => { const b = $('[data-colour][aria-pressed=true]', form); return b ? b.dataset.colour : 'gold'; }, paintHue = (k) => $$('[data-colour]', form).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.colour === k))), back = location.origin + location.pathname;
-let shown = null, sb = null, mine = null, signUp = false, session = null;
-const plain = (e) => { const m = String((e && e.message) || e || ''); return /not open yet/.test(m) ? 'We haven’t opened your page yet.' : /name_check/.test(m) ? 'Your name needs 2 to 40 letters, without < > @ or |.' : /linkedin_check/.test(m) ? 'That LinkedIn link should look like https://www.linkedin.com/in/your-name' : /github_check/.test(m) ? 'GitHub: only your user name.' : /background_check|words_check/.test(m) ? 'That’s a little too long.' : /crafts_check/.test(m) ? 'Pick up to three things you do.' : /pick what you do/.test(m) ? 'Pick what you do first.' : /Invalid login/i.test(m) ? 'That email or password isn’t right.' : /not confirmed/i.test(m) ? 'Open the link we emailed you first.' : /MFA/.test(m) ? 'Enter your authenticator code first.' : /fetch|network/i.test(m) ? 'No connection. Try again in a moment.' : m || 'Something went wrong. Try again.'; };
-const ask = async (fn, args) => { const { data, error } = await sb.rpc(fn, args); if (error) throw error; return data; };
-const busy = (f) => async (e) => { e.preventDefault(); const b = e.submitter || e.currentTarget; b.disabled = true; note(); try { await f(e); } catch (x) { note(plain(x)); } finally { b.disabled = false; } };
-const draw = () => { if (shown) shown.name({ name: form.elements.name.value.trim() || mine.name, colour: hue(), crafts: picked().map(key) }); };
-
-async function load() {
-  if (!session) { ME.set(''); $('#owner').hidden = true; return show('out'); }
-  const got = await ask('esf_me'); mine = got.me; if (got.owner) await owner();
-  if (!mine) { if (got.owner) { ME.set(cfg.owner); return show('boss'); } $('#ask').elements.name.value = TRY.get().name || ''; return show('new'); } ME.set(mine.status === 'open' && mine.shown && mine.made.length ? mine.slug : '');
-  if (mine.status !== 'open') { $('#wait h1').textContent = mine.status === 'waiting' ? 'We’ve got your name' : 'This page is closed'; $('#wait p').textContent = mine.status === 'waiting' ? 'We’ll open your page once we’ve had a look. Come back here to fill it in.' : 'Talk to us on Discord if that looks wrong.'; if (shown) shown.name({ name: mine.name, colour: mine.colour, crafts: [], off: true }); return show('wait'); }
-  const f = form.elements; for (const k of ['name', 'background', 'words', 'linkedin', 'github']) f[k].value = mine[k]; f.work.checked = mine.open_to_work; f.shown.checked = mine.shown; $$('[data-craft]', form).forEach((b) => b.setAttribute('aria-pressed', String(mine.crafts.includes(b.dataset.craft)))); paintHue(mine.colour); $('#pieces').textContent = mine.made.length ? `${mine.made.length} ${mine.made.length === 1 ? 'piece' : 'pieces'}: ${mine.made.map((m) => m.what).join(', ')}.` : 'No pieces yet. We add one when something you made goes in, and then your name joins the cloth.'; show('edit'); draw();
-}
-// The owner's part: who is asking, and what they made. The database checks the authenticator code again for every one of these.
-async function owner() {
-  const { data } = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); $('#owner').hidden = false; const ok = data && data.currentLevel === 'aal2'; $('#code').hidden = ok; if (!ok) return;
-  const el = (n, p = {}, ...kids) => { const e = Object.assign(document.createElement(n), p); e.append(...kids); return e; }, people = await ask('esf_people'), again = async () => { await owner(); };
-  $('#asks').replaceChildren(...(people.length ? people.map((p) => {
-    const act = (text, status, quiet) => el('button', { type: 'button', className: quiet ? 'btn quiet' : 'btn', textContent: text, onclick: busy(async () => { await ask('esf_decide', { p_user: p.user_id, p_status: status }); await again(); }) });
-    const pick = (label, list) => { const s = el('select', { ariaLabel: label }, ...list.map(([v, t]) => el('option', { value: v, textContent: t }))); return s; }, problem = el('input', { placeholder: 'The problem it solves', ariaLabel: 'The problem it solves', maxLength: 80, required: true }), what = el('input', { placeholder: 'What they made', ariaLabel: 'What they made', maxLength: 80, required: true }), tool = pick('In which tool', [['lightning', 'Lightning'], ['align', 'Align']]), craft = pick('What kind of work', Object.values(CRAFTS).map((c) => [c.name, c.name]));
-    const add = el('form', { onsubmit: busy(async () => { await ask('esf_add_piece', { p_user: p.user_id, p_tool: tool.value, p_craft: craft.value, p_what: what.value, p_problem: problem.value }); await again(); }) }, problem, what, tool, craft, el('button', { className: 'btn quiet', textContent: 'Add this piece' }));
-    return el('li', {}, el('h3', { textContent: p.name }), el('p', { textContent: `${p.email}. ${{ waiting: 'Waiting for you', open: p.shown ? 'Open, and wants to be on the cloth' : 'Open, not showing', closed: 'Closed' }[p.status]}. ${p.made.length} ${p.made.length === 1 ? 'piece' : 'pieces'}.` }), ...(p.note ? [el('p', { textContent: '“' + p.note + '”' })] : []), el('div', { className: 'acts' }, ...(p.status === 'open' ? [act('Close', 'closed', true)] : [act('Open their page', 'open'), ...(p.status === 'waiting' ? [act('Not this one', 'closed', true)] : [])])), ...(p.status === 'open' ? [add] : []));
-  }) : [el('li', { textContent: 'No one is asking yet.' })]));
-}
-$$('[data-provider]').forEach((b) => b.addEventListener('click', busy(async () => { const { error } = await sb.auth.signInWithOAuth({ provider: b.dataset.provider, options: { redirectTo: back } }); if (error) throw error; })));
-$('#email').addEventListener('submit', busy(async (e) => { const f = e.target.elements, who = { email: f.email.value.trim(), password: f.password.value }, { data, error } = signUp ? await sb.auth.signUp({ ...who, options: { emailRedirectTo: back } }) : await sb.auth.signInWithPassword(who); if (error) throw error; if (signUp && !data.session) note('Open the link we just emailed you, then sign in here.'); }));
-$('#swap').addEventListener('click', () => { signUp = !signUp; $('#go').textContent = signUp ? 'Make my account' : 'Sign in'; $('#swap').textContent = signUp ? 'I already have one' : 'I need an account'; $('#email').elements.password.autocomplete = signUp ? 'new-password' : 'current-password'; });
-$('#ask').addEventListener('submit', busy(async (e) => { const f = e.target.elements; await ask('esf_ask', { p_name: f.name.value, p_note: f.note.value, p_colour: COLOURS[TRY.get().colour] ? TRY.get().colour : 'gold' }); await load(); }));
-$$('[data-craft]', form).forEach((b) => b.addEventListener('click', () => { const on = b.getAttribute('aria-pressed') !== 'true'; if (on && picked().length > 2) return note('Pick up to three.'); note(); b.setAttribute('aria-pressed', String(on)); draw(); }));
-$$('[data-colour]', form).forEach((b) => b.addEventListener('click', () => { paintHue(b.dataset.colour); draw(); }));
-form.elements.name.addEventListener('input', draw);
-form.addEventListener('submit', busy(async () => { const f = form.elements; await ask('esf_save', { p_name: f.name.value, p_colour: hue(), p_crafts: picked(), p_background: f.background.value, p_words: f.words.value, p_linkedin: f.linkedin.value, p_github: f.github.value, p_open_to_work: f.work.checked, p_shown: f.shown.checked }); await load(); note(!f.shown.checked ? 'Saved. Only you can see it.' : mine.made.length ? 'Saved. The cloth picks it up within the hour.' : 'Saved. You join the cloth with your first piece.'); }));
-$('#code').addEventListener('submit', busy(async (e) => { const { data, error } = await sb.auth.mfa.listFactors(); if (error) throw error; const f = data.totp.find((x) => x.status === 'verified'); if (!f) throw new Error('Set up your authenticator on Lightning’s owner page first.'); const r = await sb.auth.mfa.challengeAndVerify({ factorId: f.id, code: e.target.elements.code.value.trim() }); if (r.error) throw r.error; await owner(); }));
-$$('.leave').forEach((b) => b.addEventListener('click', busy(async () => { await sb.auth.signOut(); })));
-
+import { COLOURS, pair } from './colours.js';
+import { FIRST } from './crafts.js';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], main = $('.you'), form = $('#mine'), f = form.elements, listed = $('#listed'), code = $('#code'), search = $('#search');
+const el = (n, p = {}, ...kids) => { const e = Object.assign(document.createElement(n), p); e.append(...kids); return e; };
+const show = (id) => { $$('.state').forEach((s) => { s.hidden = s.id !== id; }); $('#first').hidden = id === 'owner'; $('#owner').hidden = id !== 'owner'; document.body.classList.toggle('own', id === 'owner'); };
+const BOXES = ['#msg', '#said', '#told'], note = (t = '') => { const at = !$('#owner').hidden ? '#told' : !$('#in').hidden ? '#said' : '#msg'; for (const b of BOXES) { $(b).textContent = b === at ? t : ''; $(b).hidden = b !== at || !t; } };
+const SAY = [[/name_check/, 'Your name needs 2 to 40 letters, without < > @ or |.'], [/add your name/, 'Add your name first.'], [/linkedin_check/, 'That LinkedIn link should look like linkedin.com/in/your-name'], [/github_check/, 'GitHub: only your user name.'], [/background_check|words_check/, 'That’s a little too long.'], [/crafts_check/, 'Pick up to three.'], [/pick what you do/, 'Pick what you do first.'], [/list of categories/, 'The list of work has changed. Reload the page and pick again.'], [/weavers only/, 'Only weavers can do that. Reload the page.'], [/authenticator code only/, 'Unlock this page with your code again.'], [/invalid.*(totp|code)|challenge.*expired/i, 'That code isn’t right. Try the newest one.'], [/foreign key|jwt|session/i, 'Sign in again.'], [/fetch|network/i, 'No connection. Try again in a moment.']];
+const plain = (e) => { const m = String((e && e.message) || e || ''), hit = SAY.find(([r]) => r.test(m)); console.warn(e); return hit ? hit[1] : 'Something went wrong. Try again.'; };
+const busy = (fn) => async (e) => { e.preventDefault(); const b = e.submitter || e.currentTarget; if (b.disabled) return; b.disabled = true; note(); try { await fn(e); } catch (x) { note(plain(x)); } finally { b.disabled = false; } };
 const cfg = await (await fetch(new URL('../../data/accounts.json', import.meta.url))).json();
-const paint = (async () => { try { const scarab = await portrait({ item: {} }); let last = ''; shown = { name: ({ name, colour }) => { if (last === name + colour) return; last = name + colour; scarab.sign({ name: name || '' }, colour); } }; } catch (e) { console.warn('The scarab could not be drawn.', e); document.body.classList.add('still-page'); } })();
+let sb = null, me = null, scarab = null, kinds = null;
+const ask = async (fn, args) => { const { data, error } = await sb.rpc(fn, args); if (error) throw error; return data; };
+const sign = (name, colour) => { if (scarab) scarab.sign({ name }, colour); };
+
+/* ---------- your own page ---------- */
+const hue = () => $('[data-colour][aria-pressed=true]', form).dataset.colour, dye = (k) => $$('[data-colour]', form).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.colour === k)));
+const picked = () => $$('[data-craft][aria-pressed=true]').map((b) => b.dataset.craft), draw = () => sign(f.name.value.trim() || 'Your name', hue());
+// The list comes from the database, so the owner can change it without touching the site. The first five show, and anything you picked.
+function pickers(all, on) {
+  const more = el('button', { type: 'button', className: 'more', textContent: 'More' }); more.setAttribute('aria-expanded', 'false');
+  const each = all.map((c, i) => { const b = el('button', { type: 'button', textContent: c, hidden: i >= FIRST && !on.includes(c) }); b.dataset.craft = c; b.setAttribute('aria-pressed', String(on.includes(c))); b.onclick = () => { const now = b.getAttribute('aria-pressed') !== 'true'; if (now && picked().length > 2) return note('Pick up to three.'); note(); b.setAttribute('aria-pressed', String(now)); }; return b; });
+  more.onclick = () => { const open = more.getAttribute('aria-expanded') !== 'true'; more.setAttribute('aria-expanded', String(open)); more.textContent = open ? 'Fewer' : 'More'; each.forEach((b, i) => { b.hidden = !open && i >= FIRST && b.getAttribute('aria-pressed') !== 'true'; }); };
+  $('#crafts').replaceChildren(...each, ...(all.length > FIRST ? [more] : []));
+}
+function fill() {
+  const weaver = me.role === 'weaver', tried = TRY.get(), fresh = !me.name; main.classList.toggle('weaves', weaver);
+  $('#role').textContent = weaver ? 'Weaver' : 'Member'; $('#public').textContent = !weaver ? 'Nothing here is public.' : me.listed ? 'People can see you on the Weavers page.' : 'You choose whether people can see you.'; listed.setAttribute('aria-checked', String(me.listed));
+  f.name.value = me.name || tried.name || ''; for (const k of ['linkedin', 'background', 'words', 'github']) f[k].value = me[k]; dye(fresh && COLOURS[tried.colour] ? tried.colour : me.colour); pickers(kinds, me.crafts.filter((c) => kinds.includes(c)));
+  $('#gone').hidden = me.owner; $('#people').hidden = !me.owner; $('#sure').hidden = true; ME.set(me.listed ? me.slug : ''); show('in'); draw();
+}
+// People paste whole addresses, with tracking on the end.
+const linkedin = (v) => { const m = /linkedin\.com\/in\/([^/?#\s]+)/i.exec(v); return m ? 'https://www.linkedin.com/in/' + m[1] : v.trim(); }, github = (v) => v.trim().replace(/^(https?:\/\/)?(www\.)?github\.com\//i, '').replace(/^@|\/.*$/g, '');
+const details = () => ({ p_name: f.name.value, p_colour: hue(), p_crafts: picked(), ...(me.role === 'weaver' ? { p_linkedin: linkedin(f.linkedin.value), p_background: f.background.value, p_words: f.words.value, p_github: github(f.github.value) } : {}) });
+form.addEventListener('submit', busy(async () => { me = await ask('save_profile', details()); fill(); note(me.listed ? 'Saved. People see it now.' : 'Saved. Only you can see it.'); }));
+// Going on the site saves everything with it. Coming off never waits for the rest to be right.
+listed.addEventListener('click', busy(async () => { const on = !me.listed; if (on && !form.reportValidity()) return; if (on) { me = await ask('save_profile', { ...details(), p_listed: true }); fill(); } else { me = await ask('save_profile', { p_listed: false }); listed.setAttribute('aria-checked', 'false'); $('#public').textContent = 'You choose whether people can see you.'; ME.set(''); } note(on ? 'You’re on the Weavers page.' : 'You’re off the site.'); }));
+f.name.addEventListener('input', draw); $$('[data-colour]', form).forEach((b) => b.addEventListener('click', () => { dye(b.dataset.colour); draw(); }));
+$('#gone').addEventListener('click', () => { note(); $('#sure').hidden = false; $('#no').focus(); }); $('#no').addEventListener('click', () => { $('#sure').hidden = true; $('#gone').focus(); });
+$('#yes').addEventListener('click', busy(async () => { await ask('leave'); await sb.auth.signOut({ scope: 'local' }); ME.set(''); out(); note('Your account is gone.'); }));
+
+/* ---------- the owner's page ---------- */
+let factor = null, turn = 0;
+async function owner() {
+  show('owner'); const { data, error } = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); if (error) throw error; const open = data.currentLevel === 'aal2'; code.hidden = open; $('#list').hidden = !open; if (open) return people();
+  const got = await sb.auth.mfa.listFactors(); if (got.error) throw got.error; const ready = got.data.totp.find((x) => x.status === 'verified'); factor = ready && ready.id; $('#first-time').hidden = !!ready; if (ready) return code.elements.code.focus();
+  // The first time: anything half set up before is thrown away and started again.
+  for (const x of got.data.all.filter((x) => x.status !== 'verified')) await sb.auth.mfa.unenroll({ factorId: x.id });
+  const made = await sb.auth.mfa.enroll({ factorType: 'totp', issuer: 'Egyptian Social Fabric', friendlyName: 'Authenticator' }); if (made.error) throw made.error; factor = made.data.id; $('#qr').src = made.data.totp.qr_code; $('#app').href = made.data.totp.uri; $('#secret').textContent = made.data.totp.secret;
+}
+code.addEventListener('submit', busy(async () => { const box = code.elements.code, { error } = await sb.auth.mfa.challengeAndVerify({ factorId: factor, code: box.value.trim() }); box.value = ''; if (error) throw error; await owner(); }));
+async function people() {
+  const mine = ++turn, q = search.value.trim(), all = await ask('people', { p_search: q }); if (mine !== turn) return;
+  $('#ppl').replaceChildren(...all.map(card)); $('#few').textContent = !all.length ? (q ? 'No one by that name or email.' : 'No one has joined yet.') : all.length === 50 ? 'These are the newest 50. Search to find anyone else.' : '';
+}
+function card(p) {
+  const li = el('li'), name = p.name || 'No name yet', set = (role) => busy(async () => { await ask('set_role', { p_user: p.id, p_role: role }); p.role = role; p.listed = false; const next = card(p); li.replaceWith(next); $('[aria-pressed=true]', next).focus(); note(role === 'weaver' ? `${name} is a weaver now. They choose whether to be shown.` : `${name} is a member again.`); });
+  li.style.setProperty('--p', pair(p.colour).ground); li.style.setProperty('--q', pair(p.colour).thread);
+  const weaver = p.role === 'weaver', side = (text, on, onclick) => { const b = el('button', { type: 'button', textContent: text, onclick }); b.setAttribute('aria-pressed', String(on)); return b; };
+  const undo = el('div', { className: 'undo', hidden: true }, el('p', { textContent: `Make ${name} a member again? This takes them off the site.` }), el('div', { className: 'acts' }, el('button', { type: 'button', className: 'btn', textContent: 'Make a member', onclick: set('member') }), el('button', { type: 'button', className: 'btn quiet', textContent: 'Keep', onclick: () => { undo.hidden = true; } })));
+  const both = el('div', { className: 'steps' }, side('Member', !weaver, () => { if (weaver) undo.hidden = false; }), side('Weaver', weaver, weaver ? null : set('weaver'))); both.setAttribute('role', 'group'); both.setAttribute('aria-label', name);
+  li.append(el('div', {}, el('b', { textContent: name, dir: 'auto' }), el('span', { textContent: p.email || '' })), both, undo); return li;
+}
+let wait = 0; search.addEventListener('input', () => { clearTimeout(wait); wait = setTimeout(() => people().catch((x) => note(plain(x))), 250); });
+$('#self').addEventListener('click', () => { note(); fill(); scrollTo(0, 0); }); $('#people').addEventListener('click', busy(async () => { await owner(); scrollTo(0, 0); }));
+
+/* ---------- signing in ---------- */
+const out = () => { main.classList.remove('weaves'); show('out'); const t = TRY.get(); sign(t.name || 'Your name', COLOURS[t.colour] ? t.colour : 'faience'); };
+async function load(session) { if (!session) { ME.set(''); me = null; return out(); } kinds ||= await ask('categories'); me = await ask('me'); if (me.owner) await owner(); else fill(); }
+$$('[data-provider]').forEach((b) => b.addEventListener('click', busy(async () => { const { error } = await sb.auth.signInWithOAuth({ provider: b.dataset.provider, options: { redirectTo: location.origin + location.pathname } }); if (error) throw error; })));
+$$('.leave').forEach((b) => b.addEventListener('click', busy(async () => { await sb.auth.signOut({ scope: 'local' }); })));
+
+const paint = portrait({ item: { name: 'Your name' }, colour: 'faience' }).then((s) => { scarab = s; }).catch((e) => { console.warn('The scarab could not be drawn.', e); document.body.classList.add('still-page'); });
 if (!cfg.open) show('soon'); else {
-  const s = Object.assign(document.createElement('script'), { src: new URL('vendor/supabase-2.118.0.js', import.meta.url).href }); await new Promise((ok, no) => { s.onload = ok; s.onerror = no; document.head.append(s); }); await paint;
-  sb = window.supabase.createClient(cfg.url, cfg.key); let who;
-  sb.auth.onAuthStateChange((_, now) => { session = now; const id = now ? now.user.id : ''; if (id === who) return; who = id; setTimeout(() => load().catch((e) => { note(plain(e)); show(''); }), 0); });
+  const failed = /[?#&]error=/.test(location.search + location.hash); if (failed) history.replaceState(null, '', location.pathname);
+  try {
+    const s = el('script', { src: new URL('vendor/supabase-2.118.0.js', import.meta.url).href }); await new Promise((ok, no) => { s.onload = ok; s.onerror = () => no(new Error('network')); document.head.append(s); }); await paint;
+    sb = window.supabase.createClient(cfg.url, cfg.key, { auth: { flowType: 'pkce' } }); let who;
+    // Supabase waits for this to return, so the work starts just after it.
+    sb.auth.onAuthStateChange((_, now) => { const id = now ? now.user.id : ''; if (id === who) return; who = id; setTimeout(() => load(now).then(() => { if (failed && !now) note('That sign-in didn’t finish. Try again.'); }).catch((e) => { if (!me) show(''); note(plain(e)); }), 0); });
+  } catch (e) { note(plain(e)); }
 }

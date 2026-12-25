@@ -1,5 +1,5 @@
 -- Categories come from a list the owner can change, and "open to work" is no longer read or written.
--- The unused column and the old save_me go in 20261225170000_leave.sql, which the owner runs by hand.
+-- The unused column and the old save_me go in 20261225170000_leave.sql.
 create table private.settings (only_row boolean primary key default true check (only_row), categories text[] not null);
 insert into private.settings (categories) values (array['Code', 'Design', 'Arabic', 'Testing', 'Money', 'Writing']);
 alter table private.settings enable row level security;
