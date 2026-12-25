@@ -2,7 +2,7 @@
 // They must say what the site really does. When the site starts keeping, sending or showing something new, change them first, and the date.
 export const UPDATED = '2026-12-25';
 const HELLO = '<a href="mailto:hello@egyptiansocialfabric.com">hello@egyptiansocialfabric.com</a>', at = (text, url) => `<a href="${url}">${text}</a>`;
-const RUNS = 'Egyptian Social Fabric is a community project, run by elfekimuhammed, who started it';
+const RUNS = 'Egyptian Social Fabric is a community project, run by the people who started it';
 
 export const privacy = {
   title: 'Privacy', arabic: 'خصوصيتك', desc: 'What Egyptian Social Fabric keeps about you, who can see it, and how to change it or delete it.',
