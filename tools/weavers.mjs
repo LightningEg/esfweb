@@ -54,7 +54,9 @@ fillIn('seat', accounts.open
   ? `<div class="acts"><a class="btn" href="me/">${either}</a><button type="button" class="btn quiet" popovertarget="how">How it works</button></div><p class="have new">Already have one? <a href="me/">Sign in</a></p>`
   : `<div class="acts"><a class="btn" href="${ASK}">Take a seat</a><button type="button" class="btn quiet" popovertarget="how">How it works</button></div>`);
 save('index.html', home);
-save('library/index.html', readFileSync(new URL('library/index.html', root), 'utf8').replace(/(<!-- enter -->)[^]*?(<!-- \/enter -->)/, (_, x, y) => x + enter('../') + y));
+// The library and its guides are written by hand; only the account button in their top bar is filled in here.
+const GUIDES = ['many-ais-one-project', 'test-with-one-person'];
+for (const [file, up] of [['library/index.html', '../'], ...GUIDES.map((g) => [`library/${g}/index.html`, '../../'])]) save(file, readFileSync(new URL(file, root), 'utf8').replace(/(<!-- enter -->)[^]*?(<!-- \/enter -->)/, (_, x, y) => x + enter(up) + y));
 
 /* ---------- pages ---------- */
 const tools = (p) => [...new Set(p.made.map((m) => m.tool))], link = (up, u) => (/^https:/.test(u) ? esc(u) : up + u), does = (p) => `<ul class="does">${p.crafts.map((c) => `<li>${badge(key(c))}${c}</li>`).join('')}</ul>`;
