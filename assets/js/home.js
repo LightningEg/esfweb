@@ -5,7 +5,7 @@ import { sheet, fine, sun, type, clamp, lerp, span } from './paint.js';
 import { deck, opened } from './deck.js';
 import { TRY } from './people.js';
 import { COLOURS, swatches } from './colours.js';
-import { tapes } from './tape.js';
+import { looms } from './loom.js';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, REPO = 'LightningEg/esfweb', root = document.documentElement;
 
@@ -102,7 +102,7 @@ const hash = () => {
 }; addEventListener('hashchange', hash);
 
 /* ---------- begin ---------- */
-tapes(); measure(); await type('560 40px Handjet', '600 16px Manrope', '700 16px Manrope', '700 20px Bricolage', '800 20px Bricolage'); measure(); hash(); s = scrollY; table.warm(); const sized = new ResizeObserver(measure); sized.observe($('main')); $$('.room').forEach((r) => sized.observe(r));
+looms(); measure(); await type('560 40px Handjet', '600 16px Manrope', '700 16px Manrope', '700 20px Bricolage', '800 20px Bricolage'); measure(); hash(); s = scrollY; table.warm(); const sized = new ResizeObserver(measure); sized.observe($('main')); $$('.room').forEach((r) => sized.observe(r));
 // The cards are dealt once, when they come into view.
 const hand = $('#deck'); if (!calm && hand.getBoundingClientRect().top > innerHeight * 0.8) { hand.classList.add('wait'); new IntersectionObserver((e, o) => { if (e.some((v) => v.isIntersecting)) { hand.classList.add('dealt'); hand.classList.remove('wait'); o.disconnect(); setTimeout(() => hand.classList.remove('dealt'), 1100); } }, { threshold: 0.2 }).observe(hand); }
 if (calm) ball.hidden = true;

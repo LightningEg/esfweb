@@ -56,4 +56,4 @@ try {
   on = first; if (input.value) look(); else show(null);
   const joined = await live(people); if (joined.length) { joined.forEach(join); people.push(...joined); if (input.value || craft) look(); else show(null); }
 } catch (e) { console.warn('The scarab could not be drawn.', e); document.body.classList.add('still-page'); }
-import('./tape.js').then((m) => m.tapes());
+import('./loom.js').then((m) => m.looms());
