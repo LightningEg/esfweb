@@ -5,6 +5,7 @@ import { light, FORMS, HABITS } from './light.js';
 import { seal } from './seal.js';
 import { making } from './making.js';
 import { hall } from './hall.js';
+import { cord } from './cord.js';
 import { stage, pauses, handle } from './stage.js';
 import { ME, TRY, fold, woven } from './people.js';
 import { COLOURS, swatches } from './colours.js';
@@ -19,8 +20,8 @@ const type = Promise.race([Promise.all([document.fonts.load('40px Marcellus'), d
 const tiles = (canvas) => () => { const size = cloth ? cloth.tile : 8, r = canvas.getBoundingClientRect(); return { size, x: -(r.left % size), y: -((r.top + scrollY) % size) }; };
 async function weaveAll() {
   const people = await (await fetch(new URL('../../data/weavers.json', import.meta.url))).json(); await type;
-  cloth = startCloth({ canvas: $('#cloth'), calm }); lightning(); align(); $$('#open li').forEach(waiting); cloth.start(); window.esf = cloth;
-  const play = await hero(people); play(); promises(); await Promise.all([steps(), mine()]);
+  cloth = startCloth({ canvas: $('#cloth'), calm }); const money = lightning(); align(); $$('#open li').forEach(waiting); cloth.start(); window.esf = cloth;
+  const play = await hero(people); play(); promises(); await Promise.all([steps().then((wires) => join(wires, money)), mine()]);
 }
 // The opening: the scarab opens its wings and lifts the sun, then turns over and there is the name of someone who solved something.
 async function hero(people) {
@@ -41,7 +42,28 @@ async function steps() {
   const canvas = $('#wires'), items = $$('#steps li'), wires = await making(canvas, calm); let at = -1, left = 0, own = calm; items.forEach((li) => { $('p', li).dataset.title = $('button', li).textContent; });
   const show = (i) => { at = i; wires.show(i); left = wires.lasts(i) + 3.6; items.forEach((li, k) => { li.classList.toggle('on', k === i); $('button', li).setAttribute('aria-pressed', String(k === i)); }); items[i].style.setProperty('--t', left + 's'); };
   items.forEach((li, i) => $('button', li).addEventListener('click', () => { own = true; $('#steps').classList.add('own'); show(i); })); $('#making').classList.add('live'); if (own) $('#steps').classList.add('own'); show(0);
-  stage(canvas, (dt, seen) => { if (seen < 0.35 && !own) return; wires.draw(dt); if (!own && (left -= dt) <= 0) show((at + 1) % items.length); });
+  stage(canvas, (dt, seen) => { if (seen < 0.35 && !own) return; wires.draw(dt); if (!own && (left -= dt) <= 0) show((at + 1) % items.length); }); return wires;
+}
+// What carries you from one part to the next. The wires that drew the steps come loose, run down the page as one cord and open into the
+// threads of a salary. What is yours at the end of the month runs on, into Align.
+function join(wires, money) {
+  const main = $('main'), bench = $('#wires'), weft = $('.pay .weft'), next = $('#align .weft'), one = cord($('#cord'), money.threads, calm), two = cord($('#cord2'), 12, calm), GOLD = [255, 196, 108], GREEN = [159, 240, 198], CORAL = [255, 177, 153]; let yours = 0, last = 0; root.classList.add('corded');
+  const gap = (a, b) => (a.getBoundingClientRect().right + b.getBoundingClientRect().left) / 2, fade = (u) => clamp(u * 2.4), out = (u) => clamp((1 - u) * 3);
+  const frame = (now) => {
+    requestAnimationFrame(frame); const dt = last ? Math.min(0.1, (now - last) / 1000) : 0.016; last = now; if (document.hidden) return; const M = main.getBoundingClientRect(), A = bench.getBoundingClientRect(), B = weft.getBoundingClientRect(), C = next.getBoundingClientRect(), ih = innerHeight, narrow = innerWidth < 800, side = M.width - Math.max(20, innerWidth * 0.03) / 2; if (!calm) wires.pull(clamp((ih * 0.36 - A.bottom) / (ih * 0.27)));
+    if (!B.height) { one.draw(dt, {}); two.draw(dt, {}); return; }
+    if (B.top > -80 && A.bottom < ih + 80) {
+      const top = A.bottom - 4, hook = (i) => money.hook(i, B.width, B.height), end = B.top + hook(0)[1] - top, x = narrow ? side : gap($('.top>div'), $('#f')) - M.left, fan = narrow ? 74 : 165, span = Math.min(A.width * 0.84, (A.height / 2.12) * 2.2), mid = A.left + A.width / 2 - M.left, r = narrow ? 5 : 8, turn = narrow ? 58 : 130;
+      one.draw(dt, { box: [0, top - M.top, M.width, end + 2], reach: ih * 0.86 - top, thick: r, dyes: [GOLD, GREEN, 0.5, 1], on: (i, s) => (s.last ? (money.hangs(i) ? 1 : 0.2) : 1), stretches: [
+        { from: [(i) => mid + ((i + 0.5) / money.threads - 0.5) * span, 0], to: [x, turn], steps: 14, held: (e) => e, fade }, { from: [x, turn], to: [x, end - fan], way: 'cord', pen: 1.25 }, { from: [x, end - fan], to: [(i) => B.left - M.left + hook(i)[0], end], steps: 18, held: (e) => 1 - e, last: true }] });
+    }
+    yours += ((money.stage === money.end ? 1 : 0) - yours) * (1 - Math.exp(-dt * 2.4)); if (calm) yours = 1;
+    if (C.top > -C.height && B.bottom < ih + B.height) {
+      const [ex, ey, size] = money.edge(B.width, B.height), top = B.top + ey - size * 0.5, x0 = narrow ? side : gap(weft, $('#lightning .title')) - M.left, x1 = narrow ? side : gap($('#align .title'), next) - M.left, foot = Math.min(150, C.height * 0.27), k = Math.min(C.width * 0.455, (C.height - foot) * 0.475), end = C.top + (C.height - foot) * 0.52 + 4 - top, from = B.left - M.left + ex, to = C.left - M.left + C.width / 2 + (narrow ? 1 : -1) * k * 1.1, a = size * 0.5 + 90, bend = narrow ? 60 : 110, S1 = $('#lightning').getBoundingClientRect().bottom - top, S2 = $('#align').getBoundingClientRect().top - top;
+      two.draw(dt, { box: [0, top - M.top, M.width, end + 30], reach: ih * 0.8 - top, thick: narrow ? 4 : 5, dyes: [GREEN, CORAL, 0.35, 0.95], on: (i, s) => (s.first ? yours : 0.3 + 0.7 * yours), stretches: [
+        { from: [from, (i) => (i + 0.5) / 12 * size * 0.8], to: [x0, a], way: 'turn', steps: 16, held: (u) => u, fade, first: true }, { from: [x0, a], to: [x0, S1 - 10], way: 'cord', fade: (u) => clamp(yours + u * 4) }, { from: [x0, S1 - 10], to: [x1, S2 + 10], steps: 10, way: 'cord' }, { from: [x1, S2 + 10], to: [x1, end - bend], way: 'cord' }, { from: [x1, end - bend], to: [to, end], steps: 14, way: 'corner', held: (e) => 1 - e, fade: out }] });
+    }
+  }; requestAnimationFrame(frame);
 }
 // Lightning: you guess how much of a salary is yours, and the money answers. It plays by itself until someone guesses.
 function lightning() {
@@ -56,7 +78,7 @@ function lightning() {
     }
   };
   const keys = [20000, 12000, YOURS].map((v) => el('button', { type: 'button', value: v, textContent: money(v), onclick: () => play(v) })); $('.habits', pic).replaceChildren(...keys); keys.forEach((b) => b.setAttribute('aria-pressed', 'false')); word.setAttribute('role', 'status'); word.setAttribute('aria-live', 'off');
-  if (calm) { play(); new ResizeObserver(() => scene.draw(0)).observe(canvas); } stage(canvas, (dt, seen) => { if (calm) return; if (!begun && seen > 0.45) play(); pass(dt); scene.draw(dt); });
+  if (calm) { play(); new ResizeObserver(() => scene.draw(0)).observe(canvas); } stage(canvas, (dt, seen) => { if (calm) return; if (!begun && seen > 0.45) play(); pass(dt); scene.draw(dt); }); return scene;
 }
 // Align: a habit turns into what it gives you, then into what you stand for. All three turn into you.
 function align() {

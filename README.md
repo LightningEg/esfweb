@@ -24,6 +24,7 @@ Then open http://localhost:8000. Opening the files directly will not work, becau
 | `assets/js/hall.js` | The three pillars, with the promises carved into the stone |
 | `assets/js/making.js` | How a tool gets made: one set of gold wires that bends from picture to picture |
 | `assets/js/salary.js` | Lightning on the homepage: a salary as eighty threads of light, and what each bill takes |
+| `assets/js/cord.js` | The cord of light that joins the steps to Lightning, and Lightning to Align, as you scroll |
 | `assets/js/stage.js`, `lamp.js`, `glass.js` | Shared parts: run a scene only while it can be seen, draw a line of light, set up WebGL2 |
 | `assets/js/cloth.js` | Draws the one cloth under every page, in WebGL2. It scrolls with the page, and nothing depends on where you stop |
 | `assets/js/woven.js` | What gets woven into it: outlines, and the money on Lightning's demo |
@@ -68,6 +69,7 @@ To test the rules, on an empty local Postgres: `psql -v ON_ERROR_STOP=1 -f supab
 
 - The scarab and its gold wire tie the site together. The material may change on the way (metal, cloth, stone, light), but only when you see one turn into the next. Under it all is the same black cloth, with no placeholder names.
 - Things move, change into something, then stop long enough to be read. Nothing pulses. One message at a time.
+- Say the group as it is today: a table being set, with seats open. Don't write as if it were full.
 - Words belong to the picture: cut into the stone or the metal, never in a box on top of it.
 - The page is one story: what we want, how a tool gets made, what we've made, your seat. An app never comes before the mission.
 - Say "free, and the code is public". Don't say "open source", because the licences don't allow selling copies.

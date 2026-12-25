@@ -23,7 +23,8 @@ if(b.x>-W){vec2 e=(p-vec2(0.,-.27))/vec2(.42,.74);float v=.07+.13*sqrt(max(0.,1.
 if(h<-1.&&name(p).y>.5)h=.003; // the plate with the name on it has no gaps
 return h;}
 float front(vec2 p){vec2 b,w;int k;return front(p,b,w,k);}
-float under(vec2 p){vec2 n=name(p);float w=cut(wing,spread(p)).x,b=cut(body,p).x;if(b>-W)w=p.y<-.4?b:-99.;return -T+.022*smoothstep(-1.,5.,n.x)-.012*n.y+.005*(1.-n.y)*smoothstep(-9.,-4.,w)*smoothstep(0.,-4.,w)*step(n.x,-20.);}
+// The back is worked like the front: stone set in the body, every feather beaten round in gold, and a raised plate for the name.
+float under(vec2 p){vec2 n=name(p);float w=cut(wing,spread(p)).x,b=cut(body,p).x,v=0.;if(b>-W)v=b>0.?.004+.022*(1.-exp(-b/12.)):.030*sin(3.14159*clamp(-b/W,0.,1.))+.004;else if(w>-W)v=.005+.030*(1.-exp(-max(0.,w+5.)/9.));return -T+.022*smoothstep(-1.,5.,n.x)-mix(v,.036,n.y);}
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float grain(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
 // The room it hangs in: a tall window to the left, a long one overhead, a thin one to the right, and a light that passes by.
@@ -39,22 +40,25 @@ vec3 colour(float t){return t<.34?stone[0].rgb:t<.67?stone[1].rgb:stone[2].rgb;}
 // One ray, for one place on the screen. Its alpha says whether it met the jewel.
 vec4 look(vec2 f){
 vec2 s=(f-at)/unit;vec3 ro=turn*vec3(0.,0.,EYE),rd=normalize(turn*vec3(s,-EYE));
-vec3 inv=1./rd,a=(vec3(-1.45,-1.03,-T-.012)-ro)*inv,b=(vec3(1.45,1.03,.262)-ro)*inv,lo=min(a,b),hi=max(a,b);float t=max(max(lo.x,lo.y),lo.z),far=min(min(hi.x,hi.y),hi.z);
+vec3 inv=1./rd,a=(vec3(-1.45,-1.03,-T-.046)-ro)*inv,b=(vec3(1.45,1.03,.262)-ro)*inv,lo=min(a,b),hi=max(a,b);float t=max(max(lo.x,lo.y),lo.z),far=min(min(hi.x,hi.y),hi.z);
 vec2 d=s-vec2(0.,mix(-.1,.669,rise));vec3 night=ground*(1.+.9*exp(-dot(d,d)*1.1)*rise)+vec3(.046,.031,.016)*rise*exp(-dot(d,d)*2.2)*step(0.,turn[2].z);
 if(t>far)return vec4(night,0.);
 bool rear=rd.z>0.;float slope=length(rd.xy)/abs(rd.z);int n=int(clamp(9.+slope*46.,9.,54.));float dt=(far-t)/float(n),was=t;bool hit=false;vec3 q;
 for(int i=0;i<=n;i++){q=ro+rd*t;if(q.z<front(q.xy)&&q.z>under(q.xy)){hit=true;break;}was=t;t+=dt;}
 if(!hit)return vec4(night,0.);
 float x0=was,x1=t;for(int i=0;i<7;i++){float m=(x0+x1)*.5;q=ro+rd*m;if(q.z<front(q.xy)&&q.z>under(q.xy))x1=m;else x0=m;}q=ro+rd*x1;
-vec2 bd,wg;int what;float h=front(q.xy,bd,wg,what);const float e=.0034;vec3 N;float shade=1.;vec2 nm=vec2(0.);bool side=false,behind=rear&&q.z<-T+.03;
+vec2 bd,wg;int what;float h=front(q.xy,bd,wg,what);const float e=.0034;vec3 N;float shade=1.;vec2 nm=vec2(0.);float sd=(1.-sqrt(dot(q.xy-sunAt(),q.xy-sunAt()))/.3308)*165.;bool side=false,behind=rear&&q.z<-T+.03;
 vec2 gx=vec2(front(q.xy+vec2(e,0.)),front(q.xy-vec2(e,0.))),gy=vec2(front(q.xy+vec2(0.,e)),front(q.xy-vec2(0.,e)));
 if(behind){nm=name(q.xy);N=normalize(vec3((under(q.xy+vec2(e,0.))-under(q.xy-vec2(e,0.)))/(2.*e),(under(q.xy+vec2(0.,e))-under(q.xy-vec2(0.,e)))/(2.*e),-1.)+vec3(q.x*.55,(q.y+.1)*.42,0.));}
 else{side=h-q.z>.014;vec2 g=clamp(vec2(gx.x-gx.y,gy.x-gy.y)/(2.*e),-9.,9.);N=normalize(vec3(-g,side?0.02:1.));}
 vec3 V=-rd,c;
-if(behind){ // the back: brushed metal, with the name cut into it and filled with their stone
+// Its edge fades over the last pixel when it faces you, so the outline is as smooth as the drawing.
+float rim=mix(1.,clamp((max(sd,max(bd.x,wg.x)+W))*unit/650.,0.,1.),smoothstep(.95,.985,abs(turn[2].z)));if(name(q.xy).y>.5)rim=1.;bool inlay=behind&&bd.x>0.&&nm.y<.5;
+if(behind&&!inlay){ // the back: brushed metal, with the name cut into it and filled with their stone
 float in_=smoothstep(-.5,1.5,nm.x),line=grain(vec2(q.x*9.,q.y*260.))-.5;vec3 M=normalize(N+vec3(0.,line*.06*(1.-in_),0.));vec3 R=(reflect(-V,M))*turn;R.z=R.z;float F=pow(1.-max(0.,dot(V,M)),5.);
 vec3 plate=metal*(room(R,.30)*.50+.17+.07*nm.y)*(1.-.35*smoothstep(-9.,-1.,nm.x)*(1.-in_));vec3 fill=ink*(.6+.8*smoothstep(1.,9.,nm.x))+room(R,.05)*(.02+.4*F);c=mix(plate,fill,in_);}
 else{
+if(inlay){what=1;side=false;}
 vec3 R=reflect(-V,N)*turn;float F=pow(1.-max(0.,dot(V,N)),5.),up=max(0.,dot(N*turn,normalize(vec3(-.5,.75,.8))));
 if(side)what=2;
 float cover=what==0||what==2&&bd.x<=-W?smoothstep(-W-46.,-W-1.,bd.x):0.;shade=1.-.62*cover*step(bd.x,-W); // the body throws a shadow on the wings
@@ -63,7 +67,7 @@ else if(what==2){c=metal*(room(R,.05)*1.15+.20*up+.05);}
 else{vec2 k=what==1?bd:wg;vec3 base=colour(k.y);float deep=1.-exp(-k.x/9.),vein=grain(q.xy*7.+k.y*31.)*.6+grain(q.xy*23.+k.y*17.)*.4;
 c=base*(.30+.95*up)*(.45+.55*deep)*(.74+.52*vein)+base*.5*pow(vein,3.)+room(R,.012)*(.045+.75*F)*(.55+.45*deep);c+=metal*.55*smoothstep(.985,.999,hash(floor(q.xy*420.)))*stone[0].a*up;}
 c*=shade;}
-return vec4(c,1.);}
+return vec4(bare>.5?c:mix(night,c,rim),bare>.5?rim:1.);}
 vec3 film(vec3 c){c=c*1.12;c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);return pow(clamp(c,0.,1.),vec3(1./2.2));}
 void main(){
 vec2 f=vec2(gl_FragCoord.x,size.y-gl_FragCoord.y),g=(f-grid)/tile,i=floor(g),u=(fract(g)-.5)*2.,c=(i+.5)*tile+grid;
@@ -71,8 +75,8 @@ vec2 f=vec2(gl_FragCoord.x,size.y-gl_FragCoord.y),g=(f-grid)/tile,i=floor(g),u=(
 float line=mix(c.y/size.y,1.-length((c-vec2(at.x,size.y-at.y))/size.y)*.7,.25)*.62+hash(i)*.20,k=torn-(.86-line),foot=smoothstep(size.y-tile*floor_,size.y,c.y);
 k=max(k,(foot-.25-hash(i+7.)*.7)*2.);
 vec2 p=f;float cell=step(0.,k);if(cell>.5)p=c;
-vec4 v=look(vec2(p.x,size.y-p.y));if(bare>.5&&v.a<.5){o=vec4(0.);return;}vec3 rgb_=film(v.rgb);
-if(cell<.5){o=vec4(rgb_,1.);return;}
+vec4 v=look(vec2(p.x,size.y-p.y));if(bare>.5&&v.a<(cell<.5?.01:.5)){o=vec4(0.);return;}vec3 rgb_=film(v.rgb);
+if(cell<.5){o=bare>.5?vec4(rgb_*v.a,v.a):vec4(rgb_,1.);return;}
 float turnd=clamp((k-.30)/.10,0.,1.),flat_=max(.05,abs(cos(turnd*3.14159)));if(turnd>=.5){o=vec4(0.);return;}
 vec2 a=abs(u);float in_=step(a.x,.924)*step(a.y,.924*flat_),across=mod(i.x+i.y,2.)<.5?u.y:u.x;
 o=vec4(mix(vec3(.022),rgb_*(1.1-.3*across*across)*(1.+turnd*.8),in_),1.);
@@ -90,15 +94,18 @@ const read = (n) => (drawing ||= {})[n] ||= (async () => {
   return { body: layer(false), wing: layer(true) };
 })();
 // The back: a name in a ring, cut the way names were cut into scarabs.
-const BOX = { x: 240, y: 546, w: 544, h: 176 }, RING = [180, 517, 664, 234, 117];
+const BOX = { x: 236, y: 539, w: 552, h: 190 }, RING = [180, 517, 664, 234, 117];
 // Where a name breaks: at the place its owner chose, at a space or a hyphen, or in the middle when it is one long word.
 const lines = (name, cut) => { const up = (cut || name).toLocaleUpperCase('en').split(/[|\s_-]+/).filter(Boolean); if (up.length > 1) { if (up.length < 3) return up; let best = [up.join(' ')], w = 99; for (let i = 1; i < up.length; i++) { const two = [up.slice(0, i).join(' '), up.slice(i).join(' ')], v = Math.max(two[0].length, two[1].length); if (v < w) { w = v; best = two; } } return best; } const c = [...up[0]]; return c.length < 11 || /[\u0600-\u06ff]/.test(up[0]) ? up : [c.slice(0, Math.ceil(c.length / 2)).join(''), c.slice(Math.ceil(c.length / 2)).join('')]; };
 function carve(item, n) {
   const name = (item.name || '').trim(), line = sheet(n, (g) => {
     g.lineWidth = 6; g.beginPath(); g.roundRect(...RING); g.stroke(); g.beginPath(); g.arc(512, 177, 118, 0, 7); g.stroke(); g.beginPath(); g.arc(512, 177, 62, 0, 7); g.fill(); for (const r of [84, 101]) { g.beginPath(); g.arc(512, 177, r, 0.12, Math.PI - 0.12); g.stroke(); } if (!name) return;
-    const words = lines(name, item.cut), type = (z) => { g.font = `600 ${z}px Marcellus,"Reem Kufi",serif`; }; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round'; type(100); const wide = Math.max(...words.map((w) => g.measureText(w).width)), z = Math.min((100 * BOX.w) / wide, (BOX.h / words.length) * (words.length > 1 ? 1.24 : 1)), step = z * 0.86; type(z); g.lineWidth = z * 0.035;
-    const ink = (t, x, y) => { g.fillText(t, x, y); g.strokeText(t, x, y); }, most = Math.max(...words.map((w) => g.measureText(w).width));
-    words.forEach((w, i) => { const y = BOX.y + BOX.h / 2 + (i - (words.length - 1) / 2) * step + z * 0.35, c = [...w], own = g.measureText(w).width, gap = Math.min(z * 0.42, (most - own) / Math.max(1, c.length - 1)); if (gap < 1 || /[\u0600-\u06ff]/.test(w)) return ink(w, 512, y); g.textAlign = 'left'; let x = 512 - (own + gap * (c.length - 1)) / 2; for (let k = 0; k < c.length; k++) { ink(c[k], x, y); x += g.measureText(c[k]).width + gap; } g.textAlign = 'center'; });
+    // Each line is set as wide as the plate allows, so a short word stands taller than the long one it sits with.
+    const arabic = /[\u0600-\u06ff]/.test(name), words = arabic && !item.cut && name.length < 13 ? [name] : lines(name, item.cut), AIR = arabic ? 0 : Math.max(...words.map((w) => w.length)) < 6 ? 0.15 : 0.055, face = (z) => { g.font = `600 ${z}px Marcellus,"Reem Kufi",serif`; }; g.textBaseline = 'alphabetic'; g.lineJoin = 'round'; face(100);
+    const wide = words.map((w) => g.measureText(w).width / 100 + AIR * ([...w].length - 1)), fit = (W) => { const z = wide.map((k) => Math.min(W / k, arabic || words.length < 2 ? 182 : 150)), low = Math.min(...z); return z.map((v) => Math.min(v, low * 1.42)); }, tall = (z) => z.reduce((a, v) => a + v * 0.72, 0) + (z.length - 1) * 24; let W = BOX.w; while (tall(fit(W)) > BOX.h - 10 && W > 200) W -= 6;
+    const size = fit(W), most = Math.max(...size.map((z, i) => z * wide[i])); let y = BOX.y + (BOX.h - tall(size)) / 2;
+    words.forEach((w, i) => { const z = size[i], c = [...w]; face(z); g.lineWidth = z * 0.03; y += z * 0.72; const base = y + (arabic ? -z * 0.06 : 0); y += 24; if (arabic) { g.textAlign = 'center'; g.fillText(w, 512, base); g.strokeText(w, 512, base); return; }
+      g.textAlign = 'left'; const more = c.length > 1 ? Math.min(z * 0.2, (most - z * wide[i]) / (c.length - 1)) : 0, gap = z * AIR + Math.max(0, more); let x = 512 - (c.reduce((a, l) => a + g.measureText(l).width, 0) + gap * (c.length - 1)) / 2; for (let k = 0; k < c.length; k++) { g.fillText(c[k], x, base); g.strokeText(c[k], x, base); x += g.measureText(c[k]).width + gap; } });
   }), field = sheet(n, (g) => { g.beginPath(); g.roundRect(...RING); g.fill(); }), d = edges(line, n, n), k = S / n, out = new Float32Array(n * n * 2);
   for (let i = 0; i < n * n; i++) { out[i * 2] = d[i] * k; out[i * 2 + 1] = field[i * 4 + 3] / 255; } return out;
 }

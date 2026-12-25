@@ -6,6 +6,7 @@
 - The promises are carved into the pillars, in Arabic and English. There is no box on them any more.
 - "How a tool gets made" shows six steps in gold wire: bring a problem, find five people who have it, take it to the Table, build it in four weeks, show it live, sign it and keep it.
 - Lightning asks you to guess how much of a 40,000 salary is really yours, then shows each bill taking its share.
+- One cord of light carries you through: the gold wires from the steps come loose and open into Lightning's green threads, and what's yours at the end runs on into Align.
 - Align's light is redrawn as clean lines. The gray patch around it is gone, and nothing pulses.
 - Everyone has a scarab with their name cut into it, in their colour, with new pictures to share. You can try your own name on one, in English or Arabic.
 - Headings use Marcellus.
