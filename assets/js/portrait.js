@@ -1,21 +1,19 @@
-// A person's painted scarab, holding their name, on the weavers', person and account pages.
-import { sheet, type, clamp, io } from './paint.js';
-import { person, ripple } from './wall.js';
-import { COLOURS } from './colours.js';
-import { stage, pauses } from './stage.js';
+// A person's scarab, painted in their two colours. It opens its wings when it comes on screen, and a ripple runs through them now and then.
+import { sheet, scarab, blend, clamp, io, CREAM } from './paint.js';
+import { ripple } from './wall.js';
+import { pair } from './colours.js';
+import { stage } from './stage.js';
 export const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-export async function portrait({ item = {}, colour = 'gold', tap }) {
-  await type(); const canvas = document.querySelector('.names canvas'), paper = sheet(canvas), clock = pauses(), at = { name: item.name || '', colour: COLOURS[colour] ? colour : 'gold', open: 1, long: 0 }; let t = 0, turn = 0, next = null, k = 1, shown = '';
-  const paint = () => { const [W, H] = paper.size(), side = Math.max(20, W * 0.06), top = H * 0.04; paper.c.clearRect(0, 0, W, H); person(paper.c, { x: side, y: top, w: W - side * 2, h: H - top * 2 }, { ...at, k: calm ? 1 : clamp(t / 1.3), lift: k < 1 ? null : ripple(t, 4, 7) }); };
+export function bug(c, { x, y, size, colour, open = 1, lift = null }) { const p = pair(colour); scarab(c, { x, y: y + size * 0.02, size, open, lift, shell: blend(p.ground, '#000000', 0.25), feathers: [p.thread, blend(p.ground, p.thread, 0.45), CREAM, p.thread] }); }
+// `late` staggers the scarabs on a page, so the ripple passes from one person to the next.
+export function portrait(canvas, colour, late = 0) {
+  const paper = sheet(canvas); let t = -late, next = '', turn = 1, shown = '';
   stage(canvas, (dt) => {
-    clock.pass(dt); t += dt; const h = clamp(canvas.clientHeight * 0.92 * 0.24, 46, 120), want = (Math.max(5, at.name.length) * 0.44 + 1.5) * h; at.long = at.long && !calm ? at.long + (want - at.long) * (1 - Math.exp(-dt * 9)) : want;
-    // The wings close, the colour and the name change behind them, and they open again.
-    if (k < 1) { const was = k; k = calm ? 1 : Math.min(1, k + dt / 1.2); if (next && was < 0.5 && k >= 0.5) { Object.assign(at, next); next = null; } at.open = k < 0.5 ? 1 - io(k * 2) : io(k * 2 - 1); }
-    const now = [at.name, at.colour, canvas.clientWidth, canvas.clientHeight].join(); if (!calm || now !== shown) { paint(); shown = now; }
+    t += dt; let open = calm ? 1 : io(clamp(t / 1.3));
+    // The wings close, the colour changes behind them, and they open again.
+    if (turn < 1) { const was = turn; turn = calm ? 1 : Math.min(1, turn + dt / 0.9); if (was < 0.5 && turn >= 0.5) colour = next; open *= turn < 0.5 ? 1 - io(turn * 2) : io(turn * 2 - 1); }
+    const [W, H] = paper.size(), lift = calm || t < 1.3 ? null : ripple(t, 3, 8), now = [W, H, colour, open, lift ? t : 0].join(); if (now === shown) return; shown = now;
+    paper.c.clearRect(0, 0, W, H); bug(paper.c, { x: W / 2, y: H / 2, size: Math.min(W * 0.96, H * 0.95, 720), colour, open, lift });
   });
-  if (tap) { canvas.style.cursor = 'pointer'; canvas.addEventListener('click', tap); }
-  const change = (v) => { if (COLOURS[v.colour] && v.colour !== at.colour) { next = { ...next, ...v }; if (k >= 1 || k > 0.5) k = 0; } else { if (next) next.name = v.name; at.name = v.name; } };
-  return { rest: (s) => clock.wait(s), sign: (p, dye) => change({ name: p.name, colour: dye }),
-    // Only the newest plan carries on; anything still waiting from an older one stops.
-    plan: () => { const mine = ++turn; return () => mine === turn; } };
+  return (v) => { if (v === (turn < 0.5 ? next : colour)) return; next = v; if (turn >= 0.5) turn = turn < 1 ? 1 - turn : 0; };
 }

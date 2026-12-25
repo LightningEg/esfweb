@@ -4,14 +4,14 @@ import { first, firstSun, rise, person, seatSun, ripple, door, wings } from './w
 import { sheet, fine, sun, type, clamp, lerp, span } from './paint.js';
 import { deck, opened } from './deck.js';
 import { TRY } from './people.js';
-import { COLOURS, swatches } from './colours.js';
+import { START, isPair, swatches } from './colours.js';
 import { looms } from './loom.js';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, REPO = 'LightningEg/esfweb', root = document.documentElement;
 
 /* ---------- the pictures ---------- */
 const BAR = 56, { min, max, abs, floor, PI } = Math, [top, promises, tools, join] = ['#top', '#promises', '#tools', '#join'].map((q) => $(q)), rows = $$('.four li');
-const me = { name: 'Your name', colour: 'faience', open: 1, long: 0 }, table = deck($('#deck'), $('#dots'), calm), ball = $('#sun');
+const me = { name: 'Your name', colour: START, open: 1, long: 0 }, table = deck($('#deck'), $('#dots'), calm), ball = $('#sun');
 const leaf = (box) => { const canvas = $(':scope>canvas', box); return { canvas, paper: sheet(canvas), was: null }; }, L = { top: leaf(top), gate: { canvas: $('#gate'), paper: sheet($('#gate')), was: null }, join: leaf(join) }, title = $('#w');
 let G = null, s = 0, t = 0, born = 0, landed = 0, last = 0, pace = 0.016, odd = false;
 // Where everything is on the page. Measured once, and again when the page changes size.
@@ -82,9 +82,9 @@ opened($('#open-next'), calm, (show, box) => {
 });
 
 /* ---------- try your name on ---------- */
-const input = $('#me'), who = TRY.get(); let colour = COLOURS[who.colour] ? who.colour : 'faience', dye = 1; me.colour = colour; if (who.name) { input.value = who.name; me.name = who.name; }
+const input = $('#me'), who = TRY.get(); let colour = isPair(who.colour) ? who.colour : START, dye = 1; me.colour = colour; if (who.name) { input.value = who.name; me.name = who.name; }
 input.addEventListener('input', () => { const v = input.value.trim(); me.name = v || 'Your name'; TRY.set({ name: v, colour }); });
-$('#pick').innerHTML = swatches('Your colour', colour); $$('#pick [data-colour]').forEach((b) => b.addEventListener('click', () => { colour = b.dataset.colour; dye = 0; $$('#pick [data-colour]').forEach((o) => o.setAttribute('aria-pressed', String(o === b))); TRY.set({ name: input.value.trim(), colour }); }));
+$('#pick').innerHTML = swatches('Your two colours', colour); $$('#pick [data-colour]').forEach((b) => b.addEventListener('click', () => { colour = b.dataset.colour; dye = 0; $$('#pick [data-colour]').forEach((o) => o.setAttribute('aria-pressed', String(o === b))); TRY.set({ name: input.value.trim(), colour }); }));
 
 /* ---------- problems nobody has solved yet ---------- */
 // Problems people sent in. One appears here once we give its issue the "help wanted" label.
