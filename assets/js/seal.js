@@ -39,7 +39,7 @@ vec3 colour(float t){return t<.34?stone[0].rgb:t<.67?stone[1].rgb:stone[2].rgb;}
 // One ray, for one place on the screen. Its alpha says whether it met the jewel.
 vec4 look(vec2 f){
 vec2 s=(f-at)/unit;vec3 ro=turn*vec3(0.,0.,EYE),rd=normalize(turn*vec3(s,-EYE));
-vec3 inv=1./rd,a=(vec3(-1.,-1.03,-T-.012)-ro)*inv,b=(vec3(1.,1.03,.262)-ro)*inv,lo=min(a,b),hi=max(a,b);float t=max(max(lo.x,lo.y),lo.z),far=min(min(hi.x,hi.y),hi.z);
+vec3 inv=1./rd,a=(vec3(-1.45,-1.03,-T-.012)-ro)*inv,b=(vec3(1.45,1.03,.262)-ro)*inv,lo=min(a,b),hi=max(a,b);float t=max(max(lo.x,lo.y),lo.z),far=min(min(hi.x,hi.y),hi.z);
 vec2 d=s-vec2(0.,mix(-.1,.669,rise));vec3 night=ground*(1.+.9*exp(-dot(d,d)*1.1)*rise)+vec3(.046,.031,.016)*rise*exp(-dot(d,d)*2.2)*step(0.,turn[2].z);
 if(t>far)return vec4(night,0.);
 bool rear=rd.z>0.;float slope=length(rd.xy)/abs(rd.z);int n=int(clamp(9.+slope*46.,9.,54.));float dt=(far-t)/float(n),was=t;bool hit=false;vec3 q;
