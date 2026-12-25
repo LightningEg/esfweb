@@ -2,4 +2,6 @@
 export const ME = { get: () => { try { return localStorage.getItem('esf-me') || ''; } catch { return ''; } }, set: (slug) => { try { if (slug) localStorage.setItem('esf-me', slug); else localStorage.removeItem('esf-me'); } catch { /* private window */ } } };
 // The name and colour someone tried on the cloth, so their account page can start from them.
 export const TRY = { get: () => { try { return JSON.parse(localStorage.getItem('esf-try') || 'null') || {}; } catch { return {}; } }, set: (v) => { try { localStorage.setItem('esf-try', JSON.stringify(v)); } catch { /* private window */ } } };
+// Your own name and colour once you're signed in, for the bar and the door. `hue` is the pair of colours the bar reads before anything loads.
+export const MINE = { get: () => { try { return JSON.parse(localStorage.getItem('esf-mine') || 'null') || {}; } catch { return {}; } }, set: (v, hue) => { try { if (v) { localStorage.setItem('esf-mine', JSON.stringify(v)); if (hue) localStorage.setItem('esf-hue', hue); } else for (const k of ['esf-mine', 'esf-hue']) localStorage.removeItem(k); } catch { /* private window */ } } };
 export const fold = (s) => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u065f]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[’‘]/g, "'").replace(/[\s_-]+/g, ' ').trim();
