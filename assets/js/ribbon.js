@@ -1,8 +1,7 @@
 // One ribbon of light. A scene lays its shapes end to end on a single closed line, and the light is a stretch of that line:
 // the front runs ahead and draws the next shape while the back lets go of the last one, so it never breaks, fades or jumps.
-import { clamp, lerp } from './paint.js';
+import { clamp, lerp, ease } from './paint.js';
 const { hypot, min, max, floor, ceil, PI, cos, sin } = Math, STEP = 3;
-export const ease = (x) => { x = clamp(x); return x * x * x * (x * (x * 6 - 15) + 10); };
 
 // Shapes are lists of points. These help to draw them.
 export const curve = (p0, p1, p2, p3, n = 40) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n, u = 1 - t; return [0, 1].map((k) => u * u * u * p0[k] + 3 * u * u * t * p1[k] + 3 * u * t * t * p2[k] + t * t * t * p3[k]); });

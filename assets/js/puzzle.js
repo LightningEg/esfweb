@@ -1,7 +1,7 @@
 // The next puzzle: ESF's own scarab as a jigsaw. Every piece finds its place but one, the sun, which nearly fits and backs off.
 // A light runs round the gap it leaves, then the pieces drift apart and it begins again.
-import { RED, BLUE, GOLD, CREAM, INK, TEAL, clamp, lerp, io, back, span, scarab, sun, box } from './paint.js';
-import { light, kept, loop, curve, ease } from './ribbon.js';
+import { RED, BLUE, GOLD, CREAM, INK, TEAL, clamp, lerp, io, back, span, ease, scarab, sun, box } from './paint.js';
+import { light, kept, loop, curve } from './ribbon.js';
 const { sin, cos, min, PI, sign, abs } = Math, N = 3, GAP = 1;
 // Which way each knob points, along the inside edges.
 const ACROSS = [[1, -1], [-1, 1], [1, -1]], DOWN = [[-1, 1, -1], [1, -1, 1]];

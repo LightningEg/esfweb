@@ -104,7 +104,7 @@ const hash = () => {
 }; addEventListener('hashchange', hash);
 
 /* ---------- begin ---------- */
-measure(); await type(); measure(); hash(); s = scrollY; const sized = new ResizeObserver(measure); sized.observe($('main')); $$('.room').forEach((r) => sized.observe(r));
+measure(); await type('560 40px Handjet', '600 16px Manrope', '700 16px Manrope', '700 20px Bricolage', '800 20px Bricolage'); measure(); hash(); s = scrollY; const sized = new ResizeObserver(measure); sized.observe($('main')); $$('.room').forEach((r) => sized.observe(r));
 // The cards are dealt once, when they come into view.
 const hand = $('#deck'); if (!calm && hand.getBoundingClientRect().top > innerHeight * 0.8) { hand.classList.add('wait'); new IntersectionObserver((e, o) => { if (e.some((v) => v.isIntersecting)) { hand.classList.add('dealt'); hand.classList.remove('wait'); o.disconnect(); } }, { threshold: 0.2 }).observe(hand); }
 if (calm) ball.hidden = true;

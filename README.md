@@ -24,10 +24,10 @@ Then open http://localhost:8000. Opening the files directly will not work, becau
 | `assets/js/wall.js` | What is painted inside the scenes: the first scarab, the woven hems, and a person's own scarab |
 | `assets/js/home.js` | Works out every picture from how far the page has scrolled, rolls the sun, wires up the opened tools, and the library's search |
 | `assets/js/deck.js` | The tools' cards: each one in view plays round and round, the slider, and a card opening to the whole screen. A new tool is a card in `index.html` and a scene in `SHOWS` here |
-| `assets/js/ledger.js` | Lightning's scene: the message, the month, the investments by risk |
+| `assets/js/ledger.js` | Lightning's scene, in Lightning's own drawings: one hundred pieces that are a bank message, then the month as a city, then the investments as a pyramid |
 | `assets/js/puzzle.js` | The "Next puzzle" card. It stays last |
-| `assets/js/affirm.js` | Align's scene: an excuse, the line you wrote, and a picture of what it means |
-| `assets/js/ribbon.js` | The light in the cards: shapes laid end to end on one line, and the light that travels along it |
+| `assets/js/affirm.js` | Align's scene, in Align's own light: an excuse in sparks, the beam they become, and the line you wrote |
+| `assets/js/ribbon.js` | The light round the gap in the next puzzle |
 | `assets/js/emblem.js` | The emblem's shapes, one by one |
 | `assets/js/portrait.js` | One person's scarab on the weavers', person and account pages |
 | `assets/js/stage.js` | Runs a drawing only while it can be seen |
@@ -94,10 +94,10 @@ To test the rules, on an empty local Postgres: `psql -v ON_ERROR_STOP=1 -f supab
 
 ## Rules
 
-- Everything is painted: flat colour with an ink line, like a tomb wall. No 3D and no gradients. Light belongs inside the tools' cards, on a dark ground, and nowhere else.
+- Everything is painted: flat colour with an ink line, like a tomb wall. No 3D and no gradients. The tools are the exception: a tool's card and its opened view keep that tool's own look (its colours, type, drawings and logo), and never borrow another tool's.
 - One screen, one thought, one ground colour. Anything that can be one screen or one card is.
 - Scrolling is the browser's own: nothing is pinned, snapped or slowed. Pictures follow the page a short way and are finished by the time their scene fills the screen. Nothing pulses.
-- A card's light is one line that travels from shape to shape. It never breaks, fades out or jumps, it holds still long enough to read, and its last shape leads into its first. Cards rest when they are out of sight.
+- In a card, one picture turns into the next with the same pieces. It holds still long enough to read, and its last picture leads into its first. Cards rest when they are out of sight.
 - The homepage never shows a person's name in the opening. Names belong to the weavers' pages, and to whoever is trying theirs on.
 - Say the group as it is today: a table being set, with seats open. Don't write as if it were full.
 - The four promises are Effective, Efficient, Localized and Accessible. Each line under them must be true of the tool it names. Don't lead with "free".

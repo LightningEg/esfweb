@@ -6,9 +6,9 @@
 - The tools are cards on one table, under "What we've made so far". Each one plays round and round by itself, then opens to the whole screen. Swipe through them on a phone.
 - The last card is the next puzzle: a scarab in pieces, with one still missing and a light running round the gap.
 - Four promises replace three: Effective, Efficient, Localized and Accessible, all on one screen, in English and Arabic.
-- Lightning tells a quick story with one line of light: it is the bank's message, then your month's spending, then your investments by risk. Step through it with three buttons.
-- Align shows what it does with one ribbon of light. It sits in a knot while the excuse is said, crosses the words and turns them into the line you wrote, then draws what the line means: a diamond, a summit, someone with an open book.
-- Lightning's screens carry its own logo and its own colours.
+- Lightning tells a quick story in its own drawings, on the Nile. A bank message logs itself, breaks into a hundred pieces and lands as a city that charts your month. Then the city becomes a pyramid of your investments by risk. Step through it with three buttons.
+- Align shows what it does in its own light. An excuse is spelled in sparks, the sparks stream into a beam, and the line you wrote stands over it: a full circle, a climb, a spiral that keeps opening.
+- Each tool's card and opened view keep that tool's own look: logo, colours, type and drawings.
 - Try your own name on a painted scarab, in your colour, in English or Arabic. Weavers' pages and the pictures they share use the same scarab.
 - Find a weaver by name, or ask the way you'd say it: "who designed Align", "Lightning code", "مين كتب العربي". The answer says what each person did. "Open to work" is gone.
 - The library and "How a tool gets made" open as cards from any screen.

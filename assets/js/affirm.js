@@ -1,68 +1,90 @@
-// Align's scene: one ribbon of light. It sits in a knot while the excuse is said, comes undone, crosses the words and changes them
-// into the line you wrote, and draws what that line means: a diamond, a summit, someone with an open book. Then it ties the next knot.
-import { HEAD, BODY, CREAM, clamp, lerp, blend } from './paint.js';
-import { lay, light, kept, curve, arc, ease, spotX } from './ribbon.js';
-const { min, max, sin, cos, floor, PI } = Math;
+// Align's scene, in the light of Align's own affirmations: an excuse spelled in sparks, a soft beam with square sparks along it, and the answer over it.
+// Nothing here is left to chance. Every spark has one place in the letters and one lane on the beam, and it travels between the two.
+// The beam uncoils into a full circle for "unbreakable", a climb for "the impossible", and a spiral that keeps opening for "always learning".
+import { BODY, clamp, lerp, ease, span } from './paint.js';
+const { min, max, sin, cos, atan2, ceil, floor, hypot, PI } = Math, TAU = PI * 2, N = 180, NIGHT = '#0A0A0A', BONE = '#F2E9D8', PIXEL = 'Handjet, monospace';
+// Align's words and colours.
 export const LINES = [
-  { no: ['Not today.', 'I’m too tired.'], yes: ['I will be', 'unbreakable.'], dyes: ['#FF5F8F', '#FF9A6B', '#FFD0A8'], via: '#D45CF0', picture: diamond },
-  { no: ['I’ll start again', 'on Monday.'], yes: ['I will conquer', 'the impossible.'], dyes: ['#9B6BFF', '#5E8BFF', '#7FD8FF'], via: '#FF6FA0', picture: summit },
-  { no: ['I already know', 'enough.'], yes: ['I will always', 'be learning.'], dyes: ['#FF8038', '#FFC14A', '#FFF0A8'], via: '#FF7A6B', picture: book }
+  { no: ['Not today.', 'I’m too tired.'], yes: ['I will be', 'unbreakable.'], dyes: ['255,217,201', '255,138,107', '255,95,143'] },
+  { no: ['I’ll start again', 'on Monday.'], yes: ['I will', 'conquer the', 'impossible.'], dyes: ['211,226,255', '111,155,255', '176,123,255'] },
+  { no: ['I already know', 'enough.'], yes: ['I will', 'always be', 'learning.'], dyes: ['255,240,196', '255,193,74', '255,128,56'] }
 ];
-// Seconds: the knot is held, the light travels, the picture is held, the light travels on.
-const KNOT = 1.7, OUT = 2.6, HOLD = 3.1, BACK = 2, ONE = KNOT + OUT + HOLD + BACK, ALL = ONE * LINES.length;
+// Seconds: the excuse, its sparks becoming the beam, the answer, and the sparks spelling the next excuse.
+const SAY = 1.8, OUT = 1.9, HOLD = 3, BACK = 1.5, ONE = SAY + OUT + HOLD + BACK, ALL = ONE * LINES.length;
 
-/* ---------- the pictures, each one line that never lifts, in a space from -1 to 1 ---------- */
-function diamond() { const A = [-0.56, -0.62], B = [0.56, -0.62], L = [-1, -0.2], R = [1, -0.2], D = [0, 0.92], T = [0, -0.62], M = [-0.4, -0.2], N = [0.4, -0.2]; return [R, D, L, A, T, B, R, N, B, N, T, M, A, M, L, M, D, N, M]; }
-function summit() {
-  const top = [-0.06, -0.52], tip = [-0.06, -0.98];
-  return [...curve([1.08, 0.72], [0.98, 0.72], [0.94, 0.66], [0.88, 0.56], 14), [0.56, 0.06], [0.42, 0.24], [0.3, 0.1], top, tip, ...curve(tip, [0.12, -1.08], [0.2, -0.86], [0.4, -0.96], 16), ...curve([0.4, -0.96], [0.37, -0.86], [0.37, -0.8], [0.4, -0.7], 8), ...curve([0.4, -0.7], [0.2, -0.6], [0.12, -0.82], [-0.06, -0.72], 16), top, [-0.34, -0.06], [-0.46, -0.16], [-0.86, 0.54], ...curve([-0.86, 0.54], [-0.93, 0.66], [-0.98, 0.72], [-1.08, 0.72], 14)];
+/* ---------- shapes ---------- */
+// A shape is kept as how long it is and which way it points at every step, so turning one into another bends it and never tears it.
+function shape(points, { open = 0, wide = 1 } = {}) {
+  const far = [0]; points.forEach((p, i) => { if (i) far.push(far[i - 1] + hypot(p[0] - points[i - 1][0], p[1] - points[i - 1][1])); }); const long = far.at(-1), way = []; let j = 0, was = null, x = 0, y = 0;
+  for (let i = 0; i < N; i++) { const at = (i + 0.5) / N * long; while (j < points.length - 2 && far[j + 1] < at) j++; const a = points[j], b = points[j + 1]; let w = atan2(b[1] - a[1], b[0] - a[0]); if (was !== null) while (w - was > PI) w -= TAU; if (was !== null) while (w - was < -PI) w += TAU; way.push(w); was = w; const k = (at - far[j]) / (far[j + 1] - far[j] || 1); x += lerp(a[0], b[0], k) / N; y += lerp(a[1], b[1], k) / N; }
+  return { long, way, x, y, open, wide, turn: way.reduce((n, w) => n + w, 0) / N };
 }
-function book() {
-  const foot = [0, 0.7], head = [0, -0.36], page = (d) => [...curve(foot, [d * 0.22, 0.46], [d * 0.62, 0.42], [d * 1.04, 0.54], 26), [d * 1.04, -0.5], ...curve([d * 1.04, -0.5], [d * 0.62, -0.62], [d * 0.22, -0.58], head, 26)];
-  return [...page(1), foot, ...page(-1), [0, -0.56], ...arc(0, -0.76, 0.2, PI / 2, PI * 2.5, 48)];
+const trace = (n, fn) => Array.from({ length: n + 1 }, (_, i) => fn(i / n));
+// The beam part of the way from shape a to shape b.
+function bend(a, b, k, out) {
+  const step = lerp(a.long, b.long, k) / N, off = Math.round((a.turn - b.turn) / TAU) * TAU; let x = 0, y = 0, mx = 0, my = 0;
+  for (let i = 0; i < N; i++) { const w = lerp(a.way[i], b.way[i] + off, k), dx = cos(w), dy = sin(w); x += dx * step / 2; y += dy * step / 2; out[i * 4] = x; out[i * 4 + 1] = y; out[i * 4 + 2] = -dy; out[i * 4 + 3] = dx; x += dx * step / 2; y += dy * step / 2; mx += out[i * 4] / N; my += out[i * 4 + 1] / N; }
+  const ox = lerp(a.x, b.x, k) - mx, oy = lerp(a.y, b.y, k) - my; for (let i = 0; i < N; i++) { out[i * 4] += ox; out[i * 4 + 1] += oy; } return step * N;
 }
-// Three real knots, smooth curves that close on themselves: a trefoil, a figure of eight and a five-petalled one.
-// The light comes in along the bottom from the right and leaves to the left, so it never has to turn back on itself.
-const KNOTS = [(u) => [(sin(u) + 2 * sin(2 * u)) * 0.31, (cos(u) - 2 * cos(2 * u)) * 0.29], (u) => [(2 + cos(2 * u)) * cos(3 * u) * 0.32, (2 + cos(2 * u)) * sin(3 * u) * 0.29], (u) => [(0.66 + 0.24 * cos(5 * u)) * cos(2 * u), (0.66 + 0.24 * cos(5 * u)) * sin(2 * u) * 0.9]];
-const knot = (n) => { let at = 0, low = -9; for (let i = 0; i < 240; i++) { const y = KNOTS[n](i / 240 * PI * 2)[1]; if (y > low + 1e-6) { low = y; at = i / 240 * PI * 2; } } const way = KNOTS[n](at + 0.01)[0] < KNOTS[n](at)[0] ? 1 : -1; return Array.from({ length: 245 }, (_, i) => KNOTS[n](at + way * (i - 2) / 240 * PI * 2)); };
 
-const ink = document.createElement('canvas').getContext('2d');
+/* ---------- light ---------- */
+// One soft spot of each colour, laid along the beam closer than its own size, on a small sheet that the browser smooths up. Its haze is that sheet again, smaller still.
+const spots = {}; const spot = (dye) => (spots[dye] ||= (() => { const c = document.createElement('canvas'), q = c.getContext('2d'), g = q.createRadialGradient(32, 32, 0, 32, 32, 32); c.width = c.height = 64; for (let n = 0; n <= 10; n++) g.addColorStop(n / 10, `rgba(${dye},${(Math.exp(-((n / 10) ** 2) * 4.5) * (1 - n / 10)).toFixed(3)})`); q.fillStyle = g; q.fillRect(0, 0, 64, 64); return c; })());
+// How wide each layer is, how strong, and whether it takes the pale colour of the core.
+const LAYERS = [[0.38, 0.26, 0], [0.15, 0.24, 0], [0.055, 0.25, 1]], SPARKS = 1000, part = (v) => v - floor(v), page = () => { const e = document.createElement('canvas'); return [e, e.getContext('2d', { alpha: false })]; };
+const SEED = Array.from({ length: SPARKS }, (_, m) => { const lane = part(m * 0.754878) * 2 - 1, big = part(m * 0.56984); return { s: part(m * 0.618034), lane: lane * Math.abs(lane) ** 1.2 * (m % 9 ? 1 : 1.7), big: big ** 3.4, arc: (part(m * 0.324718) - 0.5) * 2, late: part(m * 0.8191725), dye: m % 5 === 0 ? 0 : 1 + m % 2 }; });
+
+const ink = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
 export function affirm(calm, { full = false } = {}) {
-  let t = 0, rush = null, line = null, room = null, told = () => {}, said = -1, sets = [], w = 4; const lamp = light(), keep = kept();
-  function build(R) {
-    room = { ...R }; const words = min(R.h * 0.36, R.w * 0.42), high = R.h - words - (full ? 26 : 14), k = min(R.w * 0.42, high * 0.48), mx = R.x + R.w / 2, my = R.y + high * 0.52, place = (z) => (p) => [mx + p[0] * k * z, my + p[1] * k * z], y = R.y + R.h - words / 2; w = clamp(R.w * 0.0125, 3.4, 6);
-    // Over the words the light goes from left to right, the way they are read.
-    const over = (d) => curve([R.x - 6, y + d * 8], [R.x + R.w * 0.33, y - d * 26], [R.x + R.w * 0.66, y + d * 26], [R.x + R.w + 6, y - d * 8], 60);
-    line = lay(LINES.flatMap((l, i) => [knot(i).map(place(0.84)), over(1), l.picture().map(place(1)), over(-1)]));
-    // A line you wrote fills the width. An excuse is said small.
-    const fit = (lines, face, weight, most, lead) => { ink.font = `${weight} 100px ${face}`; const size = min(most, words / (lines.length * lead), ...lines.map((s) => R.w / ink.measureText(s).width * 100)); return { font: `${weight} ${size}px ${face}`, rows: lines.map((s, i) => [s, y + (i - (lines.length - 1) / 2) * size * lead + size * 0.33]) }; };
-    sets = LINES.map((l) => ({ no: fit(l.no, BODY, 500, full ? 30 : 21, 1.35), yes: fit(l.yes, HEAD, 400, 96, 1.04) }));
+  let t = 0, rush = null, room = null, shapes = [], sets = [], b = 1, told = () => {}, said = -1; const beam = new Float32Array(N * 4), [low, q] = page(), [mist, fog] = page();
+  const flat = LINES.map((l) => l.dyes.map((d) => `rgb(${d})`));
+  // The places of the sparks in an excuse: a fine grid over its letters, as many points as there are sparks, from left to right.
+  function spell(lines, x, y, w, size) {
+    const z = 3, h = lines.length * size * 1.3, W = ceil(w * z), H = ceil(h * z), e = ink.canvas; e.width = W; e.height = H; ink.font = `600 ${size * z}px ${BODY}`; ink.textAlign = 'center'; ink.textBaseline = 'middle'; ink.fillStyle = '#fff'; lines.forEach((s, i) => ink.fillText(s, W / 2, (i + 0.5) * size * 1.3 * z));
+    const { data } = ink.getImageData(0, 0, W, H); let n = 0; for (let i = 3; i < data.length; i += 4) if (data[i] > 127) n++; const step = Math.sqrt(n / SPARKS) * 0.99, dots = [];
+    for (let j = step / 2; j < H; j += step) for (let i = step / 2; i < W; i += step) if (data[(floor(j) * W + floor(i)) * 4 + 3] > 110) dots.push([x - w / 2 + i / z, y - h / 2 + j / z]); dots.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    return { dot: step / z * 0.84, at: SEED.map((_, m) => dots[floor((m + 0.5) / SPARKS * dots.length)] || [x, y]) };
   }
-  // The words on the two sides of the light: the new ones where it has been, the old ones where it has not.
-  function change(c, old, now, x) {
-    const l = room.x - 40, wide = room.w + 80, at = (d) => clamp((x + d * room.w - l) / wide), side = (set, dye, new_) => { const a = at(new_ ? -0.12 : 0), b = at(new_ ? 0 : 0.12), g = c.createLinearGradient(l, 0, l + wide, 0), none = dye + '00'; g.addColorStop(0, new_ ? dye : none); g.addColorStop(a, new_ ? dye : none); g.addColorStop(b, new_ ? none : dye); g.addColorStop(1, new_ ? none : dye); c.font = set.font; c.fillStyle = g; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; for (const [s, y] of set.rows) c.fillText(s, room.x + room.w / 2, y); };
-    if (at(0) < 1) side(...old, false); if (at(0) > 0) side(...now, true);
+  function build(R) {
+    room = { ...R }; b = min(R.w * 0.45, R.h * 0.44); const x = R.x + R.w / 2, y = R.y + R.h / 2, up = -atan2(R.h * 0.92, R.w), from = up + PI / 2 - PI, circle = (r) => trace(240, (s) => [x + cos(from + s * TAU) * r, y + sin(from + s * TAU) * r]), run = hypot(R.w, R.h) * 0.62;
+    const coil = shape(circle(b * 0.3), { wide: 0.55 });
+    const climb = trace(200, (s) => { const u = (s * 2 - 1) * run, v = sin(s * TAU) * b * 0.13; return [x + cos(up) * u - sin(up) * v, y + sin(up) * u + cos(up) * v]; }), spiral = trace(400, (s) => { const a = from + 0.4 + s * TAU * 2.25, r = b * (0.12 + 1.0 * s ** 0.86); return [x + cos(a) * r, y + sin(a) * r]; });
+    shapes = [coil, shape(circle(b)), coil, shape(climb, { open: 1 }), coil, shape(spiral, { open: 1 })]; shapes[5].x = x; shapes[5].y = y;
+    const wide = (s, face, weight) => { ink.font = `${weight} 100px ${face}`; return ink.measureText(s).width / 100; }, W = min(R.w, b * 2.3);
+    // The excuse is small print. The answer is set like Align's posters: each line as wide as the room lets it be.
+    sets = LINES.map((l) => { const small = min(full ? 44 : 30, ...l.no.map((s) => W * 0.92 / wide(s, BODY, 600))), most = b * 1.05, sizes = l.yes.map((s) => min(most, W / wide(s, PIXEL, 600))), k = min(1, b * 2.1 / sizes.reduce((n, v) => n + v * 0.8, 0)), big = sizes.map((v) => v * k); let top = y - big.reduce((n, v) => n + v * 0.8, 0) / 2;
+      return { no: spell(l.no, x, y, min(R.w, W), small), yes: l.yes.map((s, i) => { const v = big[i], at = top + v * 0.4; top += v * 0.8; return [s, at, v]; }) }; });
+  }
+  // The answer comes in one line after another, k from 0 to 1.
+  function say(c, rows, k) {
+    if (k <= 0) return; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = BONE; const n = rows.length, x = room.x + room.w / 2;
+    rows.forEach(([s, y, size], i) => { const a = ease(k * (1 + (n - 1) * 0.22) - i * 0.22), z = lerp(1.12, 1, a); if (a <= 0) return; c.save(); c.globalAlpha = a; c.translate(x, y); c.scale(z, z); c.font = `600 ${size}px ${PIXEL}`; c.shadowColor = 'rgba(10,10,10,.55)'; c.shadowBlur = size * 0.12; c.fillText(s, 0, 0); c.restore(); });
   }
   return {
-    tell: (fn) => { told = fn; }, jump(v) { t = v; said = -1; },
-    rest() { t = calm ? KNOT + OUT + 1 : 0; rush = null; said = -1; }, begin() { this.rest(); },
+    tell: (fn) => { told = fn; }, jump(v) { t = v; said = -1; }, rest() { t = calm ? SAY + OUT + 1 : 0; rush = null; said = -1; }, begin() { this.rest(); },
     // On to the next one, by the same road, only faster.
-    next() { const i = floor(t / ONE), to = (i + (t % ONE < KNOT + OUT ? 0 : 1)) * ONE + KNOT + OUT; if (calm) t = to % ALL; else rush = to; },
+    next() { const i = floor(t / ONE), to = (i + (t % ONE < SAY + OUT ? 0 : 1)) * ONE + SAY + OUT; if (calm) t = (to + 1) % ALL; else rush = to; },
     move(dt) { if (calm) return; t += rush === null ? dt : dt * 3; if (rush !== null && t >= rush) rush = null; if (t >= ALL) { t -= ALL; if (rush !== null) rush -= ALL; } },
     draw(c, W, H, R) {
-      if (!line || R.x !== room.x || R.y !== room.y || R.w !== room.w || R.h !== room.h) build(R); const i = floor(t / ONE) % LINES.length, j = (i + 1) % LINES.length, m = line.marks, [K, O, P, B] = m.slice(i * 4, i * 4 + 4), Q = m[(i * 4 + 4) % m.length], turn = j ? 0 : line.n;
+      if (!room || R.x !== room.x || R.y !== room.y || R.w !== room.w || R.h !== room.h) build(R);
+      const i = floor(t / ONE) % 3, j = (i + 1) % 3, u = t % ONE, go = span(u, SAY, SAY + OUT), back = span(u, SAY + OUT + HOLD, ONE), away = back > 0, from = shapes[i * 2 + (away ? 1 : 0)], to = shapes[(i * 2 + (away ? 2 : 1)) % 6], k = ease(away ? back : span(go, 0.12, 1)), round = t / ALL * TAU;
       if (said !== i) { said = i; told(LINES[i].yes.join(' ')); }
-      const out = t % ONE - KNOT, back = out - OUT - HOLD, go = (v, t0, t1, a, b) => lerp(a, b, ease((v - t0) / (t1 - t0))); let [a, b] = out < OUT ? K : P, tip = 0;
-      if (out > 0 && out < OUT) { a = go(out, 0.35, OUT, K[0], P[0]); b = go(out, 0, OUT - 0.25, K[1], P[1]); tip = sin(PI * clamp(out / (OUT - 0.25))); } else if (back > 0) { a = go(back, 0.3, BACK, P[0], Q[0] + turn); b = go(back, 0, BACK - 0.2, P[1], Q[1] + turn); tip = sin(PI * clamp(back / (BACK - 0.2))); }
-      keep(c, W, H, tip || (out > 0 && out < OUT) || back > 0 ? null : [i, out > 0, W, H, R.x, R.y, R.w, R.h].join(), (c) => {
-      c.fillStyle = '#0B0907'; c.fillRect(0, 0, W, H);
-      const over = (on) => (b <= on[0] ? -1e4 : b >= on[1] ? 1e4 : spotX(line, b)), no = '#B9AE9C';
-      if (back <= 0) change(c, [sets[i].no, no], [sets[i].yes, CREAM], over(O)); else change(c, [sets[i].yes, CREAM], [sets[j].no, no], over(B));
-      // The colours pass through a bright one on the way, so they never turn gray.
-      const h = back > 0 ? ease(back / BACK) : 0, dyes = LINES[i].dyes.map((d, n) => h < 0.5 ? blend(d, LINES[i].via, h * 2) : blend(LINES[i].via, LINES[j].dyes[n], h * 2 - 1)), alpha = 1 - 0.38 * (back > 0 ? h : 1 - ease(out / OUT));
-      lamp.draw(c, W, H, line, a, b, { dyes, w, alpha, x0: R.x, x1: R.x + R.w, tip });
-      });
-      if (out > OUT && back < 0 && !calm) lamp.glint(c, line, a, b, (out - OUT - 0.2) / (HOLD - 0.5), w);
+      const long = bend(from, to, k, beam), open = lerp(from.open, to.open, k), wide = lerp(from.wide, to.wide, k), fade = (s) => 1 - open * (1 - ease(s / 0.16) * ease((1 - s) / 0.1)), d = LINES[i].dyes;
+      // How bright the beam is, and the brighter stretches that travel along it.
+      const lit = away ? 1 - ease(span(back, 0, 0.75)) : ease(span(go, 0.22, 0.85)), calmly = 1 - 0.22 * ease((u - SAY - OUT * 0.55) / 0.9) * (1 - ease(back)), flow = (s) => 0.62 + 0.38 * sin(s * TAU * 2 - round * 9) * cos(s * TAU + round * 6);
+      if (lit <= 0.01) { c.fillStyle = NIGHT; c.fillRect(0, 0, W, H); } else {
+        const z = 1 / 3, w = ceil(W * z), h = ceil(H * z); if (low.width !== w || low.height !== h) { low.width = w; low.height = h; mist.width = ceil(w / 5); mist.height = ceil(h / 5); } q.globalCompositeOperation = 'source-over'; q.globalAlpha = 1; q.fillStyle = '#000'; q.fillRect(0, 0, w, h); q.globalCompositeOperation = 'lighter';
+        for (const [size, much, core] of LAYERS) { const r = b * size * lerp(0.62, 1, wide), n = max(8, ceil(long / (r * 0.3))); for (let m = 0; m < n; m++) { const s = (m + 0.5) / n, p = min(N - 1, floor(s * N)) * 4, x = (beam[p] - r) * z, y = (beam[p + 1] - r) * z, f = flow(s), e = fade(s) * much * calmly * lit * (core ? f * f * 1.5 : 0.45 + 0.75 * f), mix = 0.5 + 0.5 * sin(s * TAU + round * 4), one = (dye, a) => { q.globalAlpha = min(1, a); q.drawImage(spot(dye), x, y, r * 2 * z, r * 2 * z); }; if (core) one(d[0], e); else { one(d[1], e * (1 - mix)); one(d[2], e * mix); } } }
+        fog.drawImage(low, 0, 0, mist.width, mist.height); q.globalAlpha = 0.9; q.drawImage(mist, 0, 0, w, h); q.globalAlpha = 1; q.fillStyle = NIGHT; q.fillRect(0, 0, w, h); c.drawImage(low, 0, 0, W, H);
+      }
+      // The sparks. home: how far a spark still is, or already is, inside the letters of an excuse. On the beam it keeps its lane and runs along.
+      const unit = clamp(b / 135, 0.9, 2.2), set = sets[away ? j : i].no, inks = flat[i], next = flat[away ? j : i];
+      for (let m = 0; m < SPARKS; m++) {
+        const e = SEED[m], wait = (m / SPARKS * 0.6 + e.late * 0.4) * 0.45, home = ease(away ? (back - wait) / 0.55 : 1 - (go - wait) / 0.55), s = part(e.s + t / ALL * 3), p = floor(s * N) * 4, off = e.lane * b * 0.3 * lerp(0.55, 1, wide), size = lerp((0.9 + 3.4 * e.big * (0.4 + 0.6 * flow(s))) * unit, set.dot, home), glow = home < 1 ? fade(s) * min(1, 0.4 + 0.9 * flow(s)) * (0.82 + 0.18 * sin(round * 12 + m * 2.4)) * calmly : 0;
+        let x = beam[p] + beam[p + 2] * off, y = beam[p + 1] + beam[p + 3] * off; if (home > 0) { const [hx, hy] = set.at[m], dx = hx - x, dy = hy - y, swing = sin(PI * home) * 0.32 * e.arc; x += dx * home - dy * swing; y += dy * home + dx * swing; }
+        const a = lerp(glow, 0.92, home); if (a < 0.03) continue; c.globalAlpha = a; c.fillStyle = (home > 0.5 ? next : inks)[home > 0.5 ? 1 : e.dye]; c.fillRect(x - size / 2, y - size / 2, size, size);
+      }
+      c.globalAlpha = 1; say(c, sets[i].yes, span(u, SAY + OUT * 0.5, SAY + OUT + 0.35) * (1 - span(back, 0, 0.42)));
     }
   };
 }
