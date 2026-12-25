@@ -76,7 +76,9 @@ $$('[data-provider]').forEach((b) => b.addEventListener('click', busy(async () =
 $$('.leave').forEach((b) => b.addEventListener('click', busy(async () => { await sb.auth.signOut({ scope: 'local' }); })));
 
 const paint = portrait({ item: { name: 'Your name' }, colour: 'faience' }).then((s) => { scarab = s; }).catch((e) => { console.warn('The scarab could not be drawn.', e); document.body.classList.add('still-page'); });
-if (!cfg.open) show('soon'); else {
+// While accounts are closed, /me/?try opens this page in that one tab, to test a real sign-in.
+let trying = location.search === '?try'; try { if (trying) sessionStorage.setItem('esf-trying', '1'); trying ||= !!sessionStorage.getItem('esf-trying'); } catch { /* private window */ }
+if (!cfg.open && !trying) show('soon'); else {
   const failed = /[?#&]error=/.test(location.search + location.hash); if (failed) history.replaceState(null, '', location.pathname);
   try {
     const s = el('script', { src: new URL('vendor/supabase-2.118.0.js', import.meta.url).href }); await new Promise((ok, no) => { s.onload = ok; s.onerror = () => no(new Error('network')); document.head.append(s); }); await paint;

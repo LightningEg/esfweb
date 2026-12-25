@@ -80,8 +80,9 @@ Before accounts open:
 
 1. Under Authentication, set the site URL to `https://egyptiansocialfabric.com` and allow `https://egyptiansocialfabric.com/me/` as a redirect URL.
 2. Set up Google and GitHub sign-in, and turn Email off: the site doesn't offer it.
-3. Set `open` to `true` in `data/accounts.json`, run `node tools/weavers.mjs`, and commit. This also puts the account button in the bar, and changes the homepage's last scene from "Take a seat" on Discord to "Create account".
-4. The owner signs in once at `/me/` and is added to `private.owners` in SQL. The page then sets up their authenticator.
+3. Test a real sign-in at `/me/?try`, which opens the account page in that tab only.
+4. Set `open` to `true` in `data/accounts.json`, run `node tools/weavers.mjs`, and commit. This also puts the account button in the bar, and changes the homepage's last scene from "Take a seat" on Discord to "Create account".
+5. The owner signs in once at `/me/` and is added to `private.owners` in SQL. The page then sets up their authenticator.
 
 The free plan pauses a project after about a week with almost no visits. Restore it from the Supabase dashboard. Never put a secret or service key in this repository; the key in `data/accounts.json` is the public one.
 
