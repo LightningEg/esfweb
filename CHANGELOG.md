@@ -8,6 +8,7 @@
 - Four promises replace three: Effective, Efficient, Localized and Accessible, all on one screen, in English and Arabic.
 - Lightning tells a quick story in its own drawings, on the Nile. A bank message logs itself, breaks into a hundred pieces and lands as a city that charts your month. Then the city becomes a pyramid of your investments by risk. Step through it with three buttons.
 - Align shows what it does in its own light. An excuse is spelled in sparks, the sparks stream into a beam, and the line you wrote stands over it: a full circle, a climb, a spiral that keeps opening.
+- The pictures of Lightning show version 3.1, taken from the app with sample data.
 - Each tool's card and opened view keep that tool's own look: logo, colours, type and drawings.
 - Try your own name on a painted scarab, in your colour, in English or Arabic. Weavers' pages and the pictures they share use the same scarab.
 - Find a weaver by name, or ask the way you'd say it: "who designed Align", "Lightning code", "مين كتب العربي". The answer says what each person did. "Open to work" is gone.

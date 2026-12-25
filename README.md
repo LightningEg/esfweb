@@ -97,6 +97,7 @@ To test the rules, on an empty local Postgres: `psql -v ON_ERROR_STOP=1 -f supab
 - Everything is painted: flat colour with an ink line, like a tomb wall. No 3D and no gradients. The tools are the exception: a tool's card and its opened view keep that tool's own look (its colours, type, drawings and logo), and never borrow another tool's.
 - One screen, one thought, one ground colour. Anything that can be one screen or one card is.
 - Scrolling is the browser's own: nothing is pinned, snapped or slowed. Pictures follow the page a short way and are finished by the time their scene fills the screen. Nothing pulses.
+- Pictures of Lightning's screens come from its current version, with its sample person's money. Retake them when the app's look changes.
 - In a card, one picture turns into the next with the same pieces. It holds still long enough to read, and its last picture leads into its first. Cards rest when they are out of sight.
 - The homepage never shows a person's name in the opening. Names belong to the weavers' pages, and to whoever is trying theirs on.
 - Say the group as it is today: a table being set, with seats open. Don't write as if it were full.

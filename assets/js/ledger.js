@@ -99,12 +99,12 @@ export function ledger(calm) {
     text('SMS from your bank', x + 60, m - 6, 13, { weight: 600, fill: INK2, alpha: 1 - done }); text('Logged by itself', x + 60, m - 6, 13, { fill: IN, alpha: done }); text('Zamalek Market', x + 60, m + 15, 16); text('−' + NEW, x + w - 14, m + 15, 18, { fill: PAID, align: 'right' }); c.restore();
   }
   function city(u, a) {
-    const [tw, th] = V.tower, tl = (V.w - tw * 19) / 2, land = ease(span(u, -0.25, 0.7)), sum = SPENT.reduce((n, [, v]) => n + v, 0); title('This month', sum - NEW * (1 - land), a * ease(span(u, -0.2, 0.3)), true);
+    const [tw, th] = V.tower, tl = (V.w - tw * 19) / 2, land = ease(span(u, -0.25, 0.7)), sum = SPENT.reduce((n, [, v]) => n + v, 0); title('Spent this month', sum - NEW * (1 - land), a * ease(span(u, -0.2, 0.3)), true);
     for (const p of all.get(V).sets[1]) if (p.lamp && !p.paid) { const k = a * ease(span(u, 0.2 + p.up * 0.9, 0.6 + p.up * 0.9)); if (k > 0) { c.globalAlpha = k * 0.95; block(p.x, p.y, V.tower[1] * 0.36, V.tower[1] * 0.46, 1, '#FFE9AD'); } } c.globalAlpha = 1;
     SPENT.forEach(([name, v, n], i) => { const k = a * ease(span(u, -0.3 + i * 0.1, 0.2 + i * 0.1)), x = tl + (i * 4 + 1.5) * tw, y = V.shore - Math.ceil(n / 3) * th - 7; text(name, x, y - 15, 12, { weight: 600, fill: INK2, align: 'center', alpha: k }); text(money(v - (i === 1 ? NEW * (1 - land) : 0)), x, y, 14, { align: 'center', alpha: k }); });
   }
   function tomb(u, a) {
-    const n = ease(span(u, -0.2, 0.8)), [sw, sh] = V.stone, y = V.shore - sh * 10; title('Invested', 240000 * lerp(0.9, 1, n), a * ease(span(u, -0.2, 0.3)), false); const k = (i) => a * ease(span(u, 0.1 + (2 - i) * 0.22, 0.55 + (2 - i) * 0.22)), mid = V.w / 2, o = (i) => ({ align: 'center', fill: RISK[i][2], alpha: k(i) });
+    const n = ease(span(u, -0.2, 0.8)), [sw, sh] = V.stone, y = V.shore - sh * 10; title('Worth today', 240000 * lerp(0.9, 1, n), a * ease(span(u, -0.2, 0.3)), false); const k = (i) => a * ease(span(u, 0.1 + (2 - i) * 0.22, 0.55 + (2 - i) * 0.22)), mid = V.w / 2, o = (i) => ({ align: 'center', fill: RISK[i][2], alpha: k(i) });
     // The stones close up behind their words, so no seam runs through a letter.
     const slab = (i, from, rows, half) => { c.globalAlpha = k(i); for (const side of [-1, 0]) { c.fillStyle = side ? blend(RISK[i][1], INK, 0.1) : RISK[i][1]; c.fillRect(mid + (side ? -half : -0.5) * sw, y + sh * from + 1.5, (half + (side ? -0.5 : 0.5)) * sw, sh * rows - 3); } c.globalAlpha = 1; }; slab(1, 5, 2, 4.5); slab(2, 7, 3, 4.5);
     text('Low risk 51%', mid, y + sh * 8.5 + 6, 18, o(2)); text('Medium risk 24%', mid, y + sh * 6 + 5, 14.5, o(1)); text('High risk 25%', mid - sw * 3.7, y + sh * 2.9, 14.5, { align: 'right', fill: RISK[0][1], alpha: k(0) });
