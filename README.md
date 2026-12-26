@@ -12,7 +12,7 @@ Then open http://localhost:8000. Opening the files directly will not work, becau
 
 | Path | What it is |
 |---|---|
-| `index.html` | The homepage, four painted scenes: the scarab, the four promises, the tools as cards, and your name. "How a tool gets made" is a card over it |
+| `index.html` | The homepage, five painted scenes: the scarab, the four promises, the tools as cards, what people do together on Discord, and your name. "How a tool gets made" is a card over it |
 | `library/`, `assets/css/library.css` | The library: tools and guides as covers on shelves, and one folder for each guide we wrote. Written by hand; a new guide also goes in `GUIDES` in `tools/weavers.mjs`, which fills in its account button |
 | `puzzles/`, `assets/css/puzzles.css`, `assets/js/puzzles.js` | Where the "Next puzzle" card leads: a band for each area, with the problems nobody has solved as pieces. Written by hand; problems people sent in are added from GitHub |
 | `lightning/` | A short demo of Lightning on a sample salary. It links to lightningeg.com |
@@ -26,6 +26,7 @@ Then open http://localhost:8000. Opening the files directly will not work, becau
 | `assets/css/painted.css` | The look: flat colour, ink lines, and how the scenes stack |
 | `assets/js/paint.js` | The paint box: the colours, the scarab with its feathers, the sun, the name ring and Lightning's mark |
 | `assets/js/wall.js` | What is painted inside the scenes: the first scarab, the winged sun over the tools, and a person's own scarab |
+| `assets/js/together.js` | The hands that bring a tool, and the help it gets, into one puzzle |
 | `assets/js/home.js` | Works out every picture from how far the page has scrolled, rolls the sun and wires up the opened tools |
 | `assets/js/deck.js` | The tools' cards: the one in the middle plays round and round (all of them on a PC) and the slider. A new tool is a card in `index.html` and a scene in `SHOWS` here |
 | `assets/js/opened.js` | A card or a puzzle piece opening to the whole screen |
@@ -121,6 +122,7 @@ To test the rules, on an empty local Postgres: `psql -v ON_ERROR_STOP=1 -f supab
 - In a card, one picture turns into the next with the same pieces. It holds still long enough to read, and its last picture leads into its first. Cards rest when they are out of sight, and on a phone while a finger is moving the page. A card on a phone is 1 to 1.5, and its picture fills it.
 - The homepage never shows a person's name in the opening. Names belong to the weavers' pages, and to whoever is trying theirs on.
 - Say the group as it is today: a table being set, with seats open. Don't write as if it were full.
+- What people do together is only what really happens: on Discord they help polish, build and market a tool, and we can help publish it on Google Play. Don't promise calls, times, costs, approval or numbers of people.
 - The four promises are Effective, Efficient, Localized and Accessible. Each line under them must be true of the tool it names. Don't lead with "free".
 - What Lightning shows on the homepage must match the app: messages from supported banks are saved by themselves when Lightning knows the shop, and risk is Low, Medium or High against a target you set.
 - Where the licence comes up, say "the code is public". Don't say "open source", because the licences don't allow selling copies.

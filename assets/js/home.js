@@ -1,28 +1,29 @@
-// The homepage: an ordinary page of four scenes. Nothing is pinned and the scroll is never touched. The pictures are worked out from
+// The homepage: an ordinary page of five scenes. Nothing is pinned and the scroll is never touched. The pictures are worked out from
 // how far the page has gone, so they follow the finger both ways, and a sun rolls down through all of them.
 import { first, firstSun, rise, person, seatSun, ripple, door, wings } from './wall.js';
 import { sheet, fine, sun, type, clamp, lerp, span } from './paint.js';
+import { hands } from './together.js';
 import { deck, SHOWS } from './deck.js';
 import { opened } from './opened.js';
 import { TRY } from './people.js';
 import { START, isPair, swatches } from './colours.js';
 import { looms } from './loom.js';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, root = document.documentElement;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, root = document.documentElement, beside = matchMedia('(min-width:900px),(min-width:600px) and (max-height:519px)');
 
 /* ---------- the pictures ---------- */
-const BAR = 56, { min, max, abs, floor, PI } = Math, [top, promises, tools, join] = ['#top', '#promises', '#tools', '#join'].map((q) => $(q)), rows = $$('.four li');
+const BAR = 56, { min, max, abs, floor, PI } = Math, [top, promises, tools, together, join] = ['#top', '#promises', '#tools', '#together', '#join'].map((q) => $(q)), rows = $$('.four li');
 const me = { name: 'Your name', colour: START, open: 1, long: 0 }, table = deck($('#deck'), $('#dots'), calm), ball = $('#sun');
-const leaf = (box) => { const canvas = $(':scope>canvas', box); return { canvas, paper: sheet(canvas), was: null }; }, L = { top: leaf(top), gate: { canvas: $('#gate'), paper: sheet($('#gate')), was: null }, join: leaf(join) }, title = $('#w');
+const leaf = (box) => { const canvas = $(':scope>canvas', box); return { canvas, paper: sheet(canvas), was: null }; }, L = { top: leaf(top), gate: { canvas: $('#gate'), paper: sheet($('#gate')), was: null }, together: leaf(together), join: leaf(join) }, title = $('#w');
 let G = null, s = 0, t = 0, born = 0, landed = 0, last = 0, pace = 0.016, odd = false;
 // Where everything is on the page. Measured once, and again when the page changes size.
 function measure() {
   const at = (e) => { const b = e.getBoundingClientRect(); return { x: b.left, y: b.top + scrollY, w: b.width, h: b.height }; }, inside = (e, o) => { const r = at($('.room', e)); return { ...r, y: r.y - o.y }; };
-  const T = at(top), P = at(promises), J = at(join), F = rows.map(at), W = T.w, H = T.h + BAR, end = max(1, root.scrollHeight - innerHeight), Rt = inside(top, T), Rj = inside(join, J), a = firstSun(Rt), z = seatSun(Rj);
+  const T = at(top), P = at(promises), J = at(join), Q = at(together), F = rows.map(at), W = T.w, H = T.h + BAR, end = max(1, root.scrollHeight - innerHeight), Rt = inside(top, T), Rj = inside(join, J), Rq = inside(together, Q), a = firstSun(Rt), z = seatSun(Rj);
   // Every promise is painted by the time its scene fills the screen, one after another, and the last picture by the time its own does.
   const full = min(P.y - BAR, end), tall = (i) => F.slice(i).reduce((n, g) => n + g.h, 0), lead = max(full - tall(0), min(full * 0.3, H * 0.2)), start = F.map((f, i) => full - (full - lead) * tall(i) / tall(0)), done = min(J.y - BAR - H * 0.08, end), r = F[0].h * 0.47, D = at($('#gate')), g = door(W, D.h), big = max(a.r, z.r, r, g.r);
   g.y += D.y; g.s0 = max(full, g.y - H * 0.98); g.s1 = max(g.s0 + 60, g.y - H * 0.6); g.gone = g.y + g.r * 1.2 - BAR;
-  G = { W, H, D, g, Rt, Rj, F, T, J, full, start, done, r, big, a: { ...a, y: a.y + T.y }, z: { ...z, y: z.y + J.y } };
+  G = { W, H, D, g, Rt, Rj, Rq, F, T, J, Q, full, start, done, r, big, a: { ...a, y: a.y + T.y }, z: { ...z, y: z.y + J.y } };
   const side = big * 2.2, d = min(2, devicePixelRatio || 1), c = ball.getContext('2d'); ball.width = ball.height = Math.ceil(side * d); ball.style.width = ball.style.height = side + 'px'; c.scale(d, d); sun(c, side / 2, side / 2, big);
   for (const l of Object.values(L)) l.was = null; table.measure();
 }
@@ -46,10 +47,12 @@ function roll() {
   const side = G.big * 1.1; ball.style.transform = `translate3d(${x - side}px,${y - side - BAR}px,0) rotate(${spin}rad) scale(${q / G.big})`;
 }
 function paint(dt, busy) {
-  const { T, J, D, g, Rt, Rj, H, done } = G; roll(); odd = !odd; if (busy && odd) return;
+  const { T, J, Q, D, g, Rt, Rj, Rq, H, done } = G; roll(); odd = !odd; if (busy && odd) return;
   if (seen(T)) { const fold = calm ? 0 : span(s, H * 0.06, H * 0.62), wave = !fold && ripple(t); put(L.top, calm ? 1 : t < 2.4 || wave ? t : 'f' + n3(fold), (c) => first(c, Rt, H, calm ? 3 : t, fold, calm)); }
   const wide = calm ? 1 : span(s, lerp(g.s0, g.s1, 0.86), g.s1 + H * 0.15), shown = wide >= 1 ? '' : `inset(-20% ${n3(50 - 50 * soft(wide * 1.5 - 0.5))}%)`; if (title.style.clipPath !== shown) title.style.clipPath = shown;
   if (seen(D)) { if (wide < 1) landed = t; const lift = calm || wide < 1 ? null : ripple(t - landed, 1.2, 6); put(L.gate, n3(wide) + (lift ? ' ' + t : ''), (c, W, H) => wings(c, W, H, { open: wide, lift: lift && ((u) => lift(u) * 0.8), disc: calm })); }
+  // The hands meet by the time their scene fills the screen.
+  if (seen(Q)) { const k = calm ? 1 : span(s, Q.y - H * 0.75, Q.y - BAR - H * 0.04); put(L.together, n3(k), (c, W, H) => hands(c, W, H, Rq, k, beside.matches)); }
   if (!seen(J)) return; const k = calm ? 1 : span(s, done - H * 0.55, done); if (k < 1) born = t;
   // A name being typed stretches the ring, and a new colour closes the wings and opens them again.
   const h = clamp(Rj.h * 0.24, 46, 120), want = (max(5, me.name.length) * 0.44 + 1.5) * h; me.long = me.long && !calm && abs(want - me.long) > 0.3 ? me.long + (want - me.long) * (1 - Math.exp(-dt * 9)) : want;
