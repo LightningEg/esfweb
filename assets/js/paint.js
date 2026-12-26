@@ -1,6 +1,7 @@
 // The paint box: flat colour, an ink line around it, and the shapes the whole site is painted with.
 // Everything draws on an ordinary 2D canvas, so it looks the same on every phone.
 import { SHAPES } from './emblem.js';
+import { BODY as PARTS } from './body.js';
 export const RED = '#B8331F', BLUE = '#14307F', TEAL = '#1C9C93', GOLD = '#F3B43F', CREAM = '#FBF0DA', INK = '#1A0F0C';
 const { PI, sin, cos, min, max, ceil } = Math, TAU = PI * 2;
 export const clamp = (v, a = 0, b = 1) => min(b, max(a, v)), lerp = (a, b, k) => a + (b - a) * k;
@@ -28,9 +29,9 @@ export function sun(c, x, y, r, spin = 0, line = r * 0.09) {
 }
 
 /* ---------- the scarab ---------- */
-const RIGHT = [39, 38, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 14, 27, 26, 25, 24, 23, 22, 21, 20, 16, 15, 18, 19], LEFT = [57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 46, 49, 50, 51, 52, 53, 54, 55, 56, 44, 45, 48, 47], BODY_ = [17, 43, 6, 9, 11, 12, 41, 42, 13, 40, 4, 2, 5, 10, 3, 7, 8, 69, 71, 70, 72, 73];
+const RIGHT = [39, 38, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 14, 27, 26, 25, 24, 23, 22, 21, 20, 16, 15, 18, 19], LEFT = [57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 46, 49, 50, 51, 52, 53, 54, 55, 56, 44, 45, 48, 47];
 let paths = null; const path = (i) => (paths || (paths = SHAPES.map((d) => new Path2D(d))))[i];
-const LIGHT = new Set([5, 10, 70, 73, 17, 43, 4, 2]);
+let parts = null;
 // A feather's place in the fan, 0 at the bottom and 1 at the top, and the angle it folds away by.
 const FAN = (() => { const long = 13, m = new Map(); for (const [set, side] of [[RIGHT, 1], [LEFT, -1]]) set.forEach((i, j) => { const inner = j >= long && j < 23, low = j >= 23, u = low ? 0 : inner ? (j - long) / 9 : j / (long - 1), up = lerp(0.62, -1.36, u); m.set(i, { side, u, turn: side * (1.78 - up) * 0.94, k: low ? j - 23 : inner ? 9 - (j - long) : j }); }); return m; })();
 // The four colours of the feathers. A person's scarab swaps in their own two.
@@ -43,7 +44,8 @@ export function scarab(c, { x, y, size, open = 1, feathers = FEATHERS, shell = B
     const f = FAN.get(i), k = back(clamp(open * 1.75 - f.u * 0.75)); if (open < 1 && k <= 0) continue; const a = f.turn * (1 - k) - f.side * (lift ? lift(f.u) : 0), px = f.side > 0 ? 628 : 338;
     c.save(); c.translate(px, 520); c.rotate(a); const z = 0.72 + 0.28 * min(1, k); c.scale(z, z); c.translate(-px, -520); one(i, feathers[f.k % 4]); c.restore();
   }
-  for (const i of BODY_) one(i, i === 72 ? shell : LIGHT.has(i) ? feathers[0] : i === 7 || i === 8 ? shell : feathers[3]);
+  for (const i of [17, 43]) one(i, feathers[0]); parts ||= PARTS.map(([d, dye]) => [new Path2D(d), dye]);
+  for (const [p, dye] of parts) { if (dye !== 'ink') c.stroke(p); c.fillStyle = dye === 'ink' ? INK : dye === 'shell' ? shell : feathers[dye]; c.fill(p); }
   c.restore(); if (disc) sun(c, x, y + (165 - 500) * s + drop, 165 * s, spin, line * s);
 }
 
