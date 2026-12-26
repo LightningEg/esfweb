@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-26
+- The library's article on picking a small tool now works through one example: why you can't build Notion, why you can build a tracker for your own goals, and what its first version leaves out. The tutor example is gone, and the list of pairs is full width again: the colour picker's columns had squeezed it into slivers.
 - "Next puzzle" leads to a page of its own: Finance, Software and Personal, each a band of cloth with its unsolved problems as puzzle pieces and an empty place for the next one. The tax tracker moved there from the card. "Not solved yet" moved there too, so there is one list.
 - In Align's story, a name under or over a tile now sits on its middle, whatever its length. On a short phone the three tiles are a little smaller, so their names no longer cover the next one.
 
