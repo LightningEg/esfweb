@@ -4,11 +4,9 @@ import { sheet } from './paint.js';
 import { ledger } from './ledger.js';
 import { affirm } from './affirm.js';
 import { puzzle } from './puzzle.js';
-import { filing } from './filing.js';
-export const SHOWS = { lightning: ledger, align: affirm, puzzle: (calm, o) => (o?.full ? filing(calm) : puzzle(calm)) };
+import { room } from './opened.js';
+export const SHOWS = { lightning: ledger, align: affirm, puzzle };
 const $ = (s, r) => r.querySelector(s), $$ = (s, r) => [...r.querySelectorAll(s)];
-// The empty part of a card or an opened tool, where its picture goes.
-const room = (box) => { const r = $('.room', box); let x = 0, y = 0; for (let e = r; e && e !== box; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } return { x, y, w: r.offsetWidth, h: r.offsetHeight }; };
 
 export function deck(list, nav, calm) {
   const cards = $$('.tool', list).map((box) => { const show = SHOWS[box.dataset.show](calm), canvas = $('canvas', box); show.rest(); return { box, show, canvas, paper: sheet(canvas), R: null, dirty: true }; });
@@ -31,18 +29,7 @@ export function deck(list, nav, calm) {
     if (best !== at) { at = best; dots.forEach((d, i) => { if (i === at) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); }); }
   }
   for (const k of cards) if (k.show.touch) { k.box.addEventListener('pointerenter', () => k.show.touch(true)); k.box.addEventListener('pointerleave', () => k.show.touch(false)); k.box.addEventListener('focusin', () => k.show.touch(true)); k.box.addEventListener('focusout', () => k.show.touch(false)); }
-  // Pressing the puzzle puts its last piece in first, so a phone sees it too, and then opens what it leads to.
-  for (const k of cards) if (k.show.touch) $('.btn', k.box).addEventListener('click', (e) => { const next = e.currentTarget.popoverTargetElement; if (calm || !next) return; e.preventDefault(); k.show.finish(); k.show.touch(true); setTimeout(() => { if (!next.matches(':popover-open')) next.showPopover({ source: e.target }); k.show.touch(false); }, 850); });
+  // Pressing the puzzle puts its last piece in first, so a phone sees it too, and then goes to the page it leads to.
+  for (const k of cards) if (k.show.touch) { const go = $('.btn', k.box); go.addEventListener('click', (e) => { if (calm || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); k.show.finish(); k.show.touch(true); setTimeout(() => { location.href = go.href; k.show.touch(false); }, 850); }); }
   return { cards, measure, to, frame, warm };
-}
-
-// A tool opened to the whole screen. The card grows into it, and the scene starts from the beginning.
-export function opened(box, calm, wire) {
-  const canvas = $('canvas', box), paper = sheet(canvas); let show = null, on = false, last = 0, R = null, grown = 0, painted = false; const size = () => { R = room(box); };
-  const frame = (now) => { if (!on) return; requestAnimationFrame(frame); if (R.h < 40) return size(); const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016; last = now; if (document.hidden) return; if (now < grown && painted) return; if (painted) show.move(dt); painted = true; const [W, H] = paper.size(); show.draw(paper.c, W, H, R); };
-  box.addEventListener('beforetoggle', (e) => { if (e.newState !== 'open') return; const from = document.querySelector(`.tool[data-show=${box.dataset.show}]`)?.getBoundingClientRect(); if (from) for (const [k, v] of [['t', from.top], ['l', from.left], ['r', innerWidth - from.right], ['b', innerHeight - from.bottom]]) box.style.setProperty('--' + k + '0', Math.max(0, v) + 'px'); });
-  box.addEventListener('toggle', (e) => { on = e.newState === 'open'; if (!on) return; if (!show) { show = SHOWS[box.dataset.show](calm, { full: true }); wire(show, box); } size(); show.begin(); last = 0; painted = false; grown = calm ? 0 : performance.now() + 460; // it starts to move once it has finished growing
-    requestAnimationFrame(frame); });
-  addEventListener('resize', () => { if (on) size(); });
-  return { get show() { return show; } };
 }

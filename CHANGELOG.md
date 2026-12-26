@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-26
+- "Next puzzle" leads to a page of its own: Finance, Software and Personal, each a band of cloth with its unsolved problems as puzzle pieces and an empty place for the next one. The tax tracker moved there from the card. "Not solved yet" moved there too, so there is one list.
 - In Align's story, a name under or over a tile now sits on its middle, whatever its length. On a short phone the three tiles are a little smaller, so their names no longer cover the next one.
 
 ## 2026-12-25

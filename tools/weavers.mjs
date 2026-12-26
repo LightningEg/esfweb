@@ -40,7 +40,7 @@ const under = (html, up) => html.replace(/<footer>[^]*?<\/footer>/, () => foot(u
 save('index.html', under(home, ''));
 // These are written by hand; only the account button in their top bar is filled in here.
 const GUIDES = ['pick-something-small'];
-for (const file of ['library/index.html', 'lightning/index.html', ...GUIDES.map((g) => `library/${g}/index.html`)]) { const up = '../'.repeat(file.split('/').length - 1); save(file, under(readFileSync(new URL(file, root), 'utf8').replace(/(<!-- enter -->)[^]*?(<!-- \/enter -->)/, (_, x, y) => x + enter(up) + y), up)); }
+for (const file of ['library/index.html', 'puzzles/index.html', 'lightning/index.html', ...GUIDES.map((g) => `library/${g}/index.html`)]) { const up = '../'.repeat(file.split('/').length - 1); save(file, under(readFileSync(new URL(file, root), 'utf8').replace(/(<!-- enter -->)[^]*?(<!-- \/enter -->)/, (_, x, y) => x + enter(up) + y), up)); }
 
 const SHARE = 'A painted scarab under a sun, beside the words: Solve it once, for everyone.';
 const page = (up, { title, desc, url, image, alt = SHARE, robots = '', data = null, style = '', body, script = '' }) => `<!doctype html>

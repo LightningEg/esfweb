@@ -2,12 +2,13 @@
 // how far the page has gone, so they follow the finger both ways, and a sun rolls down through all of them.
 import { first, firstSun, rise, person, seatSun, ripple, door, wings } from './wall.js';
 import { sheet, fine, sun, type, clamp, lerp, span } from './paint.js';
-import { deck, opened } from './deck.js';
+import { deck, SHOWS } from './deck.js';
+import { opened } from './opened.js';
 import { TRY } from './people.js';
 import { START, isPair, swatches } from './colours.js';
 import { looms } from './loom.js';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, REPO = 'LightningEg/esfweb', root = document.documentElement;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, root = document.documentElement;
 
 /* ---------- the pictures ---------- */
 const BAR = 56, { min, max, abs, floor, PI } = Math, [top, promises, tools, join] = ['#top', '#promises', '#tools', '#join'].map((q) => $(q)), rows = $$('.four li');
@@ -68,33 +69,19 @@ function frame(now) {
 
 /* ---------- a tool, opened ---------- */
 // Lightning: three steps that go round by themselves until someone picks one.
-opened($('#open-lightning'), calm, (show, box) => {
+opened($('#open-lightning'), calm, SHOWS.lightning, (show, box) => {
   const beats = $$('.beats li', box), steps = $$('.steps button', box); steps.forEach((b, i) => b.addEventListener('click', () => show.go(i)));
   show.tell((n) => { beats.forEach((e, i) => e.classList.toggle('now', i === n)); steps.forEach((b, i) => b.setAttribute('aria-pressed', String(i === n))); });
 });
 // Align: one light, from an excuse to the line you wrote.
-opened($('#open-align'), calm, (show, box) => { show.tell((line) => { $('.ask', box).textContent = line; }); $('#tap').addEventListener('click', () => show.next()); });
-
-// The next puzzle: a company's steps are pieces, and you can put them in and take them out.
-opened($('#open-next'), calm, (show, box) => {
-  const firms = $$('.firms button', box), bits = $$('.bits button', box); let who = 1; const tell = () => { firms.forEach((b, i) => b.setAttribute('aria-pressed', String(i === who))); bits.forEach((b, i) => b.setAttribute('aria-pressed', String(show.has(who, i)))); };
-  firms.forEach((b, i) => b.addEventListener('click', () => { who = i; show.pick(i); tell(); })); bits.forEach((b, i) => b.addEventListener('click', () => { show.turn(who, i); tell(); })); show.pick(who); tell();
-});
+opened($('#open-align'), calm, SHOWS.align, (show, box) => { show.tell((line) => { $('.ask', box).textContent = line; }); $('#tap').addEventListener('click', () => show.next()); });
 
 /* ---------- try your name on ---------- */
 const input = $('#me'), who = TRY.get(); let colour = isPair(who.colour) ? who.colour : START, dye = 1; me.colour = colour; if (who.name) { input.value = who.name; me.name = who.name; }
 input.addEventListener('input', () => { const v = input.value.trim(); me.name = v || 'Your name'; TRY.set({ name: v, colour }); });
 $('#pick').innerHTML = swatches('Your two colours', colour); $$('#pick [data-colour]').forEach((b) => b.addEventListener('click', () => { colour = b.dataset.colour; dye = 0; $$('#pick [data-colour]').forEach((o) => o.setAttribute('aria-pressed', String(o === b))); TRY.set({ name: input.value.trim(), colour }); }));
 
-/* ---------- problems nobody has solved yet ---------- */
-// Problems people sent in. One appears here once we give its issue the "help wanted" label.
-async function openProblems() {
-  try { const k = 'esf-open', old = JSON.parse(localStorage.getItem(k) || 'null'); if (old && Date.now() - old.at < 6e5) return old.items;
-    const r = await fetch(`https://api.github.com/repos/${REPO}/issues?state=open&labels=help%20wanted&per_page=20`); if (!r.ok) return old ? old.items : [];
-    const items = (await r.json()).filter((i) => !i.pull_request).map((i) => ({ text: String(i.title).slice(0, 70), url: `https://github.com/${REPO}/issues/${Number(i.number)}` })); localStorage.setItem(k, JSON.stringify({ at: Date.now(), items })); return items;
-  } catch { return []; }
-}
-openProblems().then((items) => { $('#open').append(...items.map((i) => el('li', {}, el('p', { textContent: i.text }), el('a', { textContent: 'Take this one', href: i.url })))); $('#unsolved').hidden = !items.length; });
+/* ---------- links into the page ---------- */
 const hash = () => {
   if (location.hash === '#library') return location.replace('library/'); // where the library used to open
   const how = $('#how'); if (location.hash === '#how' && how.showPopover && !how.matches(':popover-open')) how.showPopover();
