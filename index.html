@@ -13,7 +13,7 @@
 <link rel="preload" href="assets/fonts/marcellus-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/alexandria-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/painted.css">
-<link rel="modulepreload" href="assets/js/home.js"><link rel="modulepreload" href="assets/js/wall.js"><link rel="modulepreload" href="assets/js/paint.js"><link rel="modulepreload" href="assets/js/emblem.js"><link rel="modulepreload" href="assets/js/colours.js"><link rel="modulepreload" href="assets/js/deck.js"><link rel="modulepreload" href="assets/js/ledger.js"><link rel="modulepreload" href="assets/js/ribbon.js"><link rel="modulepreload" href="assets/js/affirm.js"><link rel="modulepreload" href="assets/js/puzzle.js"><link rel="modulepreload" href="assets/js/opened.js"><link rel="modulepreload" href="assets/js/people.js"><link rel="modulepreload" href="assets/js/door.js">
+<link rel="modulepreload" href="assets/js/home.js"><link rel="modulepreload" href="assets/js/wall.js"><link rel="modulepreload" href="assets/js/together.js"><link rel="modulepreload" href="assets/js/paint.js"><link rel="modulepreload" href="assets/js/emblem.js"><link rel="modulepreload" href="assets/js/colours.js"><link rel="modulepreload" href="assets/js/deck.js"><link rel="modulepreload" href="assets/js/ledger.js"><link rel="modulepreload" href="assets/js/ribbon.js"><link rel="modulepreload" href="assets/js/affirm.js"><link rel="modulepreload" href="assets/js/puzzle.js"><link rel="modulepreload" href="assets/js/opened.js"><link rel="modulepreload" href="assets/js/people.js"><link rel="modulepreload" href="assets/js/door.js">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://egyptiansocialfabric.com/#org","name":"Egyptian Social Fabric","alternateName":["ESF","النسيج الاجتماعي المصري"],"url":"https://egyptiansocialfabric.com/","logo":"https://egyptiansocialfabric.com/assets/img/favicon-512.png","description":"A small table for young builders in Egypt, making the tools everyday life here needs.","email":"hello@egyptiansocialfabric.com"},{"@type":"WebSite","@id":"https://egyptiansocialfabric.com/#site","name":"Egyptian Social Fabric","alternateName":["ESF","النسيج الاجتماعي المصري"],"url":"https://egyptiansocialfabric.com/","publisher":{"@id":"https://egyptiansocialfabric.com/#org"}}]}</script>
 <noscript><style>.need,.scene .room{display:none!important}.scene .in,.tool{min-height:0!important}#tools{background:var(--teal)!important}#tools .in{padding-top:26px!important}</style></noscript>
 </head>
@@ -55,11 +55,18 @@
 <button type="button" class="btn" popovertarget="open-align">Open Align</button></li>
 <li class="tool next" id="next" data-show="puzzle"><canvas class="need" aria-hidden="true"></canvas>
 <h3 data-name="Next puzzle">Next puzzle</h3>
-<p>Everyday problems nobody has solved yet. Pick one and build it.</p><div class="room"></div>
+<p>Everyday problems nobody has solved yet. Pick one and we’ll work on it with you.</p><div class="room"></div>
 <a class="btn" href="puzzles/">See the puzzles</a></li>
 </ul>
 <div class="dots need" id="dots" role="group" aria-label="Go to a card" hidden></div>
 <a class="btn quiet more" href="library/">See the whole library</a>
+</div></section>
+
+<section class="scene" id="together" aria-labelledby="t"><canvas class="need" aria-hidden="true"></canvas><div class="in">
+<div class="room"></div>
+<div class="say"><h2 id="t">Bring it in. <br>We’ll work on it together. <span lang="ar" dir="rtl">هاته ونشتغل عليه سوا</span></h2>
+<p>You can build it alone, but you don’t have to work on it alone. On Discord, people think with you about how to polish it, build it or market it. We can even help you publish it on Google Play.</p>
+<div class="acts"><a class="btn" href="https://discord.gg/fukkUs263W">Bring it to Discord</a></div></div>
 </div></section>
 
 <div class="loom back" aria-hidden="true"><i></i></div>
@@ -67,7 +74,7 @@
 <div class="room"></div>
 <div class="say"><!-- invite -->
 <h2 id="j">Your name goes here.</h2>
-<p>Try on a name and two colours. Create an account and we’ll keep them for you.</p>
+<p>It goes on what you finish. Try it on in two colours, and create an account to keep them.</p>
 <!-- /invite -->
 <div class="try need"><label for="me">Try it on</label><input id="me" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Your name"><div id="pick"></div></div>
 <!-- seat --><div class="acts"><a class="btn" href="me/" data-door><span class="new">Create account</span><span class="mine">Your page</span></a><button type="button" class="btn quiet" popovertarget="how">How it works</button></div><p class="have new">Already have one? <a href="me/" data-door>Sign in</a></p><!-- /seat --></div>
@@ -89,6 +96,7 @@
 
 <div class="card" id="how" popover role="dialog" aria-labelledby="hh"><button type="button" class="shut" popovertarget="how" popovertargetaction="hide" aria-label="Close"></button>
 <h2 id="hh">How a tool gets made</h2>
+<p class="alone">One person can do all five. You don’t have to do them alone.</p>
 <ol class="made">
 <li><b>Observe a routine. <span lang="ar" dir="rtl">لاحظ روتين</span></b> Every month, someone in your building collects the maintenance money and loses track of who paid.</li>
 <li><b>Find the system. <span lang="ar" dir="rtl">لاقي النظام</span></b> It’s the same loop every time: a list of flats, one amount, paid or not.</li>
@@ -100,9 +108,9 @@
 <p>One test: would it work on day one, with only you on it and nothing else connected to it?</p>
 <dl><div><dt>Worth it <span lang="ar" dir="rtl">يستاهل</span></dt><dd>Something made for exactly how you live, like a planner that works the way you do.</dd></div><div><dt>Not worth it <span lang="ar" dir="rtl">ما يستاهلش</span></dt><dd>Facebook is no use until everyone’s on it. Notion has to suit every team and connect to the apps they use.</dd></div></dl>
 <p>Not sure about yours? <a href="library/pick-something-small/">Pick something small enough to finish</a>.</p>
-<h3 id="bring">Bring your piece</h3>
-<p>A problem you have, or something you’re good at. Say it in one line and we’ll take it from there.</p>
-<div class="acts"><a class="btn" href="https://discord.gg/fukkUs263W">Tell us on Discord</a><a class="btn quiet" href="mailto:weavers@egyptiansocialfabric.com">Email the weavers</a><a class="btn quiet" href="https://github.com/LightningEg/esfweb/issues/new?template=problem.yml">Send it on GitHub</a></div>
+<h3 id="bring">Bring it in</h3>
+<p>An idea, a half-built tool, or something you’re good at. People on Discord will think with you about how to polish it, build it or market it. We can even help you publish it on Google Play.</p>
+<div class="acts"><a class="btn" href="https://discord.gg/fukkUs263W">Bring it to Discord</a><a class="btn quiet" href="mailto:weavers@egyptiansocialfabric.com">Email the weavers</a><a class="btn quiet" href="https://github.com/LightningEg/esfweb/issues/new?template=problem.yml">Send it on GitHub</a></div>
 <p>No idea yet? <a href="puzzles/">Pick a puzzle</a> nobody has solved.</p>
 </div>
 

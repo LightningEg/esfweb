@@ -31,7 +31,7 @@ const enter = (up) => (accounts.open ? `<a class="enter" href="${up}me/" aria-ha
 const fillIn = (name, html) => { home = home.replace(new RegExp(`(<!-- ${name} -->)[^]*?(<!-- /${name} -->)`), (_, x, y) => x + html + y); };
 fillIn('enter', enter(''));
 fillIn('invite', accounts.open
-  ? '\n<h2 id="j">Your name goes here.</h2>\n<p>Try on a name and two colours. Create an account and we’ll keep them for you.</p>\n'
+  ? '\n<h2 id="j">Your name goes here.</h2>\n<p>It goes on what you finish. Try it on in two colours, and create an account to keep them.</p>\n'
   : '\n<h2 id="j">Your name goes here.</h2>\n<p>Finish one thing people can use, and it’s signed in your name and your colour.</p>\n');
 fillIn('seat', accounts.open
   ? `<div class="acts"><a class="btn" href="me/" data-door>${either}</a><button type="button" class="btn quiet" popovertarget="how">How it works</button></div><p class="have new">Already have one? <a href="me/" data-door>Sign in</a></p>`
@@ -73,7 +73,7 @@ save('weavers/index.html', page('../', { title: 'The weavers, Egyptian Social Fa
 <ul class="faces" id="list"></ul>
 <p class="none" id="none" role="status" hidden>No one here yet. The first could be you.</p><noscript><p class="none">This page needs JavaScript to show the people who chose to be here.</p></noscript></div>
 <article id="one" hidden></article>
-<section class="join"><h2>Your name goes here.</h2><p>Finish one thing people can use, and it’s signed in your name and your two colours, with your LinkedIn next to it.</p><div class="acts"><a class="btn" href="${accounts.open ? '../me/' : ASK}"${accounts.open ? ' data-door' : ''}>${accounts.open ? either : 'Take a seat'}</a><a class="btn quiet" id="meet" href="./" hidden>Meet the weavers</a></div><p class="by">Questions about joining? <a href="mailto:weavers@egyptiansocialfabric.com">weavers@egyptiansocialfabric.com</a></p></section>
+<section class="join"><h2>Your name goes here.</h2><p>Finish one thing people can use, alone or with others, and it’s signed in your name and your two colours, with your LinkedIn next to it.</p><div class="acts"><a class="btn" href="${accounts.open ? '../me/' : ASK}"${accounts.open ? ' data-door' : ''}>${accounts.open ? either : 'Take a seat'}</a><a class="btn quiet" id="meet" href="./" hidden>Meet the weavers</a></div><p class="by">Questions about joining? <a href="mailto:weavers@egyptiansocialfabric.com">weavers@egyptiansocialfabric.com</a></p></section>
 </main>` }));
 for (const [slug, p] of Object.entries({ privacy, terms })) save(`${slug}/index.html`, page('../', { title: `${p.title}, Egyptian Social Fabric`, desc: p.desc, url: `${SITE}${slug}/`, image: SITE + 'assets/img/share.jpg', body: `<main class="legal">
 <header><h1>${p.title} <span lang="ar" dir="rtl">${p.arabic}</span></h1><p>Last updated <time datetime="${UPDATED}">${UPDATED}</time>. The short version:</p></header>
