@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-26
+- In Align's story, a name under or over a tile now sits on its middle, whatever its length. On a short phone the three tiles are a little smaller, so their names no longer cover the next one.
+
 ## 2026-12-25
 - The last of the old procedure is gone: the Guest, Weaver and Keeper seats leave "How a tool gets made", and the library's article no longer asks for five people, a table or four weeks. Accounts and the weavers' pages are unchanged.
 - "How a tool gets made" is five steps one person can take alone: observe a routine, find the system, architect it, design it, develop it. One building's maintenance money runs through all five. Under them, one test for what is worth building yourself, with a link to the library's article, which links back.

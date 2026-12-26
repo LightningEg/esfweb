@@ -121,6 +121,7 @@ a{color:inherit}
 [dir=rtl] .ask h1{line-height:1.05;font-size:clamp(44px,6.4vw,104px)}
 [dir=rtl] .says q b{line-height:1.45}
 [dir=rtl] #labels>*{left:auto;right:0}
+#labels>.mid{translate:-50% 0;text-align:center}[dir=rtl] #labels>.mid{translate:50% 0}
 /* What it answers, over the story */
 button.lnk{border:0;background:none;color:inherit;font:600 1em var(--f);text-decoration:underline;cursor:pointer}
 #answers{width:min(620px,100vw);max-width:none;height:100vh;height:100dvh;max-height:none;margin:0 0 0 auto;border:0;padding:24px max(20px,4vw) 40px;background:#141414;color:var(--ink);overflow-y:auto;overscroll-behavior:contain}#answers::backdrop{background:#000a}
