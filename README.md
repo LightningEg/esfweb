@@ -41,6 +41,7 @@ Then open http://localhost:8000. Opening the files directly will not work, becau
 | `assets/js/weavers.js`, `assets/css/people.css` | The wall of weavers, one person's page, and the search |
 | `assets/js/live.js`, `assets/js/credit.js` | Reads the weavers who listed themselves, and puts their names on what they solved |
 | `assets/js/tools.js` | The tools a person can have worked on |
+| `assets/js/samsung.js`, `assets/fonts/esf-lockup.woff2` | Only in Samsung Internet: the logos and words that sit on a painted scene are painted too, and our logo in the bar is written as letters, so it changes with the words beside it |
 | `assets/js/portrait.js` | One person's scarab in their two colours, on the weavers' and account pages |
 | `assets/js/stage.js` | Runs a drawing only while it can be seen |
 | `assets/js/colours.js` | The twelve ready pairs of colours, and whether two colours read well together |
@@ -132,7 +133,7 @@ To test the rules, on an empty local Postgres: `psql -v ON_ERROR_STOP=1 -f supab
 - Every person has two colours, a main one and an accent, and they pick them. If the two are hard to read together we say so and offer a nearer shade; we never change them.
 - Colour belongs to the person. Don't use it for the kind of work.
 - Arabic is never smaller than the English beside it.
-- Every page says `color-scheme: only light dark`, so a phone's own dark mode leaves the colours alone.
+- Every page says `color-scheme: only light dark`, so Chrome's own dark mode leaves the colours alone. Samsung Internet's ignores it. It recolours text, boxes and pictures but not canvases, so `samsung.js` paints on a canvas whatever sits on one.
 - The page must read fully without JavaScript, on a very short screen, and with reduced motion.
 - The site shows only problems the tools really solve and people who really worked on them.
 - Write every change in `CHANGELOG.md`. Dates are yyyy-mm-dd.

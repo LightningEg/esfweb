@@ -46,3 +46,4 @@ async function wings() {
 export function show() { if (!door) build(); const known = root.classList.contains('known'); door.querySelector('h2').textContent = known ? 'You’re in.' : 'Take your seat.'; door.showPopover(); client().catch(() => {}); }
 // Every link that leads in opens the door here. Without scripts, or on an old browser, it goes to the account page instead.
 if ('popover' in HTMLElement.prototype) document.addEventListener('click', (e) => { const a = e.target.closest('a.enter,a[data-door]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || (!a.matches('.enter') && root.classList.contains('known'))) return; e.preventDefault(); show(); });
+if (/SamsungBrowser/.test(navigator.userAgent)) import('./samsung.js');

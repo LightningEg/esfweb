@@ -7,8 +7,10 @@
 @font-face{font-family:Manrope;src:url(../fonts/manrope-latin.woff2) format("woff2");font-weight:200 800;font-display:swap}
 @font-face{font-family:Handjet;src:url(../fonts/handjet-latin.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0-2FF,U+2000-206F}
 @view-transition{navigation:auto}
-/* "only light dark" keeps a phone's own dark mode from repainting the site. The colours are the same either way. */
+/* "only light dark" keeps Chrome's own dark mode from repainting the site. The colours are the same either way.
+   Samsung Internet's repaints it all the same: assets/js/samsung.js keeps the logos and the words on pictures readable there. */
 :root{color-scheme:light dark;color-scheme:only light dark;--red:#B8331F;--blue:#14307F;--teal:#1C9C93;--gold:#F3B43F;--cream:#FBF0DA;--ink:#1A0F0C;--green:#0F7F6C;--gut:max(4vw,20px);--cut:Marcellus,"Reem Kufi",Georgia,serif;--t:var(--cream)}
+@media(prefers-color-scheme:dark){:root{color-scheme:only light dark}}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}html{scroll-behavior:smooth;scrollbar-color:var(--gold) var(--ink);background:var(--red)}
 body{margin:0;color:var(--cream);font:500 17px/1.5 Alexandria,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}img,canvas{display:block}a{color:inherit}button{font:inherit;color:inherit}
@@ -23,10 +25,11 @@ input{width:100%;height:50px;border:0;border-radius:0;padding:0 14px;background:
 @media(max-width:400px){.bar img{height:17px}.bar nav{gap:16px}}@media(max-width:350px){.bar{gap:8px}.bar img{height:14.5px}.bar nav{gap:12px;font-size:14.5px}}
 /* The account, in the bar: a person with a plus, or only the person once you're signed in. */
 .unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.bar nav{align-items:center}.bar .enter{position:relative;display:grid;place-items:center;width:40px;height:40px;padding:0;background:var(--t);color:var(--red);transition:background .35s,color .35s}.enter::after{content:'';position:absolute;inset:-4px}.known .bar .enter{background:var(--mt,var(--cream));color:var(--mg,var(--red))}.enter svg{width:26px;height:26px;fill:currentColor}.enter .new{fill:none;stroke:currentColor;stroke-width:2.6}.ink .bar .enter{background:var(--ink);color:var(--cream)}.enter .mine,.btn .mine,.known .new{display:none}.known :is(.enter,.btn) .mine{display:inline}.have{font-size:16px}.have a{font-weight:600}
-@media(max-width:440px){.bar:has(.enter){gap:8px}.bar:has(.enter) nav{gap:12px}.bar:has(.enter) a:first-child img{height:16px}.bar .enter{width:38px}}@media(max-width:385px){.bar:has(.enter) a:first-child img{width:30px;height:26px;object-fit:cover;object-position:left}.bar:has(.enter) nav{gap:16px}}
+@media(max-width:440px){.bar:has(.enter){gap:8px}.bar:has(.enter) nav{gap:12px}.bar:has(.enter) a:first-child img{height:16px}.bar .enter{width:38px}}@media(max-width:385px){.bar:has(.enter) a:first-child img{width:33px;height:26px;object-fit:cover;object-position:left}.bar:has(.enter) nav{gap:16px}}
 
 /* The four scenes. An ordinary page: each one is as tall as the screen, and its picture is painted inside it, so it moves with the scroll. */
 .bar{position:sticky;top:0;z-index:3;transition:background .35s,color .35s}.ink .bar{background:var(--teal);color:var(--ink)}.ink .bar img{filter:invert(1) sepia(.4) brightness(.35)}
+.lockup{color:#fff;font:400 26px/1 "ESF Lockup";white-space:nowrap;transition:color .4s}:is(.ink,.own) .lockup{color:#000}
 .scene{position:relative;scroll-margin-top:56px;background:var(--red);color:var(--t);overflow:clip}.scene>canvas{position:absolute;inset:0;width:100%;height:100%}.scene .in{position:relative;z-index:2;display:flex;flex-direction:column;gap:14px;min-height:calc(100svh - 56px);padding:6px var(--gut) 20px}.scene .room{flex:1;min-height:min(44svh,260px)}
 /* The sun rolls off both sides of the page. Clipping it here keeps a phone from zooming out to fit it. */
 main{position:relative;overflow-x:clip}#sun{position:absolute;left:0;top:0;z-index:1;pointer-events:none;will-change:transform}
