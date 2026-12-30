@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30
+- Our logo shows whole in the bar on narrow phones. Its right edge was cut off.
+- In Samsung Internet's dark mode, which recolours pages whatever they ask for, Lightning's logo and the words on its card keep their own colours, and our logo in the bar changes with the words beside it.
+
 ## 2026-12-26
 - The homepage shows what people do together. Between the tools and your name, four hands bring your tool and the help it gets, polishing, building and marketing, into one puzzle, with one way in: Discord. We can also help publish it on Google Play. Lines that spoke only to a lone builder, or sounded as if we build it for you, now say you can work on it with others.
 - The library's article on picking a small tool now works through one example: why you can't build Notion, why you can build a tracker for your own goals, and what its first version leaves out. The tutor example is gone, and the list of pairs is full width again: the colour picker's columns had squeezed it into slivers.
