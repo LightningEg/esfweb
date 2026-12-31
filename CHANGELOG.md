@@ -3,7 +3,10 @@
 ## 2026-12-31
 - Joining is one button now: an email to the weavers. "Your name goes here", trying a name on in two colours, "Create account" and "How it works" leave the end of the homepage, and the weavers' page asks the same way. Signing in stays behind the person in the bar.
 - The site no longer keeps a name and colour you tried on, and clears the one it kept. The privacy notice says so.
-- Every weaver has a gate of their own, like a temple door: a painted cornice, a winged sun that opens in their two colours, their name, how many problems they solved and the first three in plain words. Before, the list said only a name and a kind of work.
+- Every weaver has a gate of their own, like a temple door: a painted cornice, a winged sun that opens in their two colours, their name, what they do, the tools we say they worked on, and two or three lines they write themselves. Before, the list said only a name and a kind of work.
+- Each kind of work has an icon, on the gates, a weaver's own page, the filters and the account page.
+- "About you" is two or three lines now, up to 100 letters. A weaver who hasn't written theirs sees a reminder on their own gate that nobody else sees.
+- A weaver's page no longer counts the problems they solved. It still lists them.
 - The weavers come first on their page. The search and the filters wait until there are more than six people to look through.
 
 ## 2026-12-30

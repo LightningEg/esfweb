@@ -2,7 +2,7 @@
 // Run `node tools/weavers.mjs` after editing the data, or with --check to see whether the pages are current.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { PAIRS, START, pair, swatches } from '../assets/js/colours.js';
-import { CRAFTS, FIRST } from '../assets/js/crafts.js';
+import { CRAFTS, FIRST, icon } from '../assets/js/crafts.js';
 import { privacy, terms } from './legal.mjs';
 const root = new URL('../', import.meta.url), SITE = 'https://egyptiansocialfabric.com/', ASK = 'https://discord.gg/fukkUs263W', MAIL = 'weavers@egyptiansocialfabric.com', NAMES = Object.values(CRAFTS).map((c) => c.name);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`), check = process.argv.includes('--check'), stale = [];
@@ -62,7 +62,7 @@ save('weavers/index.html', page('../', { title: 'The weavers, Egyptian Social Fa
 <div id="all"><header class="find"><h1>The weavers <span lang="ar" dir="rtl">النسّاجين</span></h1>
 <!-- Finding someone starts to help once there are more than six: weavers.js shows these then. -->
 <input id="me" hidden type="search" aria-label="Find a weaver" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Who designed Lightning?">
-<div class="crafts" hidden role="group" aria-label="Show people by what they do">${NAMES.map((c, i) => `<button type="button" data-craft="${key(c)}" aria-pressed="false"${i < FIRST ? '' : ' hidden'}>${c}</button>`).join('')}<button type="button" class="more" id="more" aria-expanded="false">More</button></div>
+<div class="crafts" hidden role="group" aria-label="Show people by what they do">${NAMES.map((c, i) => `<button type="button" data-craft="${key(c)}" aria-pressed="false"${i < FIRST ? '' : ' hidden'}>${icon(c)}${c}</button>`).join('')}<button type="button" class="more" id="more" aria-expanded="false">More</button></div>
 <div class="found" id="found" role="status" hidden><p></p><div class="acts"></div></div></header>
 <ul class="faces" id="list"></ul>
 <p class="none" id="none" role="status" hidden>No one here yet. The first could be you.</p><noscript><p class="none">This page needs JavaScript to show the people who chose to be here.</p></noscript></div>
@@ -87,7 +87,7 @@ save('me/index.html', page('../', { title: 'Your page, Egyptian Social Fabric', 
 <form id="mine"><label>Name<input name="name" minlength="2" maxlength="40" autocomplete="name" required></label>
 <div class="dyes"><p><b>Your two colours</b></p>${swatches('Your two colours', PAIRS[0][1])}<details class="own"><summary>Use my own</summary><div class="hex">${[['main', 'Main', 0], ['accent', 'Accent', 1]].map(([n, t, i]) => `<label>${t}<span><i id="${n}-dot"></i><input name="${n}" value="${PAIRS[0][1].split(' ')[i]}" maxlength="9" autocapitalize="characters" autocomplete="off" spellcheck="false"></span></label>`).join('')}</div></details><div class="warn" id="warn" role="status" hidden><p></p><button type="button"></button></div></div>
 <div><p><b>What you do</b>, up to three</p><p class="hint weaver">People search by these.</p><div class="crafts" id="crafts" role="group" aria-label="What you do, up to three"></div></div>
-<label class="weaver">About you<textarea name="background" rows="3" maxlength="160" placeholder="What do you build, and what problem do you care about?"></textarea><small id="left"></small></label>
+<label class="weaver">About you, in two or three lines<textarea name="background" rows="3" maxlength="100" placeholder="What do you build, and what problem do you care about?"></textarea><small id="left"></small></label>
 <label class="weaver">LinkedIn<input name="linkedin" maxlength="300" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Paste your profile link"></label>
 <label class="weaver">GitHub<input name="github" maxlength="80" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Your user name, if you have one"></label>
 <div class="given" id="given" hidden><p>What you worked on, given by ESF</p><ul></ul></div>

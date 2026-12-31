@@ -1,7 +1,7 @@
 // The weavers' page: everyone who chose to be shown, each in their own two colours. An address ending in ?their-name opens one person.
 import { portrait, bug, gate } from './portrait.js';
 import { fold, ME } from './people.js';
-import { CRAFTS, FIRST } from './crafts.js';
+import { CRAFTS, FIRST, icon } from './crafts.js';
 import { live, page } from './live.js';
 import { pair } from './colours.js';
 import { TOOLS, logo } from './tools.js';
@@ -19,14 +19,16 @@ function links(p) {
   const to = (what, href, svg, cls) => { const a = el('a', { className: cls, href, rel: 'me noopener' }, art(svg)); a.setAttribute('aria-label', `${p.name} on ${what}`); return a; }, box = el('div', { className: 'links' });
   if (/^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/in\//.test(p.linkedin)) box.append(to('LinkedIn', p.linkedin, IN, 'ic')); if (p.github) box.append(to('GitHub', 'https://github.com/' + encodeURIComponent(p.github), HUB, 'ic line')); return box;
 }
-const says = (p) => [p.background, p.words].filter(Boolean).map((t) => el('p', { className: 'intro', textContent: t, dir: 'auto' })), kinds = (p) => el('p', { className: 'kinds', textContent: p.crafts.join(', ') });
-// On the list, every person has a gate of their own: the winged sun over it, their name, and what they solved written under it.
-// A name is measured, so it takes one line when it can, and no word is ever cut.
-const pen = el('canvas').getContext('2d'), CUT = '100px Marcellus, "Reem Kufi", serif', wide = (t) => Math.max(0.5, pen.measureText(t).width / 100), FEW = 3;
+const says = (p) => [p.background, p.words].filter(Boolean).map((t) => el('p', { className: 'intro', textContent: t, dir: 'auto' })), kinds = (p) => el('ul', { className: 'kinds' }, ...p.crafts.map((c) => { const li = el('li', {}, el('span', { textContent: c })); li.insertAdjacentHTML('afterbegin', icon(c)); return li; }));
+// On the list, every person has a gate of their own: the winged sun over it, their name, what they do, what we say they worked on, and two or three lines they wrote.
+// A name is measured, so no word is ever cut.
+const pen = el('canvas').getContext('2d'), CUT = '100px Marcellus, "Reem Kufi", serif', wide = (t) => Math.max(0.5, pen.measureText(t).width / 100);
 function card(p, i) {
-  const canvas = el('canvas'), made = p.made.filter((m) => TOOLS[m.tool]), tools = p.tools.filter((t) => TOOLS[t.tool]), did = tools.filter((t) => t.did).map((t) => t.did), lines = made.length ? made.map((m) => m.problem || m.what) : did.length ? did : [p.background].filter(Boolean);
-  const count = made.length ? [el('p', { className: 'count', textContent: made.length === 1 ? 'One problem solved' : `${made.length} problems solved` })] : [], marks = el('div', { className: 'marks' }, ...tools.map((t) => Object.assign(logo(t.tool), { alt: TOOLS[t.tool].name })), links({ ...p, github: '' }));
-  const li = wear(el('li', { className: 'face' }, canvas, el('div', { className: 'in' }, el('h2', { dir: 'auto' }, el('a', { href: page(p) }, ...name(p))), kinds(p), ...count, el('ul', {}, ...lines.slice(0, FEW).map((t) => el('li', { textContent: t, dir: 'auto' }))), marks)), p);
+  const canvas = el('canvas'), tools = p.tools.filter((t) => TOOLS[t.tool]), about = p.background || p.words, box = el('div', { className: 'in' }, el('h2', { dir: 'auto' }, el('a', { href: page(p) }, ...name(p))), kinds(p));
+  if (tools.length) box.append(el('div', { className: 'on' }, el('p', { textContent: 'Worked on' }), el('ul', {}, ...tools.map((t) => el('li', { className: t.did ? 'told' : '' }, logo(t.tool), el('b', { textContent: TOOLS[t.tool].name }), ...(t.did ? [el('span', { textContent: t.did, dir: 'auto' })] : []))))));
+  // Only the person themselves sees the empty place for their words.
+  if (about) box.append(el('p', { className: 'about', textContent: about, dir: 'auto' })); else if (ME.get() === p.slug) box.append(el('p', { className: 'about' }, el('a', { href: '../me/', textContent: 'Write two or three lines about yourself' })));
+  box.append(links({ ...p, github: '' })); const li = wear(el('li', { className: 'face' }, canvas, box), p);
   li.style.setProperty('--all', wide(p.name)); li.style.setProperty('--long', Math.max(...p.name.split(' ').map(wide))); li.dataset.slug = p.slug; canvas.setAttribute('aria-hidden', 'true'); gate(canvas, p.colour, i * 0.09); return li;
 }
 // The tools come from whoever runs ESF, never from the person.
@@ -35,7 +37,7 @@ function open(p) {
   document.title = `${p.name}, weaver at Egyptian Social Fabric`; $('#all').hidden = true; one.hidden = false; $('#meet').hidden = false; const canvas = el('canvas'), tools = p.tools.filter((t) => TOOLS[t.tool]), mine = ME.get() === p.slug; canvas.setAttribute('aria-hidden', 'true');
   const share = el('button', { type: 'button', className: 'btn', textContent: mine ? 'Share my page' : 'Share' }); share.addEventListener('click', () => pass(p, share, mine));
   one.append(wear(el('section', { className: 'pf' }, el('div', { className: 'art' }, canvas), el('div', { className: 'txt' }, el('h1', { dir: 'auto' }, ...name(p)), ...says(p), el('div', { className: 'row' }, kinds(p), links(p)), ...(mine ? [el('div', { className: 'acts' }, share, el('a', { className: 'btn quiet', textContent: 'Edit', href: '../me/' }))] : [])), ...(tools.length ? [el('ul', { className: 'work' }, ...tools.map(given))] : [])), p));
-  if (p.made.length) one.append(wear(el('section', { className: 'done' }, el('h2', { textContent: p.made.length === 1 ? 'Solved so far' : `${p.made.length} problems solved` }), el('ul', {}, ...p.made.filter((m) => TOOLS[m.tool]).map((m) => el('li', {}, el('a', { href: `../${m.tool}/` }, el('b', { textContent: m.problem || m.what, dir: 'auto' }), el('span', { textContent: `${m.what}, in ${TOOLS[m.tool].name}`, dir: 'auto' })))))), p));
+  if (p.made.length) one.append(wear(el('section', { className: 'done' }, el('h2', { textContent: 'Solved so far' }), el('ul', {}, ...p.made.filter((m) => TOOLS[m.tool]).map((m) => el('li', {}, el('a', { href: `../${m.tool}/` }, el('b', { textContent: m.problem || m.what, dir: 'auto' }), el('span', { textContent: `${m.what}, in ${TOOLS[m.tool].name}`, dir: 'auto' })))))), p));
   portrait(canvas, p.colour);
 }
 // Your own page, passed on: with a picture where the phone can send one, or the address copied.
