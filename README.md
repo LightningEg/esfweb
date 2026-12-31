@@ -46,7 +46,7 @@ Then open http://localhost:8000. Opening the files directly will not work, becau
 | `assets/js/stage.js` | Runs a drawing only while it can be seen |
 | `assets/js/colours.js` | The twelve ready pairs of colours, and whether two colours read well together |
 | `assets/js/loom.js`, `assets/img/weave.svg`, `assets/img/shuttle.svg` | The band of cloth that is woven where a new part begins |
-| `assets/js/crafts.js` | The nine kinds of work people pick from, with the other words that find them and an icon for each. A kind added in the database needs its icon drawn here |
+| `assets/js/crafts.js` | The nine kinds of work people pick from, with the other words that find them and a painted sign for each: solid shapes, from ancient Egypt where one fits, not the usual website icons. A kind added in the database needs its sign drawn here |
 | `tools/weavers.mjs` | Writes the tools' answers, the weavers' page and the account page, then runs `tools/search.mjs` |
 | `tools/search.mjs` | Writes the sitemap from the pages that exist, and checks each page has what search engines and shared links need |
 | `tools/pictures.cjs` | Paints `assets/img/share.jpg`. Needs Playwright |

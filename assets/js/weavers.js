@@ -1,7 +1,7 @@
 // The weavers' page: everyone who chose to be shown, each in their own two colours. An address ending in ?their-name opens one person.
 import { portrait, bug, gate } from './portrait.js';
 import { fold, ME } from './people.js';
-import { CRAFTS, FIRST, icon } from './crafts.js';
+import { CRAFTS, FIRST, sign } from './crafts.js';
 import { live, page } from './live.js';
 import { pair } from './colours.js';
 import { TOOLS, logo } from './tools.js';
@@ -19,13 +19,13 @@ function links(p) {
   const to = (what, href, svg, cls) => { const a = el('a', { className: cls, href, rel: 'me noopener' }, art(svg)); a.setAttribute('aria-label', `${p.name} on ${what}`); return a; }, box = el('div', { className: 'links' });
   if (/^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/in\//.test(p.linkedin)) box.append(to('LinkedIn', p.linkedin, IN, 'ic')); if (p.github) box.append(to('GitHub', 'https://github.com/' + encodeURIComponent(p.github), HUB, 'ic line')); return box;
 }
-const says = (p) => [p.background, p.words].filter(Boolean).map((t) => el('p', { className: 'intro', textContent: t, dir: 'auto' })), kinds = (p) => el('ul', { className: 'kinds' }, ...p.crafts.map((c) => { const li = el('li', {}, el('span', { textContent: c })); li.insertAdjacentHTML('afterbegin', icon(c)); return li; }));
+const says = (p) => [p.background, p.words].filter(Boolean).map((t) => el('p', { className: 'intro', textContent: t, dir: 'auto' })), kinds = (p) => el('ul', { className: 'kinds' }, ...p.crafts.map((c) => { const li = el('li', {}, el('span', { textContent: c })); li.insertAdjacentHTML('afterbegin', sign(c)); return li; }));
 // On the list, every person has a gate of their own: the winged sun over it, their name, what they do, what we say they worked on, and two or three lines they wrote.
 // A name is measured, so no word is ever cut.
 const pen = el('canvas').getContext('2d'), CUT = '100px Marcellus, "Reem Kufi", serif', wide = (t) => Math.max(0.5, pen.measureText(t).width / 100);
 function card(p, i) {
   const canvas = el('canvas'), tools = p.tools.filter((t) => TOOLS[t.tool]), about = p.background || p.words, box = el('div', { className: 'in' }, el('h2', { dir: 'auto' }, el('a', { href: page(p) }, ...name(p))), kinds(p));
-  if (tools.length) box.append(el('div', { className: 'on' }, el('p', { textContent: 'Worked on' }), el('ul', {}, ...tools.map((t) => el('li', { className: t.did ? 'told' : '' }, logo(t.tool), el('b', { textContent: TOOLS[t.tool].name }), ...(t.did ? [el('span', { textContent: t.did, dir: 'auto' })] : []))))));
+  if (tools.length) box.append(el('ul', { className: 'on' }, ...tools.map((t) => el('li', { className: t.tool + (t.did ? ' told' : '') }, Object.assign(logo(t.tool), { alt: 'Worked on ' + TOOLS[t.tool].name }), ...(t.did ? [el('span', { textContent: t.did, dir: 'auto' })] : [])))));
   // Only the person themselves sees the empty place for their words.
   if (about) box.append(el('p', { className: 'about', textContent: about, dir: 'auto' })); else if (ME.get() === p.slug) box.append(el('p', { className: 'about' }, el('a', { href: '../me/', textContent: 'Write two or three lines about yourself' })));
   box.append(links({ ...p, github: '' })); const li = wear(el('li', { className: 'face' }, canvas, box), p);

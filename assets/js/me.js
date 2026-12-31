@@ -4,7 +4,7 @@ import { portrait } from './portrait.js';
 import { ME } from './people.js';
 import { client, signIn, signOut, remember, forget, marks } from './door.js';
 import { PAIRS, START, pair, isPair, hex, contrast, readable } from './colours.js';
-import { FIRST, icon } from './crafts.js';
+import { FIRST } from './crafts.js';
 import { TOOLS, logo } from './tools.js';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], main = $('.you'), form = $('#mine'), f = form.elements, listed = $('#listed'), code = $('#code'), search = $('#search');
 const el = (n, p = {}, ...kids) => { const e = Object.assign(document.createElement(n), p); e.append(...kids); return e; };
@@ -32,7 +32,7 @@ const picked = () => $$('[data-craft][aria-pressed=true]').map((b) => b.dataset.
 // The list comes from the database, so the owner can change it without touching the site. The first five show, and anything you picked.
 function pickers(all, on) {
   const more = el('button', { type: 'button', className: 'more', textContent: 'More' }); more.setAttribute('aria-expanded', 'false');
-  const each = all.map((c, i) => { const b = el('button', { type: 'button', textContent: c, hidden: i >= FIRST && !on.includes(c) }); b.insertAdjacentHTML('afterbegin', icon(c)); b.dataset.craft = c; b.setAttribute('aria-pressed', String(on.includes(c))); b.onclick = () => { const now = b.getAttribute('aria-pressed') !== 'true'; if (now && picked().length > 2) return note('Pick up to three.'); note(); b.setAttribute('aria-pressed', String(now)); }; return b; });
+  const each = all.map((c, i) => { const b = el('button', { type: 'button', textContent: c, hidden: i >= FIRST && !on.includes(c) }); b.dataset.craft = c; b.setAttribute('aria-pressed', String(on.includes(c))); b.onclick = () => { const now = b.getAttribute('aria-pressed') !== 'true'; if (now && picked().length > 2) return note('Pick up to three.'); note(); b.setAttribute('aria-pressed', String(now)); }; return b; });
   more.onclick = () => { const open = more.getAttribute('aria-expanded') !== 'true'; more.setAttribute('aria-expanded', String(open)); more.textContent = open ? 'Fewer' : 'More'; each.forEach((b, i) => { b.hidden = !open && i >= FIRST && b.getAttribute('aria-pressed') !== 'true'; }); };
   $('#crafts').replaceChildren(...each, ...(all.length > FIRST ? [more] : []));
 }
