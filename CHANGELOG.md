@@ -3,7 +3,7 @@
 ## 2026-12-31
 - Joining is one button now: an email to the weavers. "Your name goes here", trying a name on in two colours, "Create account" and "How it works" leave the end of the homepage, and the weavers' page asks the same way. Signing in stays behind the person in the bar.
 - The site no longer keeps a name and colour you tried on, and clears the one it kept. The privacy notice says so.
-- A weaver who is alone on the weavers' page gets a band with their scarab beside their name, about half as tall as before. It used to fill a phone or a PC screen.
+- Each weaver is one rectangle on the weavers' page: their name, what they do and their LinkedIn side by side, and their scarab at the end. It looks the same with one person or with twelve, and is about a quarter as tall as the card that used to fill a phone. Their own words and GitHub are on their page.
 
 ## 2026-12-30
 - Our logo shows whole in the bar on narrow phones. Its right edge was cut off.

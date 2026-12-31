@@ -20,8 +20,11 @@ function links(p) {
   if (/^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/in\//.test(p.linkedin)) box.append(to('LinkedIn', p.linkedin, IN, 'ic')); if (p.github) box.append(to('GitHub', 'https://github.com/' + encodeURIComponent(p.github), HUB, 'ic line')); return box;
 }
 const says = (p) => [p.background, p.words].filter(Boolean).map((t) => el('p', { className: 'intro', textContent: t, dir: 'auto' })), kinds = (p) => el('p', { className: 'kinds', textContent: p.crafts.join(', ') });
+// On the list, a person is one rectangle: their name, what they do and their LinkedIn side by side, and their scarab at the end. The rest is on their page.
+const pen = el('canvas').getContext('2d'), CUT = '100px Marcellus, "Reem Kufi", serif';
 function card(p, i) {
-  const canvas = el('canvas'), li = wear(el('li', { className: 'face' }, el('div', { className: 'art' }, canvas), el('div', { className: 'in' }, el('h2', { dir: 'auto' }, el('a', { href: page(p) }, ...name(p))), ...says(p).slice(0, 1), kinds(p), links(p))), p);
+  const canvas = el('canvas'), li = wear(el('li', { className: 'face' }, el('h2', { dir: 'auto' }, el('a', { href: page(p) }, ...name(p))), el('ul', { className: 'does' }, ...p.crafts.map((c) => el('li', { textContent: c }))), links({ ...p, github: '' }), el('div', { className: 'art' }, canvas)), p);
+  li.style.setProperty('--long', Math.max(1, ...p.name.split(' ').map((w) => pen.measureText(w).width)) / 100); // a long name is written smaller, so no word is cut
   li.dataset.slug = p.slug; canvas.setAttribute('aria-hidden', 'true'); portrait(canvas, p.colour, i * 0.09); return li;
 }
 // The tools come from whoever runs ESF, never from the person.
@@ -57,7 +60,7 @@ function read(text) {
 const fits = (p, { tool, kinds, names }) => names.every((w) => called(p, w)) && (!tool || p.tools.some((t) => t.tool === tool)) && (!kinds.length || p.crafts.some((c) => kinds.includes(key(c))));
 function look() {
   const ask = read(input.value.trim()); if (craft) ask.kinds = [craft]; const asked = !!(ask.tool || ask.kinds.length || ask.names.length), hits = people.filter((p) => fits(p, ask)), on = new Set(hits.map((p) => p.slug));
-  for (const li of list.children) li.hidden = !on.has(li.dataset.slug); list.classList.toggle('solo', hits.length === 1); $$('[data-craft]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.craft === craft)));
+  for (const li of list.children) li.hidden = !on.has(li.dataset.slug); $$('[data-craft]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.craft === craft)));
   const kind = new Set(ask.kinds).size === 1 ? CRAFTS[ask.kinds[0]].name : '', what = [kind, ask.tool && (kind ? 'on ' : 'Worked on ') + TOOLS[ask.tool].name].filter(Boolean).join(', ');
   if (!asked) say(''); else if (hits.length) say(what ? `${what}: ${count(hits.length)}` : count(hits.length).replace(/^o/, 'O')); else say(what ? `${what}: no one yet. The first could be you.` : 'No one by that name yet.', true);
 }
@@ -68,5 +71,5 @@ $$('[data-craft]').forEach((b) => b.addEventListener('click', () => { craft = cr
 const slug = location.search.slice(1).split(/[&=]/)[0];
 try {
   people = await live(); const p = slug && people.find((x) => x.slug === slug);
-  if (p) open(p); else { if (slug) history.replaceState(null, '', location.pathname); list.append(...people.map(card)); $('#none').hidden = people.length > 0; look(); }
+  if (p) open(p); else { if (slug) history.replaceState(null, '', location.pathname); await Promise.all([document.fonts.load(CUT), document.fonts.load(CUT, 'محمد')]).catch(() => {}); pen.font = CUT; list.append(...people.map(card)); $('#none').hidden = people.length > 0; look(); }
 } catch (e) { console.warn('The weavers could not be loaded.', e); $('#none').hidden = false; $('#none').textContent = 'We couldn’t load the weavers. Check your connection and reload the page.'; }

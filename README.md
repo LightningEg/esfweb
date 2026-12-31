@@ -38,7 +38,7 @@ Then open http://localhost:8000. Opening the files directly will not work, becau
 | `assets/js/emblem.js` | The emblem's shapes, one by one |
 | `assets/js/me.js`, `assets/css/me.css` | The account page, with the owner's list of people |
 | `assets/js/door.js` | Signing in, on every page: the card behind the person in the bar, the one Supabase client, and what the browser remembers about you (your name and colour) |
-| `assets/js/weavers.js`, `assets/css/people.css` | The wall of weavers, one person's page, and the search |
+| `assets/js/weavers.js`, `assets/css/people.css` | The list of weavers, one rectangle each (name, what they do, LinkedIn, then their scarab), one person's page, and the search |
 | `assets/js/live.js`, `assets/js/credit.js` | Reads the weavers who listed themselves, and puts their names on what they solved |
 | `assets/js/tools.js` | The tools a person can have worked on |
 | `assets/js/samsung.js`, `assets/fonts/esf-lockup.woff2` | Only in Samsung Internet: the logos and words that sit on a painted scene are painted too, and our logo in the bar is written as letters, so it changes with the words beside it |
