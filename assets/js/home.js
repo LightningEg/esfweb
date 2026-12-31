@@ -5,15 +5,14 @@ import { sheet, fine, sun, type, clamp, lerp, span } from './paint.js';
 import { hands } from './together.js';
 import { deck, SHOWS } from './deck.js';
 import { opened } from './opened.js';
-import { TRY } from './people.js';
-import { START, isPair, swatches } from './colours.js';
+import { START } from './colours.js';
 import { looms } from './loom.js';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, root = document.documentElement, beside = matchMedia('(min-width:900px),(min-width:600px) and (max-height:519px)');
 
 /* ---------- the pictures ---------- */
-const BAR = 56, { min, max, abs, floor, PI } = Math, [top, promises, tools, together, join] = ['#top', '#promises', '#tools', '#together', '#join'].map((q) => $(q)), rows = $$('.four li');
-const me = { name: 'Your name', colour: START, open: 1, long: 0 }, table = deck($('#deck'), $('#dots'), calm), ball = $('#sun');
+const BAR = 56, { min, max, abs, floor } = Math, [top, promises, tools, together, join] = ['#top', '#promises', '#tools', '#together', '#join'].map((q) => $(q)), rows = $$('.four li');
+const me = { name: 'Your name', colour: START }, table = deck($('#deck'), $('#dots'), calm), ball = $('#sun');
 const leaf = (box) => { const canvas = $(':scope>canvas', box); return { canvas, paper: sheet(canvas), was: null }; }, L = { top: leaf(top), gate: { canvas: $('#gate'), paper: sheet($('#gate')), was: null }, together: leaf(together), join: leaf(join) }, title = $('#w');
 let G = null, s = 0, t = 0, born = 0, landed = 0, last = 0, pace = 0.016, odd = false;
 // Where everything is on the page. Measured once, and again when the page changes size.
@@ -54,10 +53,7 @@ function paint(dt, busy) {
   // The hands meet by the time their scene fills the screen.
   if (seen(Q)) { const k = calm ? 1 : span(s, Q.y - H * 0.75, Q.y - BAR - H * 0.04); put(L.together, n3(k), (c, W, H) => hands(c, W, H, Rq, k, beside.matches)); }
   if (!seen(J)) return; const k = calm ? 1 : span(s, done - H * 0.55, done); if (k < 1) born = t;
-  // A name being typed stretches the ring, and a new colour closes the wings and opens them again.
-  const h = clamp(Rj.h * 0.24, 46, 120), want = (max(5, me.name.length) * 0.44 + 1.5) * h; me.long = me.long && !calm && abs(want - me.long) > 0.3 ? me.long + (want - me.long) * (1 - Math.exp(-dt * 9)) : want;
-  if (dye < 1) { const was = dye; dye = calm ? 1 : min(1, dye + dt / 1.1); if (was < 0.42 && dye >= 0.42) me.colour = colour; me.open = dye < 0.84 ? 1 - Math.sin(PI * dye / 0.84) ** 0.8 : 1; if (dye >= 1) me.colour = colour; }
-  const lift = calm || k < 1 ? null : ripple(t - born, 3, 8); put(L.join, [n3(k), me.name, me.colour, me.open, me.long, lift ? t : 0].join(), (c) => person(c, Rj, { ...me, k, lift, disc: calm }));
+  const lift = calm || k < 1 ? null : ripple(t - born, 3, 8); put(L.join, n3(k) + (lift ? ' ' + t : ''), (c) => person(c, Rj, { ...me, k, lift, disc: calm }));
 }
 const covered = () => !!document.querySelector(':popover-open');
 function frame(now) {
@@ -78,11 +74,6 @@ opened($('#open-lightning'), calm, SHOWS.lightning, (show, box) => {
 });
 // Align: one light, from an excuse to the line you wrote.
 opened($('#open-align'), calm, SHOWS.align, (show, box) => { show.tell((line) => { $('.ask', box).textContent = line; }); $('#tap').addEventListener('click', () => show.next()); });
-
-/* ---------- try your name on ---------- */
-const input = $('#me'), who = TRY.get(); let colour = isPair(who.colour) ? who.colour : START, dye = 1; me.colour = colour; if (who.name) { input.value = who.name; me.name = who.name; }
-input.addEventListener('input', () => { const v = input.value.trim(); me.name = v || 'Your name'; TRY.set({ name: v, colour }); });
-$('#pick').innerHTML = swatches('Your two colours', colour); $$('#pick [data-colour]').forEach((b) => b.addEventListener('click', () => { colour = b.dataset.colour; dye = 0; $$('#pick [data-colour]').forEach((o) => o.setAttribute('aria-pressed', String(o === b))); TRY.set({ name: input.value.trim(), colour }); }));
 
 /* ---------- links into the page ---------- */
 const hash = () => {

@@ -1,15 +1,14 @@
 // The words of the privacy notice and the terms. tools/weavers.mjs turns them into privacy/ and terms/.
-// They must say what the site really does. When the site starts keeping, sending or showing something new, change them first, and the date.
-export const UPDATED = '2026-12-25';
+// They must say what the site really does. When the site starts keeping, sending or showing something new, change them first, and that page's date.
 const HELLO = '<a href="mailto:hello@egyptiansocialfabric.com">hello@egyptiansocialfabric.com</a>', at = (text, url) => `<a href="${url}">${text}</a>`;
 const RUNS = 'Egyptian Social Fabric is a community project, run by the people who started it';
 
 export const privacy = {
-  title: 'Privacy', arabic: 'خصوصيتك', desc: 'What Egyptian Social Fabric keeps about you, who can see it, and how to change it or delete it.',
+  updated: '2026-12-31', title: 'Privacy', arabic: 'خصوصيتك', desc: 'What Egyptian Social Fabric keeps about you, who can see it, and how to change it or delete it.',
   short: [['Little', 'القليل وبس', 'How you signed in, a name, two colours and what you do.'], ['Hidden', 'محدش شايفك', 'Members never show. Weavers choose to.'], ['Not for sale', 'مش للبيع', 'No ads, no trackers, and nothing sold.'], ['Yours', 'بتاعتك', 'Change it or delete it yourself, any time.']],
   text: [
     ['Who we are, and what this covers', [`${RUNS} (“we”). We decide what this website keeps about you. Write to us at ${HELLO}.`, `This notice covers egyptiansocialfabric.com and the accounts on it. Lightning has its own notice, on ${at('lightningeg.com', 'https://lightningeg.com/privacy')}. You never need an account here to use Lightning, and what you keep in it never reaches us.`]],
-    ['If you only visit', ['We don’t count visits, and there are no ads, trackers or cookies.', 'Your browser remembers a few things for you: a name and colour you tried on, which weaver you said is you, and the list of open problems, so it isn’t fetched again. If you signed in, it also keeps you signed in. Clearing the site’s data in your browser removes all of it.', 'The site is hosted by GitHub, and the homepage asks GitHub for the list of open problems. Like any host, GitHub sees your IP address and which browser you use.']],
+    ['If you only visit', ['We don’t count visits, and there are no ads, trackers or cookies.', 'Your browser remembers a few things for you: which weaver you said is you, and the list of open problems, so it isn’t fetched again. If you signed in, it also keeps you signed in. Clearing the site’s data in your browser removes all of it.', 'The site is hosted by GitHub, and the homepage asks GitHub for the list of open problems. Like any host, GitHub sees your IP address and which browser you use.']],
     ['If you make an account', ['You sign in with Google or GitHub. They tell us your email, your name, your picture, your account number there and, from GitHub, your user name. We never see your password. We don’t use the picture or show it.', 'On your page you add a name, two colours and up to three things you do. A weaver can also add a few words about themselves, a LinkedIn link and a GitHub name.', 'Our database also notes when you joined and last signed in, and keeps technical records of sign-ins, such as the IP address and the browser, to keep accounts safe.']],
     ['What we do with it', ['We use it to sign you in, to keep your page, to know who is who when someone finishes a piece, and to answer you. That’s all. We don’t send newsletters.', 'What Google tells us is used only for signing in and running your account. It is never used for ads, sold, or passed to anyone except the company that runs our database.', 'We keep it because you agreed when you made the account. You can change your mind at any time by deleting it.']],
     ['Who can see it', ['<b>Members</b> are never shown on the site. Only whoever runs the site can see your account, including your email.', '<b>Weavers</b> are hidden until they switch on “Show me on the site”. Then anyone can see your name, colours, what you do, the tools we say you worked on, what you solved, and the words, LinkedIn and GitHub you added. Your email is never shown. Switch it off and you leave the list at once.', 'Your page is read from your account each time and is never copied into our public code. Search engines may keep an older copy for a while, which we don’t control.']],
@@ -22,7 +21,7 @@ export const privacy = {
 };
 
 export const terms = {
-  title: 'Terms', arabic: 'الاتفاق', desc: 'What you agree to when you use Egyptian Social Fabric or make an account, in plain words.',
+  updated: '2026-12-25', title: 'Terms', arabic: 'الاتفاق', desc: 'What you agree to when you use Egyptian Social Fabric or make an account, in plain words.',
   short: [['Be real', 'خليك حقيقي', 'One account for each person.'], ['Be decent', 'خليك جدع', 'No attacks, no spam, and no bothering people.'], ['Your work', 'شغلك ليك', 'What you make stays yours. You let us show it.'], ['Check it', 'راجع بنفسك', 'The tools help you think. They don’t give advice.']],
   text: [
     ['What this covers', [`${RUNS} (“we”). These terms cover egyptiansocialfabric.com and the accounts on it. By using them you agree to these terms, and if you don’t agree, please don’t use them. Questions go to ${HELLO}.`, `Lightning has its own terms, on ${at('lightningeg.com', 'https://lightningeg.com/terms')}. What we keep about you is in the ${at('privacy notice', '../privacy/')}.`]],

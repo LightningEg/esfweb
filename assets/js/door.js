@@ -1,6 +1,6 @@
 // The way in, on every page. The person in the bar opens it: sign in, make an account, or, once you're in, your page and sign out.
 // Supabase is only fetched once someone opens it, so reading the site never waits for it, and the buttons answer at once.
-import { TRY, ME, MINE } from './people.js';
+import { ME, MINE } from './people.js';
 import { START, pair, isPair } from './colours.js';
 const root = document.documentElement, el = (n, p = {}, ...kids) => { const e = Object.assign(document.createElement(n), p); e.append(...kids); return e; };
 const GOOGLE = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45.1 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.8-2.1 5.1-4.4 6.7v5.5h7.1c4.2-3.8 6.6-9.5 6.6-16.2z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-7.1-5.5c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.6-3.9-12.3-9.1H4.3v5.7C7.9 41.1 15.4 46 24 46z"/><path fill="#FBBC05" d="M11.7 28.2c-.4-1.3-.7-2.7-.7-4.2s.2-2.9.7-4.2v-5.7H4.3C2.8 17.1 2 20.4 2 24s.8 6.9 2.3 9.9z"/><path fill="#EA4335" d="M24 10.7c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3C34.9 4.1 29.9 2 24 2 15.4 2 7.9 6.9 4.3 14.1l7.4 5.7c1.7-5.2 6.6-9.1 12.3-9.1z"/></svg>';
@@ -38,12 +38,12 @@ function build() {
   door.querySelector('.mine a').addEventListener('click', (e) => { if (document.querySelector('main.you')) { e.preventDefault(); door.hidePopover(); } });
   door.addEventListener('toggle', (e) => { cancelAnimationFrame(frame); if (e.newState === 'open') { say(''); door.querySelector('h2').focus({ preventScroll: true }); wings(); } });
 }
-// The scarab opens its wings over the door, holding your name, or the one you were trying on.
+// The scarab opens its wings over the door, holding your name once you’re in.
 async function wings() {
-  const [{ sheet, type }, { person, ripple }] = await Promise.all([import('./paint.js'), import('./wall.js')]); await type(); const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, paper = sheet(door.querySelector('canvas')), who = root.classList.contains('known') ? MINE.get() : TRY.get(), name = who.name || 'Your name', colour = isPair(who.colour) ? who.colour : START; let t = 0, last = 0;
+  const [{ sheet, type }, { person, ripple }] = await Promise.all([import('./paint.js'), import('./wall.js')]); await type(); const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, paper = sheet(door.querySelector('canvas')), who = root.classList.contains('known') ? MINE.get() : {}, name = who.name || 'Your name', colour = isPair(who.colour) ? who.colour : START; let t = 0, last = 0;
   const paint = (now) => { if (!door.matches(':popover-open')) return; t += last ? Math.min(0.05, (now - last) / 1000) : 0; last = now; const [W, H] = paper.size(); paper.c.clearRect(0, 0, W, H); person(paper.c, { x: 20, y: 14, w: W - 40, h: H - 26 }, { name, colour, k: calm ? 1 : Math.min(1, t / 1.1), lift: calm || t < 1.1 ? null : ripple(t, 3, 6) }); if (!calm) frame = requestAnimationFrame(paint); }; cancelAnimationFrame(frame); paint(performance.now());
 }
 export function show() { if (!door) build(); const known = root.classList.contains('known'); door.querySelector('h2').textContent = known ? 'You’re in.' : 'Take your seat.'; door.showPopover(); client().catch(() => {}); }
-// Every link that leads in opens the door here. Without scripts, or on an old browser, it goes to the account page instead.
-if ('popover' in HTMLElement.prototype) document.addEventListener('click', (e) => { const a = e.target.closest('a.enter,a[data-door]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || (!a.matches('.enter') && root.classList.contains('known'))) return; e.preventDefault(); show(); });
+// The person in the bar opens the door here. Without scripts, or on an old browser, it goes to the account page instead.
+if ('popover' in HTMLElement.prototype) document.addEventListener('click', (e) => { if (!e.target.closest('a.enter') || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); show(); });
 if (/SamsungBrowser/.test(navigator.userAgent)) import('./samsung.js');

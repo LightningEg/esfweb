@@ -1,7 +1,7 @@
 // The account page. Anyone signs in and is a member; the owner makes weavers; a weaver chooses whether to be shown.
 // The rules live in the database (supabase/migrations); this page only asks, and nothing here can get around them.
 import { portrait } from './portrait.js';
-import { ME, TRY } from './people.js';
+import { ME } from './people.js';
 import { client, signIn, signOut, remember, forget, marks } from './door.js';
 import { PAIRS, START, pair, isPair, hex, contrast, readable } from './colours.js';
 import { FIRST } from './crafts.js';
@@ -37,9 +37,9 @@ function pickers(all, on) {
   $('#crafts').replaceChildren(...each, ...(all.length > FIRST ? [more] : []));
 }
 function fill() {
-  const weaver = me.role === 'weaver', tried = TRY.get(), fresh = !me.name; main.classList.toggle('weaves', weaver);
+  const weaver = me.role === 'weaver'; main.classList.toggle('weaves', weaver);
   $('#role').textContent = weaver ? 'Weaver' : 'Member'; $('#public').textContent = !weaver ? 'Nothing here is public.' : me.listed ? 'People can see you on the Weavers page.' : 'You choose whether people can see you.'; listed.setAttribute('aria-checked', String(me.listed));
-  f.name.value = me.name || tried.name || ''; for (const k of ['linkedin', 'background', 'github']) f[k].value = me[k]; left(); dye(fresh && isPair(tried.colour) ? tried.colour : me.colour); if (!PAIRS.some(([, v]) => v === colour)) $('.own').open = true;
+  f.name.value = me.name || ''; for (const k of ['linkedin', 'background', 'github']) f[k].value = me[k]; left(); dye(me.colour); if (!PAIRS.some(([, v]) => v === colour)) $('.own').open = true;
   $('#given').hidden = !weaver || !me.tools.length; $('#given ul').replaceChildren(...me.tools.filter((t) => TOOLS[t.tool]).map((t) => el('li', {}, logo(t.tool), el('span', {}, el('b', { textContent: TOOLS[t.tool].name }), t.did)))); pickers(kinds, me.crafts.filter((c) => kinds.includes(c)));
   $('#gone').hidden = me.owner; $('#people').hidden = !me.owner; $('#sure').hidden = true; ME.set(me.listed ? me.slug : ''); show('in'); draw(); remember(me.name, me.colour);
 }
@@ -89,7 +89,7 @@ $('#self').addEventListener('click', () => { note(); fill(); scrollTo(0, 0); });
 
 /* ---------- signing in ---------- */
 marks(main);
-const out = () => { main.classList.remove('weaves'); show('out'); const t = TRY.get(); sign(t.name || 'Your name', isPair(t.colour) ? t.colour : START); };
+const out = () => { main.classList.remove('weaves'); show('out'); sign('Your name', START); };
 async function load(session) { if (!session) { forget(); me = null; return out(); } kinds ||= await ask('categories'); me = await ask('me'); if (me.owner) { remember(me.name, me.colour); await owner(); } else fill(); }
 $$('[data-provider]').forEach((b) => b.addEventListener('click', busy(() => signIn(b.dataset.provider))));
 $$('.leave').forEach((b) => b.addEventListener('click', busy(signOut)));

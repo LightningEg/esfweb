@@ -12,7 +12,7 @@ Then open http://localhost:8000. Opening the files directly will not work, becau
 
 | Path | What it is |
 |---|---|
-| `index.html` | The homepage, five painted scenes: the scarab, the four promises, the tools as cards, what people do together on Discord, and your name. "How a tool gets made" is a card over it |
+| `index.html` | The homepage, five painted scenes: the scarab, the four promises, the tools as cards, what people do together on Discord, and how to become a weaver. "How a tool gets made" is a card over it |
 | `library/`, `assets/css/library.css` | The library: tools and guides as covers on shelves, and one folder for each guide we wrote. Written by hand; a new guide also goes in `GUIDES` in `tools/weavers.mjs`, which fills in its account button |
 | `puzzles/`, `assets/css/puzzles.css`, `assets/js/puzzles.js` | Where the "Next puzzle" card leads: a band for each area, with the problems nobody has solved as pieces. Written by hand; problems people sent in are added from GitHub |
 | `lightning/` | A short demo of Lightning on a sample salary. It links to lightningeg.com |
@@ -56,9 +56,10 @@ Then open http://localhost:8000. Opening the files directly will not work, becau
 
 This is for young builders who care about their careers. The owner decides who joins, and what they make is there for everyone to use.
 
-1. They make an account and fill in their name, colours and words themselves. Never write any of it for them.
-2. The owner opens "Who's a weaver?" at `/me/`, turns them into a weaver, and taps the tools they worked on, with one line on what they did if it helps. A tool on someone's page is our word that they built it, so they can't add one.
-3. They switch on "Show me on the site".
+1. They write to weavers@egyptiansocialfabric.com, the one button at the end of the homepage and the weavers' page, and the owner talks with them.
+2. They make an account and fill in their name, colours and words themselves. Never write any of it for them.
+3. The owner opens "Who's a weaver?" at `/me/`, turns them into a weaver, and taps the tools they worked on, with one line on what they did if it helps. A tool on someone's page is our word that they built it, so they can't add one.
+4. They switch on "Show me on the site".
 
 A new tool goes in `assets/js/tools.js` and in the database: `update private.settings set tools = '{lightning,align,new-one}'`.
 
@@ -101,7 +102,7 @@ To open accounts (step 4 is done):
 1. Under Authentication, set the site URL to `https://egyptiansocialfabric.com` and allow `https://egyptiansocialfabric.com/me/` as a redirect URL.
 2. Set up Google and GitHub sign-in, and turn Email off: the site doesn't offer it.
 3. Test a real sign-in at `/me/?try`, which opens the account page in that tab only.
-4. Set `open` to `true` in `data/accounts.json`, run `node tools/weavers.mjs`, and commit. This also puts the person in the bar, and changes the homepage's last scene from "Take a seat" on Discord to "Create account". Set it back to `false` to close them.
+4. Set `open` to `true` in `data/accounts.json`, run `node tools/weavers.mjs`, and commit. This also puts the person in the bar. Set it back to `false` to close them.
 5. The owner signs in once at `/me/` and is added to `private.owners` in SQL. The page then sets up their authenticator.
 
 The free plan pauses a project after about a week with almost no visits. Restore it from the Supabase dashboard. Never put a secret or service key in this repository; the key in `data/accounts.json` is the public one.
@@ -110,7 +111,7 @@ To test the rules, on an empty local Postgres: `psql -v ON_ERROR_STOP=1 -f supab
 
 ## Put a Problem on the Site
 
-"Send it on GitHub", in the card behind "How it works", opens an issue. Give the issue the `help wanted` label and it shows for everyone on the puzzles page within about ten minutes, in the area its other label names: `finance`, `software` or `personal`. Without one it goes under Personal. Close the issue or remove the label to take it off. When someone solves it, add the answer to `data/solved.json` and, with `add_piece`, to their account. The `what` must match, letter for letter.
+"Send it on GitHub", in the card "How a tool gets made", opens an issue. Give the issue the `help wanted` label and it shows for everyone on the puzzles page within about ten minutes, in the area its other label names: `finance`, `software` or `personal`. Without one it goes under Personal. Close the issue or remove the label to take it off. When someone solves it, add the answer to `data/solved.json` and, with `add_piece`, to their account. The `what` must match, letter for letter.
 
 ## Rules
 
@@ -121,7 +122,8 @@ To test the rules, on an empty local Postgres: `psql -v ON_ERROR_STOP=1 -f supab
 - Scrolling is the browser's own: nothing is pinned, snapped or slowed. Pictures follow the page a short way and are finished by the time their scene fills the screen. Nothing pulses.
 - Pictures of Lightning's screens come from its current version, with its sample person's money. Retake them when the app's look changes.
 - In a card, one picture turns into the next with the same pieces. It holds still long enough to read, and its last picture leads into its first. Cards rest when they are out of sight, and on a phone while a finger is moving the page. A card on a phone is 1 to 1.5, and its picture fills it.
-- The homepage never shows a person's name in the opening. Names belong to the weavers' pages, and to whoever is trying theirs on.
+- The homepage never shows a person's name in the opening. Names belong to the weavers' pages.
+- Joining starts with an email and nothing else: one line and one button. Don't ask for an account, a name or colours there.
 - Say the group as it is today: a table being set, with seats open. Don't write as if it were full.
 - What people do together is only what really happens: on Discord they help polish, build and market a tool, and we can help publish it on Google Play. Don't promise calls, times, costs, approval or numbers of people.
 - The four promises are Effective, Efficient, Localized and Accessible. Each line under them must be true of the tool it names. Don't lead with "free".

@@ -26,11 +26,11 @@ export function wings(c, W, H, { open = 1, lift = null, disc = false }) {
   c.restore(); if (disc) sun(c, x, y, r);
 }
 
-/* a person's scarab holding their name */
-const seat = (R) => { const h = clamp(R.h * 0.24, 46, 120), size = min(R.w * 0.94, (R.h - h * 0.42) * 0.97); return { h, size, x: R.x + R.w / 2, y: R.y + size * 0.52 }; };
+/* a person's scarab holding their name. In a tall space the two stay together, in the middle of it */
+const seat = (R) => { const H = min(R.h, R.w * 1.1), top = R.y + (R.h - H) / 2, h = clamp(H * 0.24, 46, 120), size = min(R.w * 0.94, (H - h * 0.42) * 0.97); return { h, size, x: R.x + R.w / 2, y: top + size * 0.52, end: top + H }; };
 export const seatSun = (R) => { const p = seat(R); return head(p.x, p.y, p.size); };
-export function person(c, R, { name, colour, open = 1, k = 1, lift = null, long = 0, disc = true }) {
-  if (k <= 0) return; const p = pair(colour), { h, size, x, y } = seat(R), w = clamp(long || (name.length * 0.36 + 1.5) * h, h * 2.6, R.w - h * 0.5);
-  scarab(c, { x, y: y + (1 - out(k)) * R.h * 0.3, size: size * back(span(k, 0, 0.45)), open: open * clamp(k * 1.6 - 0.6), feathers: [p.thread, p.ground, CREAM, GOLD], shell: p.ground, lift, disc });
-  ring(c, { x, y: R.y + R.h - h * 0.62, w, h, name, fill: p.ground, text: p.thread, edge: GOLD, k: io(span(k, 0.35, 1)), alpha: span(k, 0.7, 1) });
+export function person(c, R, { name, colour, k = 1, lift = null, disc = true }) {
+  if (k <= 0) return; const p = pair(colour), { h, size, x, y, end } = seat(R), w = clamp((name.length * 0.36 + 1.5) * h, h * 2.6, R.w - h * 0.5);
+  scarab(c, { x, y: y + (1 - out(k)) * R.h * 0.3, size: size * back(span(k, 0, 0.45)), open: clamp(k * 1.6 - 0.6), feathers: [p.thread, p.ground, CREAM, GOLD], shell: p.ground, lift, disc });
+  ring(c, { x, y: end - h * 0.62, w, h, name, fill: p.ground, text: p.thread, edge: GOLD, k: io(span(k, 0.35, 1)), alpha: span(k, 0.7, 1) });
 }

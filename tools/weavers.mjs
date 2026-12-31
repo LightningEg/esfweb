@@ -3,8 +3,8 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { PAIRS, START, pair, swatches } from '../assets/js/colours.js';
 import { CRAFTS, FIRST } from '../assets/js/crafts.js';
-import { privacy, terms, UPDATED } from './legal.mjs';
-const root = new URL('../', import.meta.url), SITE = 'https://egyptiansocialfabric.com/', ASK = 'https://discord.gg/fukkUs263W', NAMES = Object.values(CRAFTS).map((c) => c.name);
+import { privacy, terms } from './legal.mjs';
+const root = new URL('../', import.meta.url), SITE = 'https://egyptiansocialfabric.com/', ASK = 'https://discord.gg/fukkUs263W', MAIL = 'weavers@egyptiansocialfabric.com', NAMES = Object.values(CRAFTS).map((c) => c.name);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`), check = process.argv.includes('--check'), stale = [];
 const save = (path, body) => { const url = new URL(path, root), next = Buffer.from(body); if (existsSync(url) && readFileSync(url).equals(next)) return; if (check) return stale.push(path); mkdirSync(new URL('.', url), { recursive: true }); writeFileSync(url, next); console.log('wrote', path); };
 
@@ -24,18 +24,11 @@ const foot = (up) => `<footer>
 </footer>`;
 
 let home = readFileSync(new URL('index.html', root), 'utf8');
-// While accounts are closed the homepage asks people to come and talk. Once they open, it asks them to make an account.
 // Someone already signed in on this phone sees the person in their own colour, without the plus: Supabase keeps their session under this name.
-const either = '<span class="new">Create account</span><span class="mine">Your page</span>', person = '<span class="new">Sign in or create an account</span><span class="mine">Your account</span>';
+const person = '<span class="new">Sign in or create an account</span><span class="mine">Your account</span>';
 const enter = (up) => (accounts.open ? `<a class="enter" href="${up}me/" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="7.5" r="4.5"/><path d="M1.5 22c0-5 3.5-8 8.5-8s8.5 3 8.5 8z"/><path class="new" d="M17.5 8h6M20.5 5v6"/></svg><span class="unseen">${person}</span></a><script>try{if(localStorage.getItem('sb-${new URL(accounts.url).hostname.split('.')[0]}-auth-token')){const d=document.documentElement,c=(localStorage.getItem('esf-hue')||'').split(' ');d.classList.add('known');if(c[1]){d.style.setProperty('--mg',c[0]);d.style.setProperty('--mt',c[1])}}}catch{}</script><script type="module" src="${up}assets/js/door.js"></script>` : '');
 const fillIn = (name, html) => { home = home.replace(new RegExp(`(<!-- ${name} -->)[^]*?(<!-- /${name} -->)`), (_, x, y) => x + html + y); };
 fillIn('enter', enter(''));
-fillIn('invite', accounts.open
-  ? '\n<h2 id="j">Your name goes here.</h2>\n<p>It goes on what you finish. Try it on in two colours, and create an account to keep them.</p>\n'
-  : '\n<h2 id="j">Your name goes here.</h2>\n<p>Finish one thing people can use, and it’s signed in your name and your colour.</p>\n');
-fillIn('seat', accounts.open
-  ? `<div class="acts"><a class="btn" href="me/" data-door>${either}</a><button type="button" class="btn quiet" popovertarget="how">How it works</button></div><p class="have new">Already have one? <a href="me/" data-door>Sign in</a></p>`
-  : `<div class="acts"><a class="btn" href="${ASK}">Take a seat</a><button type="button" class="btn quiet" popovertarget="how">How it works</button></div>`);
 const under = (html, up) => html.replace(/<footer>[^]*?<\/footer>/, () => foot(up));
 save('index.html', under(home, ''));
 // These are written by hand; only the account button in their top bar is filled in here.
@@ -73,10 +66,10 @@ save('weavers/index.html', page('../', { title: 'The weavers, Egyptian Social Fa
 <ul class="faces" id="list"></ul>
 <p class="none" id="none" role="status" hidden>No one here yet. The first could be you.</p><noscript><p class="none">This page needs JavaScript to show the people who chose to be here.</p></noscript></div>
 <article id="one" hidden></article>
-<section class="join"><h2>Your name goes here.</h2><p>Finish one thing people can use, alone or with others, and it’s signed in your name and your two colours, with your LinkedIn next to it.</p><div class="acts"><a class="btn" href="${accounts.open ? '../me/' : ASK}"${accounts.open ? ' data-door' : ''}>${accounts.open ? either : 'Take a seat'}</a><a class="btn quiet" id="meet" href="./" hidden>Meet the weavers</a></div><p class="by">Questions about joining? <a href="mailto:weavers@egyptiansocialfabric.com">weavers@egyptiansocialfabric.com</a></p></section>
+<section class="join"><h2>Become a weaver.</h2><p>Tell us what you do or what you want to make, and we’ll talk.</p><div class="acts"><a class="btn mail" href="mailto:${MAIL}">${MAIL}</a><a class="btn quiet" id="meet" href="./" hidden>Meet the weavers</a></div></section>
 </main>` }));
 for (const [slug, p] of Object.entries({ privacy, terms })) save(`${slug}/index.html`, page('../', { title: `${p.title}, Egyptian Social Fabric`, desc: p.desc, url: `${SITE}${slug}/`, image: SITE + 'assets/img/share.jpg', body: `<main class="legal">
-<header><h1>${p.title} <span lang="ar" dir="rtl">${p.arabic}</span></h1><p>Last updated <time datetime="${UPDATED}">${UPDATED}</time>. The short version:</p></header>
+<header><h1>${p.title} <span lang="ar" dir="rtl">${p.arabic}</span></h1><p>Last updated <time datetime="${p.updated}">${p.updated}</time>. The short version:</p></header>
 <ul class="four">
 ${p.short.map(([a, b, c]) => `<li><b>${a}</b> <b lang="ar" dir="rtl">${b}</b><p>${c}</p></li>`).join('\n')}
 </ul>

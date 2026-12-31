@@ -43,7 +43,7 @@ async function pass(p, b, mine) {
 /* ---------- finding someone ---------- */
 // What a question means. "who designed Lightning" is a tool and a kind of work; the small words around them say nothing.
 const count = (n) => (n === 1 ? 'one person' : n + ' people');
-function say(text, seat) { found.hidden = !text; found.firstChild.textContent = text; found.lastChild.replaceChildren(...(seat ? [el('a', { className: 'btn', textContent: 'Take a seat', href: $('.join .btn').href })] : [])); }
+function say(text, write) { found.hidden = !text; found.firstChild.textContent = text; found.lastChild.replaceChildren(...(write ? [el('a', { className: 'btn', textContent: 'Email us', href: $('.join .btn').href })] : [])); }
 const SMALL = new Set('who what did do does done made make makes making worked works work working on in at by the a an of for is was with whoever people person someone anyone behind app tool and to مين اللي عمل عملت عملوا في على علي بتاع بتاعة ال من شغل اشتغل البرنامج'.split(' ').map(fold));
 const ALSO = { lightning: ['lightning', 'لايتننج', 'لايتنينج'], align: ['align', 'ألاين', 'الاين'] };
 const starts = (text, q) => fold(text).split(/[ /]/).some((w) => w.startsWith(q)), key = (c) => c.toLowerCase(), bare = (w) => w.replace(/^ال(?=..)/, '');
