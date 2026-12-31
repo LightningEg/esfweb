@@ -18,8 +18,8 @@ export function portrait(canvas, colour, late = 0) {
   });
   return (v) => { if (v === (turn < 0.5 ? next : colour)) return; next = v; if (turn >= 0.5) turn = turn < 1 ? 1 - turn : 0; };
 }
-// The top of a person's gate: a painted cornice, as over the doors of the old temples, and under it a winged sun in their colours. The stylesheet draws the rest.
-const CORNICE = 34, ROD = 9, SIDE = 10;
+// The top of a person's card: a painted cornice, as over the doors of the old temples, and in the corner a small winged sun in their colours. The stylesheet draws the rest.
+const CORNICE = 30, ROD = 8, SIDE = 8;
 function cornice(c, W, p) {
   const d = dyes(p), t = 9, b = CORNICE, n = 2 * Math.round(W / 26) + 1; c.save(); c.lineJoin = 'round'; c.lineWidth = 4; c.strokeStyle = INK;
   c.beginPath(); c.moveTo(2, t); c.quadraticCurveTo(4, b - 7, SIDE + 2, b); c.lineTo(W - SIDE - 2, b); c.quadraticCurveTo(W - 4, b - 7, W - 2, t); c.closePath(); c.save(); c.clip();
@@ -30,7 +30,8 @@ export function gate(canvas, colour, late = 0) {
   const paper = sheet(canvas), p = pair(colour); let t = -late, shown = '';
   stage(canvas, (dt) => {
     t += dt; const open = calm ? 1 : io(clamp(t / 1.3)), [W, H] = paper.size(), lift = calm || t < 1.3 ? null : ripple(t, 3, 8), now = [W, H, open, lift ? t : 0].join(); if (now === shown) return; shown = now;
-    const c = paper.c, top = CORNICE + ROD, wide = Math.min((W * 0.945 - 2 * SIDE - 26) / 1.06, (H - top) / 0.3); c.clearRect(0, 0, W, H); cornice(c, W, p);
-    c.save(); c.translate(W / 2 - wide / 1.8, top); wings(c, wide / 0.9, H - top, { open, lift, disc: true, feathers: dyes(p), size: wide }); c.restore();
+    // The sun keeps to the same margins as the words, which people.css sets.
+    const c = paper.c, full = clamp(W * 0.31, 84, 132), size = full / 1.07, edge = W < 320 ? 22 : W < 400 ? 28 : 36, wide = size / 0.9; c.clearRect(0, 0, W, H); cornice(c, W, p);
+    c.save(); c.translate(W - edge - full / 2 - wide / 1.8, CORNICE + ROD + (W < 400 ? 22 : 28)); wings(c, wide, size * 0.28, { open, lift, disc: true, feathers: dyes(p), size }); c.restore();
   });
 }
