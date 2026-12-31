@@ -60,8 +60,9 @@ ${script}</body>
 `;
 save('weavers/index.html', page('../', { title: 'The weavers, Egyptian Social Fabric', desc: 'The people who made something others can use, each in their own two colours. Find yourself, or find someone by what they do.', url: SITE + 'weavers/', image: SITE + 'assets/img/share.jpg', style: '\n<link rel="stylesheet" href="../assets/css/people.css">', script: '<script type="module" src="../assets/js/weavers.js"></script>\n', body: `<main class="people">
 <div id="all"><header class="find"><h1>The weavers <span lang="ar" dir="rtl">النسّاجين</span></h1>
-<input id="me" type="search" aria-label="Find a weaver" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Who designed Lightning?">
-<div class="crafts" role="group" aria-label="Show people by what they do">${NAMES.map((c, i) => `<button type="button" data-craft="${key(c)}" aria-pressed="false"${i < FIRST ? '' : ' hidden'}>${c}</button>`).join('')}<button type="button" class="more" id="more" aria-expanded="false">More</button></div>
+<!-- Finding someone starts to help once there are more than six: weavers.js shows these then. -->
+<input id="me" hidden type="search" aria-label="Find a weaver" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Who designed Lightning?">
+<div class="crafts" hidden role="group" aria-label="Show people by what they do">${NAMES.map((c, i) => `<button type="button" data-craft="${key(c)}" aria-pressed="false"${i < FIRST ? '' : ' hidden'}>${c}</button>`).join('')}<button type="button" class="more" id="more" aria-expanded="false">More</button></div>
 <div class="found" id="found" role="status" hidden><p></p><div class="acts"></div></div></header>
 <ul class="faces" id="list"></ul>
 <p class="none" id="none" role="status" hidden>No one here yet. The first could be you.</p><noscript><p class="none">This page needs JavaScript to show the people who chose to be here.</p></noscript></div>

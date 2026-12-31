@@ -38,11 +38,11 @@ Then open http://localhost:8000. Opening the files directly will not work, becau
 | `assets/js/emblem.js` | The emblem's shapes, one by one |
 | `assets/js/me.js`, `assets/css/me.css` | The account page, with the owner's list of people |
 | `assets/js/door.js` | Signing in, on every page: the card behind the person in the bar, the one Supabase client, and what the browser remembers about you (your name and colour) |
-| `assets/js/weavers.js`, `assets/css/people.css` | The list of weavers, one rectangle each (name, what they do, LinkedIn, then their scarab), one person's page, and the search |
+| `assets/js/weavers.js`, `assets/css/people.css` | The weavers, a gate each: the winged sun, their name, and what they solved. Also one person's page, and the search, which shows once there are more than six people |
 | `assets/js/live.js`, `assets/js/credit.js` | Reads the weavers who listed themselves, and puts their names on what they solved |
 | `assets/js/tools.js` | The tools a person can have worked on |
 | `assets/js/samsung.js`, `assets/fonts/esf-lockup.woff2` | Only in Samsung Internet: the logos and words that sit on a painted scene are painted too, and our logo in the bar is written as letters, so it changes with the words beside it |
-| `assets/js/portrait.js` | One person's scarab in their two colours, on the weavers' and account pages |
+| `assets/js/portrait.js` | One person's scarab in their two colours, on their own page and the account page, and the top of their gate on the weavers' page |
 | `assets/js/stage.js` | Runs a drawing only while it can be seen |
 | `assets/js/colours.js` | The twelve ready pairs of colours, and whether two colours read well together |
 | `assets/js/loom.js`, `assets/img/weave.svg`, `assets/img/shuttle.svg` | The band of cloth that is woven where a new part begins |
@@ -133,6 +133,7 @@ To test the rules, on an empty local Postgres: `psql -v ON_ERROR_STOP=1 -f supab
 - Text and buttons are always there. Never make someone stop at an exact place to see something.
 - The library holds only tools and guides people can open today, at most five on a shelf. Answers about a tool live on that tool's page.
 - Every person has two colours, a main one and an accent, and they pick them. If the two are hard to read together we say so and offer a nearer shade; we never change them.
+- A weaver is shown for what they made. Their gate says what they solved in the words of whoever had the problem, and only what is on their account. Keep its top flat, like a temple door: a round one with a name on it looks like a gravestone.
 - Colour belongs to the person. Don't use it for the kind of work.
 - Arabic is never smaller than the English beside it.
 - Every page says `color-scheme: only light dark`, so Chrome's own dark mode leaves the colours alone. Samsung Internet's ignores it. It recolours text, boxes and pictures but not canvases, so `samsung.js` paints on a canvas whatever sits on one.

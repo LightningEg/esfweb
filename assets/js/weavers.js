@@ -1,5 +1,5 @@
 // The weavers' page: everyone who chose to be shown, each in their own two colours. An address ending in ?their-name opens one person.
-import { portrait, bug } from './portrait.js';
+import { portrait, bug, gate } from './portrait.js';
 import { fold, ME } from './people.js';
 import { CRAFTS, FIRST } from './crafts.js';
 import { live, page } from './live.js';
@@ -20,12 +20,14 @@ function links(p) {
   if (/^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/in\//.test(p.linkedin)) box.append(to('LinkedIn', p.linkedin, IN, 'ic')); if (p.github) box.append(to('GitHub', 'https://github.com/' + encodeURIComponent(p.github), HUB, 'ic line')); return box;
 }
 const says = (p) => [p.background, p.words].filter(Boolean).map((t) => el('p', { className: 'intro', textContent: t, dir: 'auto' })), kinds = (p) => el('p', { className: 'kinds', textContent: p.crafts.join(', ') });
-// On the list, a person is one rectangle: their name, what they do and their LinkedIn side by side, and their scarab at the end. The rest is on their page.
-const pen = el('canvas').getContext('2d'), CUT = '100px Marcellus, "Reem Kufi", serif';
+// On the list, every person has a gate of their own: the winged sun over it, their name, and what they solved written under it.
+// A name is measured, so it takes one line when it can, and no word is ever cut.
+const pen = el('canvas').getContext('2d'), CUT = '100px Marcellus, "Reem Kufi", serif', wide = (t) => Math.max(0.5, pen.measureText(t).width / 100), FEW = 3;
 function card(p, i) {
-  const canvas = el('canvas'), li = wear(el('li', { className: 'face' }, el('h2', { dir: 'auto' }, el('a', { href: page(p) }, ...name(p))), el('ul', { className: 'does' }, ...p.crafts.map((c) => el('li', { textContent: c }))), links({ ...p, github: '' }), el('div', { className: 'art' }, canvas)), p);
-  li.style.setProperty('--long', Math.max(1, ...p.name.split(' ').map((w) => pen.measureText(w).width)) / 100); // a long name is written smaller, so no word is cut
-  li.dataset.slug = p.slug; canvas.setAttribute('aria-hidden', 'true'); portrait(canvas, p.colour, i * 0.09); return li;
+  const canvas = el('canvas'), made = p.made.filter((m) => TOOLS[m.tool]), tools = p.tools.filter((t) => TOOLS[t.tool]), did = tools.filter((t) => t.did).map((t) => t.did), lines = made.length ? made.map((m) => m.problem || m.what) : did.length ? did : [p.background].filter(Boolean);
+  const count = made.length ? [el('p', { className: 'count', textContent: made.length === 1 ? 'One problem solved' : `${made.length} problems solved` })] : [], marks = el('div', { className: 'marks' }, ...tools.map((t) => Object.assign(logo(t.tool), { alt: TOOLS[t.tool].name })), links({ ...p, github: '' }));
+  const li = wear(el('li', { className: 'face' }, canvas, el('div', { className: 'in' }, el('h2', { dir: 'auto' }, el('a', { href: page(p) }, ...name(p))), kinds(p), ...count, el('ul', {}, ...lines.slice(0, FEW).map((t) => el('li', { textContent: t, dir: 'auto' }))), marks)), p);
+  li.style.setProperty('--all', wide(p.name)); li.style.setProperty('--long', Math.max(...p.name.split(' ').map(wide))); li.dataset.slug = p.slug; canvas.setAttribute('aria-hidden', 'true'); gate(canvas, p.colour, i * 0.09); return li;
 }
 // The tools come from whoever runs ESF, never from the person.
 const given = (t) => el('li', { className: t.tool }, el('a', { href: `../${t.tool}/` }, logo(t.tool), el('b', { textContent: TOOLS[t.tool].name }), el('span', { textContent: t.did || 'See what it does', dir: 'auto' })));
@@ -71,5 +73,5 @@ $$('[data-craft]').forEach((b) => b.addEventListener('click', () => { craft = cr
 const slug = location.search.slice(1).split(/[&=]/)[0];
 try {
   people = await live(); const p = slug && people.find((x) => x.slug === slug);
-  if (p) open(p); else { if (slug) history.replaceState(null, '', location.pathname); await Promise.all([document.fonts.load(CUT), document.fonts.load(CUT, 'محمد')]).catch(() => {}); pen.font = CUT; list.append(...people.map(card)); $('#none').hidden = people.length > 0; look(); }
+  if (p) open(p); else { if (slug) history.replaceState(null, '', location.pathname); await Promise.all([document.fonts.load(CUT), document.fonts.load(CUT, 'محمد')]).catch(() => {}); pen.font = CUT; list.append(...people.map(card)); const many = people.length > 6; list.classList.toggle('many', many); input.hidden = $('.crafts').hidden = !many; $('#none').hidden = people.length > 0; look(); }
 } catch (e) { console.warn('The weavers could not be loaded.', e); $('#none').hidden = false; $('#none').textContent = 'We couldn’t load the weavers. Check your connection and reload the page.'; }
